@@ -71,11 +71,9 @@ func build_zone(player: PlayerController, cam: HD2DCamera) -> void:
 	# --- 2. ICONIC 3D BLENDER ARCHITECTURE & PROPS ---
 	# Arched Stone Bridge spanning the river (rotated 90 deg so span runs along Z!)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stone_bridge.glb", Vector3(0.0, -0.20, 1.5), 90.0, Vector3(1.05, 1.0, 1.1))
-	# Smooth walkable ramp collider across the arched bridge
-	HD2DSceneHelper.add_ground_slab(self, "BridgeDeckCol", Vector3(3.8, 0.35, 9.6), Vector3(0.0, 0.16, 1.5), "res://assets/textures/cobblestone.png", 0.5, true)
-	var bdeck := get_node("BridgeDeckCol")
-	if bdeck and bdeck.get_child_count() > 0:
-		(bdeck.get_child(0) as MeshInstance3D).visible = false  # Keep GLB visual deck!
+	# Smooth lip-free arched bridge ramps: two ramps meeting flush at apex (z=1.5, y=0.52) and buried flush at ground ends!
+	_add_bridge_ramp(Vector3(0.0, 0.09, 4.05), Vector3(3.5, 0.30, 5.3), deg_to_rad(6.2))
+	_add_bridge_ramp(Vector3(0.0, 0.09, -1.05), Vector3(3.5, 0.30, 5.3), deg_to_rad(-6.2))
 
 	# Spinning Wooden Waterwheel by the East Mill Cottage!
 	_waterwheel = HD2DSceneHelper.spawn_glb(self, "res://assets/models/waterwheel.glb", Vector3(7.4, 0.9, 2.1), 90.0, Vector3.ONE)
@@ -191,6 +189,18 @@ func build_zone(player: PlayerController, cam: HD2DCamera) -> void:
 func _add_invisible_wall(pos: Vector3, sz: Vector3) -> void:
 	var body := StaticBody3D.new()
 	body.position = pos
+	var col := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = sz
+	col.shape = box
+	body.add_child(col)
+	add_child(body)
+
+
+func _add_bridge_ramp(pos: Vector3, sz: Vector3, rot_x_rad: float) -> void:
+	var body := StaticBody3D.new()
+	body.position = pos
+	body.rotation.x = rot_x_rad
 	var col := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = sz
