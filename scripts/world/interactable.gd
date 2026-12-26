@@ -1,7 +1,7 @@
 extends Node3D
 class_name WorldInteractable
 
-enum Kind { NPC, BRAZIER, PORTAL, HATCH, FERRY, VALVE, CLUE, SHORTCUT_GATE }
+enum Kind { NPC, BRAZIER, PORTAL, HATCH, FERRY, VALVE, CLUE, SHORTCUT_GATE, CUSTOM }
 
 @export var kind: Kind = Kind.NPC
 @export var interact_id: String = ""
@@ -12,6 +12,8 @@ enum Kind { NPC, BRAZIER, PORTAL, HATCH, FERRY, VALVE, CLUE, SHORTCUT_GATE }
 @export var target_spawn_id: String = ""
 @export var ferry_dest: Vector3 = Vector3.ZERO
 @export var interact_radius: float = 2.8
+
+var on_interact_cb: Callable = Callable()
 
 var _is_lit: bool = false
 var _brazier_light: OmniLight3D
@@ -24,11 +26,12 @@ var _gate_unlock_min_x: float = 0.0
 var _time: float = 0.0
 
 
-func setup_npc(npc_name: String, frame_index: int, lines: Array[String], sheet_path: String = "res://assets/sprites/npcs.png") -> void:
+func setup_npc(npc_name: String, frame_index: int, lines: Array[String], sheet_path: String = "res://assets/sprites/npcs.png", cb: Callable = Callable()) -> void:
 	kind = Kind.NPC
 	display_name = npc_name
 	prompt_text = "[E] 与 " + npc_name + " 对话"
 	dialogue_lines = lines
+	on_interact_cb = cb
 
 	_sprite = Sprite3D.new()
 	_sprite.texture = load(sheet_path)
@@ -140,12 +143,13 @@ func setup_valve(valve_id: String, label_text: String, rot_y: float = 0.0) -> vo
 	_build_prompt(2.65)
 
 
-func setup_clue(clue_id: String, title_text: String, lines: Array[String], glow_col: Color = Color(0.95, 0.84, 0.48)) -> void:
+func setup_clue(clue_id: String, title_text: String, lines: Array[String], glow_col: Color = Color(0.95, 0.84, 0.48), cb: Callable = Callable()) -> void:
 	kind = Kind.CLUE
 	interact_id = clue_id
 	display_name = title_text
-	prompt_text = "[E] 调查：" + title_text
+	prompt_text = "[E] 阅读 / 调查：" + title_text
 	dialogue_lines = lines
+	on_interact_cb = cb
 	interact_radius = 2.8
 
 	# Subtle floating pixel glint marker so players spot inspectable evidence/grates cleanly
@@ -214,11 +218,42 @@ func set_highlighted(active: bool) -> void:
 	_prompt_label.visible = active
 
 
+func setup_custom(title_text: String, prompt: String, cb: Callable, glow_col: Color = Color(0.95, 0.86, 0.56)) -> void:
+	kind = Kind.CUSTOM
+	display_name = title_text
+	prompt_text = "[E] " + prompt
+	on_interact_cb = cb
+	interact_radius = 3.0
+
+	_brazier_flame = MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.14
+	sm.height = 0.28
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = glow_col
+	mat.emission_enabled = true
+	mat.emission = glow_col
+	mat.emission_energy_multiplier = 2.8
+	sm.material = mat
+	_brazier_flame.mesh = sm
+	_brazier_flame.position = Vector3(0.0, 1.1, 0.0)
+	add_child(_brazier_flame)
+	_build_prompt(2.2)
+
+
 func interact() -> void:
 	match kind:
 		Kind.NPC:
 			AudioManager.play_sfx("ui_blip", -4.0)
-			GameManager.start_dialogue(display_name, dialogue_lines)
+			if on_interact_cb.is_valid():
+				on_interact_cb.call()
+			else:
+				GameManager.start_dialogue(display_name, dialogue_lines)
+		Kind.CUSTOM:
+			AudioManager.play_sfx("ui_blip", -4.0)
+			if on_interact_cb.is_valid():
+				on_interact_cb.call()
 		Kind.BRAZIER:
 			ignite()
 		Kind.PORTAL:
@@ -246,7 +281,10 @@ func interact() -> void:
 		Kind.CLUE:
 			AudioManager.play_sfx("ui_blip", -3.0)
 			GameManager.record_clue(interact_id, display_name)
-			GameManager.start_dialogue("调查记录 · " + display_name, dialogue_lines)
+			if on_interact_cb.is_valid():
+				on_interact_cb.call()
+			else:
+				GameManager.start_dialogue("调查记录 · " + display_name, dialogue_lines)
 		Kind.SHORTCUT_GATE:
 			if _is_lit:
 				return

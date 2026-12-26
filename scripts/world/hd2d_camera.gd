@@ -8,6 +8,8 @@ class_name HD2DCamera
 var target: Node3D
 var secondary_focus: Node3D = null
 var secondary_weight: float = 0.0
+var title_showcase_mode: bool = false
+var _showcase_t: float = 0.0
 var _orbit_angles: Array[float] = [0.0, -20.0, 20.0]
 var _orbit_idx: int = 0
 var _current_yaw_deg: float = 0.0
@@ -20,11 +22,10 @@ var _cam_attrs: CameraAttributesPractical
 
 
 func _ready() -> void:
-	fov = 34.0  # Slightly higher & wider HD-2D tactical diorama view
+	fov = 34.0
 	near = 0.2
 	far = 180.0
 
-	# Tilt-shift Depth of Field bokeh blur (turns background lanterns into warm bokeh orbs!)
 	_cam_attrs = CameraAttributesPractical.new()
 	_cam_attrs.dof_blur_far_enabled = true
 	_cam_attrs.dof_blur_far_distance = 22.0
@@ -35,15 +36,42 @@ func _ready() -> void:
 	_cam_attrs.dof_blur_amount = 0.085
 	attributes = _cam_attrs
 
+	GameManager.settings_changed.connect(_apply_camera_preset)
+	_apply_camera_preset()
+
 	if target_path != NodePath():
 		target = get_node_or_null(target_path)
+
+
+func _apply_camera_preset() -> void:
+	match GameManager.camera_height_preset:
+		0:
+			base_offset = Vector3(0.0, 10.2, 16.4)
+			fov = 35.0
+		2:
+			base_offset = Vector3(0.0, 14.4, 21.0)
+			fov = 33.0
+		_:
+			base_offset = Vector3(0.0, 12.2, 18.2)
+			fov = 34.0
+
+
+func set_title_showcase(enabled: bool) -> void:
+	title_showcase_mode = enabled
+	_showcase_t = 0.0
+	if enabled:
+		# Scenic meaningful framing: Aldervale Stone Bridge over Greywater River, framed by Tavern & Priory!
+		global_position = Vector3(-5.5, 9.8, 17.5)
+		look_at(Vector3(0.8, 1.4, -0.8), Vector3.UP)
+		_cam_attrs.dof_blur_far_distance = 32.0
+		_cam_attrs.dof_blur_near_distance = 4.0
 
 
 func set_target(node: Node3D, second_target: Node3D = null, second_w: float = 0.0) -> void:
 	target = node
 	secondary_focus = second_target
 	secondary_weight = second_w
-	if target:
+	if target and not title_showcase_mode:
 		var fpt := _compute_focus_point()
 		global_position = fpt + base_offset
 		look_at(fpt, Vector3.UP)
@@ -65,7 +93,6 @@ func cycle_orbit_angle() -> void:
 
 
 func trigger_cinematic_focus(world_point: Vector3, zoom: float = 0.78, yaw_deg: float = 12.0, duration: float = 0.9) -> void:
-	# Cinematic spell/boss focus sweep (video battle camera technique!)
 	_focus_override = world_point
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(self, "_focus_weight", 0.55, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -80,6 +107,17 @@ func trigger_cinematic_focus(world_point: Vector3, zoom: float = 0.78, yaw_deg: 
 
 
 func _process(delta: float) -> void:
+	if title_showcase_mode:
+		_showcase_t += delta
+		var sway_x := -5.5 + sin(_showcase_t * 0.22) * 3.8
+		var sway_y := 9.6 + cos(_showcase_t * 0.17) * 0.45
+		global_position = Vector3(sway_x, sway_y, 17.5)
+		var look_pt := Vector3(0.6 + sin(_showcase_t * 0.18) * 1.2, 1.4, -0.8)
+		look_at(look_pt, Vector3.UP)
+		_cam_attrs.dof_blur_far_distance = global_position.distance_to(look_pt) + 14.0
+		_cam_attrs.dof_blur_near_distance = 4.5
+		return
+
 	if target == null:
 		return
 
@@ -92,7 +130,6 @@ func _process(delta: float) -> void:
 
 	global_position = global_position.lerp(desired_pos, clamp(delta * follow_speed, 0.0, 1.0))
 
-	# Keep DoF focal distance locked cleanly onto focal plane!
 	var dist := global_position.distance_to(focus_pt)
 	_cam_attrs.dof_blur_far_distance = dist + 10.5
 	_cam_attrs.dof_blur_near_distance = max(3.5, dist - 7.5)

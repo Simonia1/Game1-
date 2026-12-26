@@ -139,7 +139,7 @@ static func add_fireflies(parent: Node3D, center: Vector3, extents: Vector3, col
 	return p
 
 
-static func create_hd2d_environment(parent: Node3D, is_sanctum: bool = false) -> WorldEnvironment:
+static func create_hd2d_environment(parent: Node3D, is_sanctum: bool = false, is_night: bool = true) -> WorldEnvironment:
 	var we := WorldEnvironment.new()
 	var env := Environment.new()
 
@@ -150,52 +150,78 @@ static func create_hd2d_environment(parent: Node3D, is_sanctum: bool = false) ->
 		sky_mat.sky_horizon_color = Color(0.11, 0.19, 0.28)
 		sky_mat.ground_bottom_color = Color(0.03, 0.04, 0.08)
 		sky_mat.ground_horizon_color = Color(0.08, 0.13, 0.20)
+	elif not is_night:
+		# Crisp overcast autumn valley daylight (classic Octopath highland daylight!)
+		sky_mat.sky_top_color = Color(0.38, 0.48, 0.62)
+		sky_mat.sky_horizon_color = Color(0.76, 0.72, 0.64)
+		sky_mat.ground_bottom_color = Color(0.20, 0.22, 0.18)
+		sky_mat.ground_horizon_color = Color(0.48, 0.46, 0.40)
 	else:
-		# Warm-twilight indigo sky with subtle sunset/amber horizon (classic HD-2D warmth!)
-		sky_mat.sky_top_color = Color(0.07, 0.09, 0.20)
-		sky_mat.sky_horizon_color = Color(0.28, 0.22, 0.26)
-		sky_mat.ground_bottom_color = Color(0.05, 0.06, 0.10)
-		sky_mat.ground_horizon_color = Color(0.16, 0.14, 0.18)
+		# Deep midnight-twilight indigo sky with warm horizon lantern contrast
+		sky_mat.sky_top_color = Color(0.06, 0.08, 0.19)
+		sky_mat.sky_horizon_color = Color(0.24, 0.19, 0.25)
+		sky_mat.ground_bottom_color = Color(0.04, 0.05, 0.09)
+		sky_mat.ground_horizon_color = Color(0.14, 0.12, 0.17)
 	sky.sky_material = sky_mat
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.26, 0.34, 0.50) if is_sanctum else Color(0.32, 0.30, 0.42)
-	env.ambient_light_energy = 0.62 if is_sanctum else 0.72
+	if is_sanctum:
+		env.ambient_light_color = Color(0.26, 0.34, 0.50)
+		env.ambient_light_energy = 0.62
+	elif not is_night:
+		env.ambient_light_color = Color(0.78, 0.80, 0.84)
+		env.ambient_light_energy = 0.92
+	else:
+		env.ambient_light_color = Color(0.28, 0.28, 0.42)
+		env.ambient_light_energy = 0.64
 
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 1.08
+	env.tonemap_exposure = 1.05 if not is_night else 1.08
 
-	# Soft dreamy HD-2D Glow / Bloom on warm windows, lanterns & magic runes!
 	env.glow_enabled = true
-	env.glow_intensity = 0.65
-	env.glow_strength = 0.85
-	env.glow_bloom = 0.22
-	env.glow_hdr_threshold = 0.85
+	env.glow_intensity = 0.38 if (not is_night and not is_sanctum) else 0.68
+	env.glow_strength = 0.65 if (not is_night and not is_sanctum) else 0.85
+	env.glow_bloom = 0.14 if (not is_night and not is_sanctum) else 0.22
+	env.glow_hdr_threshold = 0.92 if (not is_night and not is_sanctum) else 0.85
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 
-	# Soft atmospheric twilight mist (video tip: 加一点柔和的薄雾!)
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-	env.fog_light_color = Color(0.14, 0.24, 0.34) if is_sanctum else Color(0.22, 0.19, 0.28)
+	if is_sanctum:
+		env.fog_light_color = Color(0.14, 0.24, 0.34)
+		env.fog_density = 0.015
+	elif not is_night:
+		env.fog_light_color = Color(0.66, 0.68, 0.66)
+		env.fog_density = 0.0065
+	else:
+		env.fog_light_color = Color(0.19, 0.18, 0.28)
+		env.fog_density = 0.013
 	env.fog_light_energy = 0.9
-	env.fog_density = 0.015 if is_sanctum else 0.012
 	env.fog_sky_affect = 0.45
 
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.07
-	env.adjustment_saturation = 1.12
+	env.adjustment_contrast = 1.06
+	env.adjustment_saturation = 1.08 if not is_night else 1.12
 
 	we.environment = env
 	parent.add_child(we)
 
-	# Main cool moonlight / twilight sun casting crisp angled 3D shadows across cobblestones & trees
 	var sun := DirectionalLight3D.new()
 	sun.name = "TwilightSun"
-	sun.rotation_degrees = Vector3(-42.0, -32.0, 0.0) if not is_sanctum else Vector3(-48.0, 28.0, 0.0)
-	sun.light_color = Color(0.68, 0.86, 1.0) if is_sanctum else Color(0.88, 0.80, 0.96)
-	sun.light_energy = 0.95 if is_sanctum else 1.15
+	if is_sanctum:
+		sun.rotation_degrees = Vector3(-48.0, 28.0, 0.0)
+		sun.light_color = Color(0.68, 0.86, 1.0)
+		sun.light_energy = 0.95
+	elif not is_night:
+		sun.rotation_degrees = Vector3(-52.0, -38.0, 0.0)
+		sun.light_color = Color(1.0, 0.94, 0.82)
+		sun.light_energy = 1.55
+	else:
+		sun.rotation_degrees = Vector3(-42.0, -32.0, 0.0)
+		sun.light_color = Color(0.74, 0.78, 0.96)
+		sun.light_energy = 0.92
 	sun.shadow_enabled = true
 	sun.shadow_bias = 0.04
 	sun.directional_shadow_max_distance = 75.0

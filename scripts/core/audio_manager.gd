@@ -6,10 +6,13 @@ var _streams: Dictionary = {}
 var _current_bgm: String = ""
 var _base_bgm_db: float = -8.0
 
+var bgm_volume: float = 0.80
+var sfx_volume: float = 0.85
+
 
 func _ready() -> void:
 	_bgm_player = AudioStreamPlayer.new()
-	_bgm_player.volume_db = _base_bgm_db
+	_bgm_player.volume_db = _effective_bgm_db()
 	add_child(_bgm_player)
 
 	for i in range(10):
@@ -45,6 +48,28 @@ func _ready() -> void:
 			_streams[k] = stream
 
 
+func _effective_bgm_db() -> float:
+	if bgm_volume <= 0.01:
+		return -80.0
+	return _base_bgm_db + linear_to_db(bgm_volume)
+
+
+func _effective_sfx_db(volume_db: float) -> float:
+	if sfx_volume <= 0.01:
+		return -80.0
+	return volume_db + linear_to_db(sfx_volume)
+
+
+func set_bgm_volume(val: float) -> void:
+	bgm_volume = clampf(val, 0.0, 1.0)
+	if _bgm_player:
+		_bgm_player.volume_db = _effective_bgm_db()
+
+
+func set_sfx_volume(val: float) -> void:
+	sfx_volume = clampf(val, 0.0, 1.0)
+
+
 func play_bgm(track_name: String) -> void:
 	if _current_bgm == track_name and _bgm_player.playing:
 		return
@@ -52,25 +77,25 @@ func play_bgm(track_name: String) -> void:
 		return
 	_current_bgm = track_name
 	_bgm_player.stream = _streams[track_name]
-	_bgm_player.volume_db = _base_bgm_db
+	_bgm_player.volume_db = _effective_bgm_db()
 	_bgm_player.play()
 
 
 func duck_bgm(duration: float = 0.8) -> void:
-	# Smoothly lower BGM by -4dB during dramatic skill/boss moments (video audio tip!)
+	var target_db := _effective_bgm_db()
 	var tw := create_tween()
-	tw.tween_property(_bgm_player, "volume_db", _base_bgm_db - 4.5, 0.12)
+	tw.tween_property(_bgm_player, "volume_db", target_db - 4.5, 0.12)
 	tw.tween_interval(duration)
-	tw.tween_property(_bgm_player, "volume_db", _base_bgm_db, 0.45)
+	tw.tween_property(_bgm_player, "volume_db", target_db, 0.45)
 
 
 func play_sfx(sfx_name: String, volume_db: float = -3.0, pitch_jitter: float = 0.06) -> void:
-	if not _streams.has(sfx_name):
+	if not _streams.has(sfx_name) or sfx_volume <= 0.01:
 		return
 	for p in _sfx_pool:
 		if not p.playing:
 			p.stream = _streams[sfx_name]
-			p.volume_db = volume_db
+			p.volume_db = _effective_sfx_db(volume_db)
 			p.pitch_scale = randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter)
 			p.play()
 			return

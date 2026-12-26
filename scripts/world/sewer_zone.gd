@@ -34,11 +34,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "t
 	# Real vertical iron wall ladder mounted on West stone wall climbing up to Tavern backyard!
 	_spawn_hatch(Vector3(-23.7, 0.0, 13.0), "village", "tavern_cellar", "沿墙梯爬回玛莎酒馆后院（地表）", "res://assets/models/wall_ladder.glb", 90.0)
 	_add_torch(Vector3(-23.2, 2.3, 14.2), Color(1.0, 0.72, 0.34))
-	_spawn_clue(Vector3(-17.2, 0.05, 13.5), "tavern_eavesdrop", "酒馆地板透气铁栅", [
-		"贴近头顶铁栅，楼上玛莎和格雷格说话的声音漏了下来。",
-		"格雷格：老奥林说那点曼陀罗顶多让人睡一宿，谁知道他会死在北林酒窖里！",
-		"玛莎：少跟我喊，你倒药的那只麦酒杯我还收着呢。拿三十枚银币来换，不然明天我就交给镇上那个红袍文书。"
-	], Color(1.0, 0.84, 0.44))
+	_spawn_clue(Vector3(-17.2, 0.05, 13.5), "tavern_eavesdrop", "酒馆地板透气铁栅", [], Color(1.0, 0.84, 0.44), _on_tavern_eavesdrop)
 
 	# --- B. Main South East-West Vaulted Sewer Conduit (Z = +6, X = -18..+22) ---
 	for x in [-12.0, -6.0, 0.0, 6.0, 12.0, 18.0]:
@@ -81,7 +77,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "t
 	# Sealed White-Rust Ossuary Wall Clue + Valve #3 (Under Sanctum!)
 	_spawn_clue(Vector3(-8.0, 0.05, -22.2), "ossuary_wall", "砌死的旧砖墙", [
 		"砖缝里长出不少灰白色的硬壳，墙角丢着几把沾满干石灰的旧铁铲。",
-		"从塌开的一道砖缝往里看，里面堆着几具穿钢蓝战袍的骸骨，靠近门口那具手指骨还扣在砖泥里。"
+		"从塌开的一道砖缝往里细数，里面叠着整整六具穿北境护矿队钢蓝战袍的骸骨——奇怪，账册上说三年前调下来的是七个人，第七个人去哪了？"
 	], Color(0.45, 0.96, 1.0))
 	_spawn_valve(Vector3(-1.0, 0.0, -22.2), "valve_sanctum", "古坛主地气阀", 0.0)
 	_add_torch(Vector3(-8.0, 2.4, -22.8), Color(0.32, 0.92, 1.0))
@@ -102,9 +98,9 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "t
 	_add_torch(Vector3(15.5, 2.5, -28.0), Color(1.0, 0.65, 0.28))
 
 	_spawn_clue(Vector3(16.2, 0.05, -24.2), "murder_barrel", "翻倒的红酒桶", [
-		"酒桶边上留着发黑的血迹和红酒渍，地砖缝里卡着半截掰断的青铜鹿角。",
-		"酒窖大门的插销确实从里面栓着，不过东边酒架后头有道沾着泥脚印的小暗门，直接通向院长住的院子。"
-	], Color(0.98, 0.45, 0.42))
+		"酒桶边上留着暗红酒渍，酒桶缝里卡着一枚旧守备队黄铜袖扣。",
+		"酒窖正门确实从外面反锁着，东边酒架后头有道沾着河岸白灰鞋印的运酒暗门，直通石桥北坡。"
+	], Color(0.98, 0.45, 0.42), _on_murder_barrel)
 	_spawn_hatch(Vector3(20.6, 0.0, -22.0), "village", "priory_cellar", "沿石壁爬梯回到修道院院落（地表）", "res://assets/models/wall_ladder.glb", -90.0)
 
 	# =========================================================================
@@ -221,12 +217,49 @@ func _spawn_valve(pos: Vector3, vid: String, label_text: String, rot_y: float) -
 	v.setup_valve(vid, label_text, rot_y)
 
 
-func _spawn_clue(pos: Vector3, cid: String, title_text: String, lines: Array[String], col: Color) -> void:
+func _spawn_clue(pos: Vector3, cid: String, title_text: String, lines: Array[String], col: Color, cb: Callable = Callable()) -> void:
 	var c := WorldInteractable.new()
 	c.position = pos
 	c.add_to_group("interactables")
 	add_child(c)
-	c.setup_clue(cid, title_text, lines, col)
+	c.setup_clue(cid, title_text, lines, col, cb)
+
+
+func _on_tavern_eavesdrop() -> void:
+	GameManager.start_quest("martha_cup", "酒馆里的残酒银杯", "main", "酒馆暗窖偷听",
+		"玛莎在柜台暗格里藏着案发夜马提亚喝过的银边酒杯。可以白昼找她花钱买、交易或挑拨，也可以趁深夜酒馆打烊后从地下暗窖摸走。",
+		"证明苦艾安神草并非致死原因的关键物证")
+	if GameManager.world_flags.get("martha_cup_obtained", false):
+		GameManager.start_dialogue("酒馆地板透气铁栅", ["楼上只剩木椅挪动的闷响，那只银边酒杯已经拿到手了。"])
+	elif GameManager.is_night:
+		var cb_steal := func():
+			GameManager.world_flags["martha_cup_obtained"] = true
+			GameManager.world_flags["martha_cup_stolen"] = true
+			GameManager.record_clue("silver_cup", "残存苦艾草的银边酒杯")
+			GameManager.update_quest("martha_cup", "深夜趁打烊从酒馆地下暗窖摸走了银边酒杯，杯底只剩少量苦艾安神草渣。", "completed")
+			GameManager.start_dialogue("潜行得手", ["你轻轻推开松动木板，摸出那只裹在布里的银边酒杯，又原样合上。杯底有很淡的苦艾草气味，这剂量顶多让人昏睡，根本毒不死壮年人。"])
+		var cb_wait := func():
+			GameManager.start_dialogue("酒馆地板透气铁栅", ["楼上传来几声轻咳，像是玛莎正在吹灭桌上的油灯。"])
+		GameManager.start_dialogue_with_choices("酒馆地板透气铁栅（深夜）", [
+			"楼上已经打烊熄灯，玛莎正在后屋算账，柜台底下那块松动的木板刚好伸手够得到。"
+		], [
+			{"label": "趁夜撬开暗板，悄悄摸走残酒银杯", "callback": cb_steal},
+			{"label": "先不动手，继续听动静", "callback": cb_wait}
+		])
+	else:
+		GameManager.start_dialogue("酒馆地板透气铁栅（白昼）", [
+			"贴近头顶铁栅，楼上格雷格压低声音和玛莎争执的动静漏了下来。",
+			"格雷格：那点苦艾安神草顶多让人睡到天亮，谁知道他半夜会死在修道院酒窖里！",
+			"玛莎：少跟我喊，那只银边酒杯我还锁在柜台暗格里。白天酒客多不好下手，想偷走得等深夜打烊再来。"
+		])
+
+
+func _on_murder_barrel() -> void:
+	GameManager.advance_world_stage(2)
+	GameManager.start_dialogue("调查记录 · 翻倒的红酒桶", [
+		"酒桶边上留着暗红酒渍，酒桶缝里卡着一枚旧守备队黄铜袖扣。",
+		"酒窖正门确实从外面反锁着，东边酒架后头有道沾着白灰鞋印的运酒暗门，直通石桥北坡。"
+	])
 
 
 func _process(delta: float) -> void:

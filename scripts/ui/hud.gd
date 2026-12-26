@@ -1,10 +1,13 @@
 extends CanvasLayer
 class_name GameHUD
 
-## Handcrafted 100% OPAQUE Pixel-Art JRPG HUD (Zero translucent glass, zero AI CSS look!)
-## - Hammered brass & dark walnut / aged parchment / carved obsidian 9-slice pixel frames
-## - Chunky 2x nearest-neighbor pixel gauges with shaded fills & pixel icons
-## - Solid parchment-and-brass pixel compass minimap & solid carved Boss plaque
+## Handcrafted 100% OPAQUE Pixel-Art JRPG HUD (Zero translucent glass!)
+## - Live 3D Scenic Title Menu (Aldervale Stone Bridge & Greywater River backdrop)
+## - 4-POV Protagonist Selection Screen (莱拉 / 艾达 / 维尔 / 老奥林)
+## - Top-Left Hero Plaque + Top-Right Zone/Time Badge + Bottom-Right Compass
+## - Interactive Dialogue Choices + [M] Map / [Tab] Party / [0] Quests / [Esc] Pause
+
+signal new_game_requested(protagonist_id: String)
 
 var camera_ref: Camera3D
 var player_ref: Node3D
@@ -12,6 +15,10 @@ var player_ref: Node3D
 var _ui_theme: Theme
 var _serif_font: SystemFont
 
+# Gameplay HUD Container (hidden on Title Screen so the live 3D bridge scene breathes!)
+var _gameplay_hud: Control
+var _status_portrait: TextureRect
+var _status_name_lbl: Label
 var _hp_fill: TextureRect
 var _hp_val_lbl: Label
 var _sp_fill: TextureRect
@@ -22,6 +29,8 @@ var _tex_brazier_dim: Texture2D
 var _tex_boss_p1: Texture2D
 var _tex_boss_p2: Texture2D
 var _compass: OctopathCompass
+var _keys_row: HBoxContainer
+var _time_badge_lbl: Label
 var _menus: GameMenus
 
 var _zone_banner_wrap: Control
@@ -29,13 +38,13 @@ var _zone_banner: Label
 var _toast_wrap: OctopathFrame
 var _toast_label: Label
 
-# Boss HUD (bottom-center solid carved pixel plaque)
+# Boss HUD
 var _boss_wrap: OctopathFrame
 var _boss_name_label: Label
 var _boss_hp_text: Label
 var _boss_bar_fill: TextureRect
 
-# Dialogue Window (solid opaque pixel-art RPG window + aged parchment nameplate)
+# Dialogue Window & Interactive Choice Stack
 var _dlg_root: Control
 var _dlg_speaker: Label
 var _dlg_text: Label
@@ -45,9 +54,25 @@ var _dlg_lines: Array = []
 var _dlg_index: int = 0
 var _dlg_opened_msec: int = 0
 var _cursor_t: float = 0.0
+var _pending_choices: Array = []
+var _choice_frame: OctopathFrame
+var _choice_box: VBoxContainer
+var _choice_buttons: Array[Button] = []
+var _choices_showing: bool = false
 
-# Overlays
+# Title Screen & 4-POV Selector
 var _title_overlay: Control
+var _title_main_box: Control
+var _pov_select_panel: OctopathFrame
+var _pov_selected_id: String = "lyra"
+var _pov_card_btns: Dictionary = {}
+var _pov_detail_portrait: TextureRect
+var _pov_detail_name: Label
+var _pov_detail_role: Label
+var _pov_detail_blurb: Label
+var _pov_detail_meta: Label
+
+# End & Fade Overlays
 var _end_overlay: Control
 var _end_title: Label
 var _end_sub: Label
@@ -69,13 +94,20 @@ func _ready() -> void:
 	_build_ui()
 
 	GameManager.stats_changed.connect(_on_stats_changed)
+	GameManager.party_changed.connect(_refresh_leader_plaque)
+	GameManager.time_of_day_changed.connect(func(_n): _refresh_time_badge())
+	GameManager.settings_changed.connect(_apply_hud_settings)
 	GameManager.dialogue_started.connect(_on_dialogue_started)
+	GameManager.dialogue_choices_started.connect(_on_dialogue_choices_started)
 	GameManager.boss_status_changed.connect(_on_boss_status)
 	GameManager.toast_requested.connect(show_toast)
 	GameManager.damage_number_requested.connect(_spawn_damage_number)
 	GameManager.game_state_changed.connect(_on_game_state_changed)
 
 	GameManager.emit_stats()
+	_refresh_leader_plaque()
+	_refresh_time_badge()
+	_apply_hud_settings()
 
 
 func _process(delta: float) -> void:
@@ -109,11 +141,19 @@ func _make_pixel_button_style(tex_path: String, pad_v: int = 8) -> StyleBoxTextu
 	sb.texture_margin_right = 14
 	sb.texture_margin_top = 14
 	sb.texture_margin_bottom = 14
-	sb.content_margin_left = 26
-	sb.content_margin_right = 26
+	sb.content_margin_left = 18
+	sb.content_margin_right = 18
 	sb.content_margin_top = pad_v
 	sb.content_margin_bottom = pad_v
 	return sb
+
+
+func _style_btn(btn: Button, sz: int = 16, pad_v: int = 8) -> void:
+	btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_style_pixel_label(btn, sz, Color(0.98, 0.94, 0.84))
+	btn.add_theme_stylebox_override("normal", _make_pixel_button_style("res://assets/ui/btn_normal.png", pad_v))
+	btn.add_theme_stylebox_override("hover", _make_pixel_button_style("res://assets/ui/btn_hover.png", pad_v))
+	btn.add_theme_stylebox_override("pressed", _make_pixel_button_style("res://assets/ui/btn_hover.png", pad_v + 2))
 
 
 func _style_pixel_label(ctrl: Control, size_px: int, col: Color, shadow_col: Color = Color(0.06, 0.04, 0.03, 1.0)) -> void:
@@ -137,39 +177,42 @@ func _build_ui() -> void:
 	_float_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_float_layer)
 
+	_gameplay_hud = Control.new()
+	_gameplay_hud.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_gameplay_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_gameplay_hud.visible = false
+	root.add_child(_gameplay_hud)
+
 	# =========================================================================
-	# 1. TOP-LEFT: 100% OPAQUE PIXEL-ART BRASS & WALNUT HERO STATUS PLAQUE
+	# 1. TOP-LEFT: 100% OPAQUE PIXEL-ART HERO STATUS PLAQUE
 	# =========================================================================
 	var status_frame := OctopathFrame.new()
 	status_frame.variant = OctopathFrame.Variant.BRASS
 	status_frame.position = Vector2(20, 18)
 	status_frame.size = Vector2(318, 94)
-	root.add_child(status_frame)
+	_gameplay_hud.add_child(status_frame)
 
-	# Lyra Pixel Portrait inside solid bronze inset frame
 	var port_box := OctopathFrame.new()
 	port_box.variant = OctopathFrame.Variant.PORTRAIT
 	port_box.position = Vector2(14, 15)
 	port_box.size = Vector2(64, 64)
 	status_frame.add_child(port_box)
 
-	var port_img := TextureRect.new()
-	port_img.texture = load("res://assets/sprites/lyra_portrait.png")
-	port_img.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	port_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	port_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	port_img.position = Vector2(8, 8)
-	port_img.size = Vector2(48, 48)
-	port_box.add_child(port_img)
+	_status_portrait = TextureRect.new()
+	_status_portrait.texture = load("res://assets/sprites/lyra_portrait.png")
+	_status_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_status_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_status_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_status_portrait.position = Vector2(8, 8)
+	_status_portrait.size = Vector2(48, 48)
+	port_box.add_child(_status_portrait)
 
-	# Character Name
-	var name_lbl := Label.new()
-	name_lbl.text = "莱拉"
-	name_lbl.position = Vector2(88, 12)
-	_style_pixel_label(name_lbl, 16, Color(0.98, 0.93, 0.80))
-	status_frame.add_child(name_lbl)
+	_status_name_lbl = Label.new()
+	_status_name_lbl.text = "莱拉"
+	_status_name_lbl.position = Vector2(88, 12)
+	_style_pixel_label(_status_name_lbl, 16, Color(0.98, 0.93, 0.80))
+	status_frame.add_child(_status_name_lbl)
 
-	# 4 Handcrafted Pixel-Art Brazier Flame Gems (Top-Right of Status Plaque)
 	var braz_row := HBoxContainer.new()
 	braz_row.position = Vector2(202, 13)
 	braz_row.add_theme_constant_override("separation", 4)
@@ -184,7 +227,6 @@ func _build_ui() -> void:
 		braz_row.add_child(icon)
 		_brazier_icons.append(icon)
 
-	# --- Chunky Pixel HP Row ---
 	var hp_icon := TextureRect.new()
 	hp_icon.texture = load("res://assets/ui/icon_hp.png")
 	hp_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -219,7 +261,6 @@ func _build_ui() -> void:
 	_style_pixel_label(_hp_val_lbl, 14, Color(0.95, 0.93, 0.85))
 	status_frame.add_child(_hp_val_lbl)
 
-	# --- Chunky Pixel SP Row ---
 	var sp_icon := TextureRect.new()
 	sp_icon.texture = load("res://assets/ui/icon_sp.png")
 	sp_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -255,6 +296,25 @@ func _build_ui() -> void:
 	status_frame.add_child(_sp_val_lbl)
 
 	# =========================================================================
+	# 1B. TOP-RIGHT: OPAQUE PARCHMENT ZONE & DAY/NIGHT PLAQUE
+	# =========================================================================
+	var time_frame := OctopathFrame.new()
+	time_frame.variant = OctopathFrame.Variant.PARCHMENT
+	time_frame.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	time_frame.offset_left = -214
+	time_frame.offset_right = -20
+	time_frame.offset_top = 18
+	time_frame.offset_bottom = 58
+	_gameplay_hud.add_child(time_frame)
+
+	_time_badge_lbl = Label.new()
+	_time_badge_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_time_badge_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_time_badge_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_style_pixel_label(_time_badge_lbl, 15, Color(0.18, 0.13, 0.08), Color(0.94, 0.88, 0.72, 0.65))
+	time_frame.add_child(_time_badge_lbl)
+
+	# =========================================================================
 	# 2. BOTTOM-RIGHT: 100% OPAQUE PARCHMENT & BRASS PIXEL COMPASS
 	# =========================================================================
 	_compass = OctopathCompass.new()
@@ -265,29 +325,37 @@ func _build_ui() -> void:
 	_compass.offset_right = -20
 	_compass.offset_top = -146
 	_compass.offset_bottom = -18
-	root.add_child(_compass)
+	_gameplay_hud.add_child(_compass)
 
 	# =========================================================================
-	# 3. BOTTOM-LEFT: SOLID PIXEL-ART KEYCAP STRIP (Tactile & zero glass!)
+	# 3. BOTTOM-LEFT: SOLID PIXEL-ART KEYCAP STRIP
 	# =========================================================================
-	var keys_row := HBoxContainer.new()
-	keys_row.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	keys_row.offset_left = 20
-	keys_row.offset_right = 760
-	keys_row.offset_top = -46
-	keys_row.offset_bottom = -16
-	keys_row.add_theme_constant_override("separation", 10)
-	root.add_child(keys_row)
+	_keys_row = HBoxContainer.new()
+	_keys_row.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_keys_row.offset_left = 20
+	_keys_row.offset_right = 980
+	_keys_row.offset_top = -46
+	_keys_row.offset_bottom = -16
+	_keys_row.add_theme_constant_override("separation", 8)
+	_gameplay_hud.add_child(_keys_row)
 
-	var hints := [["J", "挥剑"], ["K", "烈焰"], ["Shift", "冲刺"], ["E", "互动"], ["M", "地图"], ["Tab", "队伍"], ["Q", "视角"]]
+	var hints := [
+		["J", "挥剑"], ["K", "烈焰"], ["Shift", "冲刺"], ["E", "互动"],
+		["M", "地图"], ["Tab", "队伍"], ["0", "任务"], ["Esc", "暂停"]
+	]
 	for h in hints:
 		var item := HBoxContainer.new()
 		item.add_theme_constant_override("separation", 4)
-		keys_row.add_child(item)
+		_keys_row.add_child(item)
 
 		var cap := OctopathFrame.new()
 		cap.variant = OctopathFrame.Variant.KEYCAP
-		cap.custom_minimum_size = Vector2(28 if h[0].length() == 1 else (48 if h[0] == "Tab" else 58), 28)
+		var kw := 28
+		if h[0] == "Tab" or h[0] == "Esc":
+			kw = 46
+		elif h[0] == "Shift":
+			kw = 54
+		cap.custom_minimum_size = Vector2(kw, 28)
 		item.add_child(cap)
 
 		var klbl := Label.new()
@@ -305,14 +373,14 @@ func _build_ui() -> void:
 		item.add_child(albl)
 
 	# =========================================================================
-	# 4. TOP-CENTER: OPAQUE PARCHMENT RIBBON ZONE ENTRY BANNER
+	# 4. TOP-CENTER: OPAQUE PARCHMENT ZONE BANNER & TOAST RIBBON
 	# =========================================================================
 	_zone_banner_wrap = Control.new()
 	_zone_banner_wrap.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_zone_banner_wrap.offset_left = -150
-	_zone_banner_wrap.offset_right = 150
-	_zone_banner_wrap.offset_top = 22
-	_zone_banner_wrap.offset_bottom = 70
+	_zone_banner_wrap.offset_left = -165
+	_zone_banner_wrap.offset_right = 165
+	_zone_banner_wrap.offset_top = 20
+	_zone_banner_wrap.offset_bottom = 68
 	_zone_banner_wrap.modulate.a = 0.0
 	_zone_banner_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_zone_banner_wrap)
@@ -326,11 +394,28 @@ func _build_ui() -> void:
 	_zone_banner.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_zone_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_zone_banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_style_pixel_label(_zone_banner, 20, Color(0.18, 0.13, 0.09), Color(0.94, 0.88, 0.72, 0.85))
+	_style_pixel_label(_zone_banner, 19, Color(0.18, 0.13, 0.09), Color(0.94, 0.88, 0.72, 0.85))
 	zplate.add_child(_zone_banner)
 
+	_toast_wrap = OctopathFrame.new()
+	_toast_wrap.variant = OctopathFrame.Variant.BRASS
+	_toast_wrap.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_toast_wrap.offset_left = -250
+	_toast_wrap.offset_right = 250
+	_toast_wrap.offset_top = 78
+	_toast_wrap.offset_bottom = 118
+	_toast_wrap.modulate.a = 0.0
+	root.add_child(_toast_wrap)
+
+	_toast_label = Label.new()
+	_toast_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_style_pixel_label(_toast_label, 14, Color(0.98, 0.90, 0.66))
+	_toast_wrap.add_child(_toast_label)
+
 	# =========================================================================
-	# 5. BOTTOM-CENTER: SOLID CARVED OBSIDIAN & BRONZE BOSS HP PLAQUE
+	# 5. BOTTOM-CENTER: BOSS HP PLAQUE
 	# =========================================================================
 	_boss_wrap = OctopathFrame.new()
 	_boss_wrap.variant = OctopathFrame.Variant.BOSS
@@ -340,7 +425,7 @@ func _build_ui() -> void:
 	_boss_wrap.offset_top = -94
 	_boss_wrap.offset_bottom = -20
 	_boss_wrap.visible = false
-	root.add_child(_boss_wrap)
+	_gameplay_hud.add_child(_boss_wrap)
 
 	var boss_icon := TextureRect.new()
 	boss_icon.texture = load("res://assets/ui/icon_boss.png")
@@ -383,27 +468,7 @@ func _build_ui() -> void:
 	boss_trough.add_child(_boss_bar_fill)
 
 	# =========================================================================
-	# 6. OPAQUE PIXEL-ART TOAST RIBBON
-	# =========================================================================
-	_toast_wrap = OctopathFrame.new()
-	_toast_wrap.variant = OctopathFrame.Variant.BRASS
-	_toast_wrap.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_toast_wrap.offset_left = -220
-	_toast_wrap.offset_right = 220
-	_toast_wrap.offset_top = 82
-	_toast_wrap.offset_bottom = 122
-	_toast_wrap.modulate.a = 0.0
-	root.add_child(_toast_wrap)
-
-	_toast_label = Label.new()
-	_toast_label.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_toast_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_style_pixel_label(_toast_label, 14, Color(0.98, 0.90, 0.66))
-	_toast_wrap.add_child(_toast_label)
-
-	# =========================================================================
-	# 7. 100% OPAQUE PIXEL-ART RPG DIALOGUE WINDOW + AGED PARCHMENT NAMEPLATE
+	# 6. 100% OPAQUE RPG DIALOGUE WINDOW & BRANCHING CHOICE STACK
 	# =========================================================================
 	_dlg_root = Control.new()
 	_dlg_root.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
@@ -423,7 +488,7 @@ func _build_ui() -> void:
 	var name_tab := OctopathFrame.new()
 	name_tab.variant = OctopathFrame.Variant.PARCHMENT
 	name_tab.position = Vector2(20, 0)
-	name_tab.size = Vector2(180, 38)
+	name_tab.size = Vector2(200, 38)
 	_dlg_root.add_child(name_tab)
 
 	_dlg_speaker = Label.new()
@@ -442,8 +507,8 @@ func _build_ui() -> void:
 
 	_dlg_hint = Label.new()
 	_dlg_hint.text = "空格 继续"
-	_dlg_hint.position = Vector2(560, 88)
-	_dlg_hint.size = Vector2(90, 20)
+	_dlg_hint.position = Vector2(540, 88)
+	_dlg_hint.size = Vector2(110, 20)
 	_dlg_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_style_pixel_label(_dlg_hint, 12, Color(0.88, 0.78, 0.56))
 	dlg_body.add_child(_dlg_hint)
@@ -455,72 +520,31 @@ func _build_ui() -> void:
 	_dlg_cursor.size = Vector2(22, 14)
 	dlg_body.add_child(_dlg_cursor)
 
-	# =========================================================================
-	# 8. CLASSIC JRPG TITLE OVERLAY (No translucent black glass veil!)
-	# =========================================================================
-	_title_overlay = Control.new()
-	_title_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.add_child(_title_overlay)
+	# Interactive Choice Stack (opens cleanly above dialogue window)
+	_choice_frame = OctopathFrame.new()
+	_choice_frame.variant = OctopathFrame.Variant.BRASS
+	_choice_frame.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_choice_frame.offset_left = -280
+	_choice_frame.offset_right = 280
+	_choice_frame.offset_top = -390
+	_choice_frame.offset_bottom = -194
+	_choice_frame.mouse_filter = Control.MOUSE_FILTER_STOP
+	_choice_frame.visible = false
+	root.add_child(_choice_frame)
 
-	var tcenter := CenterContainer.new()
-	tcenter.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_title_overlay.add_child(tcenter)
-
-	var tvbox := VBoxContainer.new()
-	tvbox.custom_minimum_size = Vector2(420, 0)
-	tvbox.add_theme_constant_override("separation", 12)
-	tcenter.add_child(tvbox)
-
-	var t_main := Label.new()
-	t_main.text = "林 间 旅 记"
-	t_main.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t_main.add_theme_font_size_override("font_size", 52)
-	t_main.add_theme_color_override("font_color", Color(0.98, 0.94, 0.82))
-	t_main.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.04, 1.0))
-	t_main.add_theme_constant_override("outline_size", 10)
-	tvbox.add_child(t_main)
-
-	var crest := TextureRect.new()
-	crest.texture = load("res://assets/ui/title_crest.png")
-	crest.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	crest.custom_minimum_size = Vector2(144, 48)
-	crest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	crest.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	tvbox.add_child(crest)
-
-	var t_sub := Label.new()
-	t_sub.text = "桤 木 谷"
-	t_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t_sub.add_theme_font_size_override("font_size", 18)
-	t_sub.add_theme_color_override("font_color", Color(0.95, 0.84, 0.56))
-	t_sub.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.04, 1.0))
-	t_sub.add_theme_constant_override("outline_size", 6)
-	tvbox.add_child(t_sub)
-
-	var spacer := Control.new()
-	spacer.custom_minimum_size = Vector2(0, 14)
-	tvbox.add_child(spacer)
-
-	var start_btn := Button.new()
-	start_btn.text = "开始旅途"
-	start_btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	start_btn.custom_minimum_size = Vector2(196, 52)
-	start_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_style_pixel_label(start_btn, 18, Color(0.98, 0.94, 0.84))
-	start_btn.add_theme_stylebox_override("normal", _make_pixel_button_style("res://assets/ui/btn_normal.png"))
-	start_btn.add_theme_stylebox_override("hover", _make_pixel_button_style("res://assets/ui/btn_hover.png"))
-	start_btn.add_theme_stylebox_override("pressed", _make_pixel_button_style("res://assets/ui/btn_hover.png", 10))
-	start_btn.pressed.connect(func():
-		AudioManager.play_sfx("brazier", -2.0)
-		start_btn.release_focus()
-		GameManager.game_started = true
-		_title_overlay.visible = false
-		show_zone_banner("桤木谷")
-	)
-	tvbox.add_child(start_btn)
+	_choice_box = VBoxContainer.new()
+	_choice_box.position = Vector2(18, 16)
+	_choice_box.size = Vector2(524, 164)
+	_choice_box.add_theme_constant_override("separation", 8)
+	_choice_frame.add_child(_choice_box)
 
 	# =========================================================================
-	# 9. END OVERLAY (SOLID PIXEL-ART PLAQUE)
+	# 7. LIVE 3D SCENIC TITLE SCREEN + 4-POV CHARACTER SELECTION
+	# =========================================================================
+	_build_title_and_pov_selector(root)
+
+	# =========================================================================
+	# 8. END OVERLAY
 	# =========================================================================
 	_end_overlay = Control.new()
 	_end_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -555,12 +579,9 @@ func _build_ui() -> void:
 
 	var retry_btn := Button.new()
 	retry_btn.text = "返回桤木谷"
-	retry_btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	retry_btn.custom_minimum_size = Vector2(188, 48)
 	retry_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_style_pixel_label(retry_btn, 16, Color(0.98, 0.94, 0.84))
-	retry_btn.add_theme_stylebox_override("normal", _make_pixel_button_style("res://assets/ui/btn_normal.png"))
-	retry_btn.add_theme_stylebox_override("hover", _make_pixel_button_style("res://assets/ui/btn_hover.png"))
+	_style_btn(retry_btn, 16)
 	retry_btn.pressed.connect(func():
 		AudioManager.play_sfx("ui_blip", -3.0)
 		_end_overlay.visible = false
@@ -569,13 +590,13 @@ func _build_ui() -> void:
 	)
 	evbox.add_child(retry_btn)
 
-	# --- [M] MAP & [Tab] PARTY MENUS ---
+	# --- [M] MAP, [Tab] PARTY, [0] QUESTS, [Esc] PAUSE & SETTINGS ---
 	_menus = GameMenus.new()
 	_menus.setup(_ui_theme, _serif_font)
 	_menus.player_ref = player_ref
 	root.add_child(_menus)
 
-	# --- SCREEN TRANSITION FADE ---
+	# --- SCREEN TRANSITION FADE (Short 0.35s black fade) ---
 	_fade_rect = ColorRect.new()
 	_fade_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_fade_rect.color = Color(0.02, 0.02, 0.03, 0.0)
@@ -583,9 +604,305 @@ func _build_ui() -> void:
 	root.add_child(_fade_rect)
 
 
+func _build_title_and_pov_selector(root: Control) -> void:
+	_title_overlay = Control.new()
+	_title_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_title_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_title_overlay)
+
+	# Title Main Menu positioned cleanly so the live 3D Stone Bridge & River remain visible behind!
+	_title_main_box = Control.new()
+	_title_main_box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_title_main_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_title_overlay.add_child(_title_main_box)
+
+	var header_box := VBoxContainer.new()
+	header_box.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	header_box.offset_left = -260
+	header_box.offset_right = 260
+	header_box.offset_top = 48
+	header_box.offset_bottom = 220
+	header_box.add_theme_constant_override("separation", 6)
+	_title_main_box.add_child(header_box)
+
+	var t_main := Label.new()
+	t_main.text = "林 间 旅 记"
+	t_main.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t_main.add_theme_font_size_override("font_size", 56)
+	t_main.add_theme_color_override("font_color", Color(0.98, 0.94, 0.82))
+	t_main.add_theme_color_override("font_outline_color", Color(0.07, 0.05, 0.04, 1.0))
+	t_main.add_theme_constant_override("outline_size", 11)
+	header_box.add_child(t_main)
+
+	var crest := TextureRect.new()
+	crest.texture = load("res://assets/ui/title_crest.png")
+	crest.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	crest.custom_minimum_size = Vector2(144, 44)
+	crest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	crest.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	header_box.add_child(crest)
+
+	var t_sub := Label.new()
+	t_sub.text = "灰 水 案  ·  桤 木 谷"
+	t_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t_sub.add_theme_font_size_override("font_size", 18)
+	t_sub.add_theme_color_override("font_color", Color(0.96, 0.86, 0.58))
+	t_sub.add_theme_color_override("font_outline_color", Color(0.07, 0.05, 0.04, 1.0))
+	t_sub.add_theme_constant_override("outline_size", 6)
+	header_box.add_child(t_sub)
+
+	# Bottom-center opaque brass command plaque (leaves central Stone Bridge & River unobstructed!)
+	var menu_frame := OctopathFrame.new()
+	menu_frame.variant = OctopathFrame.Variant.BRASS
+	menu_frame.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	menu_frame.offset_left = -155
+	menu_frame.offset_right = 155
+	menu_frame.offset_top = -246
+	menu_frame.offset_bottom = -36
+	_title_main_box.add_child(menu_frame)
+
+	var mvbox := VBoxContainer.new()
+	mvbox.position = Vector2(28, 22)
+	mvbox.size = Vector2(254, 168)
+	mvbox.add_theme_constant_override("separation", 8)
+	menu_frame.add_child(mvbox)
+
+	var on_start := func():
+		_title_main_box.visible = false
+		_pov_select_panel.visible = true
+		_refresh_pov_selector()
+	var on_load := func(): show_toast("存档功能将在后续版本开放，敬请期待。")
+	var on_settings := func(): _menus.open_settings(false)
+	var on_quit := func(): get_tree().quit()
+	var btn_defs := [
+		["开始新旅途", on_start],
+		["继续旅途（存档）", on_load],
+		["游戏设置", on_settings],
+		["离开游戏", on_quit],
+	]
+	for bd in btn_defs:
+		var b := Button.new()
+		b.text = bd[0]
+		b.custom_minimum_size = Vector2(254, 36)
+		_style_btn(b, 15, 5)
+		var cb: Callable = bd[1]
+		b.pressed.connect(func():
+			AudioManager.play_sfx("ui_blip", -4.0)
+			b.release_focus()
+			cb.call()
+		)
+		mvbox.add_child(b)
+
+	# Subtle scenic caption in bottom-right corner
+	var cap_lbl := Label.new()
+	cap_lbl.text = "灰水河 · 桤木谷石桥"
+	cap_lbl.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	cap_lbl.offset_left = -220
+	cap_lbl.offset_right = -24
+	cap_lbl.offset_top = -40
+	cap_lbl.offset_bottom = -16
+	cap_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_style_pixel_label(cap_lbl, 13, Color(0.92, 0.86, 0.72))
+	_title_main_box.add_child(cap_lbl)
+
+	# --- 4-POV PROTAGONIST SELECTION PANEL ---
+	_pov_select_panel = OctopathFrame.new()
+	_pov_select_panel.variant = OctopathFrame.Variant.BRASS
+	_pov_select_panel.set_anchors_preset(Control.PRESET_CENTER)
+	_pov_select_panel.offset_left = -410
+	_pov_select_panel.offset_right = 410
+	_pov_select_panel.offset_top = -245
+	_pov_select_panel.offset_bottom = 245
+	_pov_select_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_pov_select_panel.visible = false
+	_title_overlay.add_child(_pov_select_panel)
+
+	var ptitle := Label.new()
+	ptitle.text = "选择开局视角（其余三人可在旅途中招募、拒绝或反目）"
+	ptitle.position = Vector2(26, 18)
+	_style_pixel_label(ptitle, 18, Color(0.98, 0.90, 0.66))
+	_pov_select_panel.add_child(ptitle)
+
+	var cards_row := HBoxContainer.new()
+	cards_row.position = Vector2(26, 62)
+	cards_row.size = Vector2(768, 128)
+	cards_row.add_theme_constant_override("separation", 12)
+	_pov_select_panel.add_child(cards_row)
+
+	var pov_order: Array[String] = ["lyra", "ada", "vael", "orin"]
+	_pov_card_btns.clear()
+	for pid in pov_order:
+		var m := _find_member_by_id(pid)
+		var cb := Button.new()
+		cb.custom_minimum_size = Vector2(182, 124)
+		_style_btn(cb, 14, 6)
+		var target_pid: String = pid
+		cb.pressed.connect(func():
+			AudioManager.play_sfx("ui_blip", -5.0)
+			_pov_selected_id = target_pid
+			_refresh_pov_selector()
+		)
+		cards_row.add_child(cb)
+		_pov_card_btns[pid] = cb
+
+		var inner := VBoxContainer.new()
+		inner.position = Vector2(10, 10)
+		inner.size = Vector2(162, 104)
+		inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inner.add_theme_constant_override("separation", 4)
+		cb.add_child(inner)
+
+		var img := TextureRect.new()
+		img.texture = load(m["portrait"])
+		img.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		img.custom_minimum_size = Vector2(56, 56)
+		img.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inner.add_child(img)
+
+		var nl := Label.new()
+		nl.text = "%s · %s" % [m["name"], m["role"]]
+		nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_style_pixel_label(nl, 12, Color(0.98, 0.94, 0.84))
+		inner.add_child(nl)
+
+	var det := OctopathFrame.new()
+	det.variant = OctopathFrame.Variant.PARCHMENT
+	det.position = Vector2(26, 206)
+	det.size = Vector2(768, 200)
+	_pov_select_panel.add_child(det)
+
+	var pframe := OctopathFrame.new()
+	pframe.variant = OctopathFrame.Variant.PORTRAIT
+	pframe.position = Vector2(22, 24)
+	pframe.size = Vector2(92, 92)
+	det.add_child(pframe)
+
+	_pov_detail_portrait = TextureRect.new()
+	_pov_detail_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_pov_detail_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_pov_detail_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_pov_detail_portrait.position = Vector2(10, 10)
+	_pov_detail_portrait.size = Vector2(72, 72)
+	pframe.add_child(_pov_detail_portrait)
+
+	_pov_detail_name = Label.new()
+	_pov_detail_name.position = Vector2(130, 22)
+	_style_pixel_label(_pov_detail_name, 22, Color(0.18, 0.12, 0.08), Color(0.94, 0.88, 0.72, 0.6))
+	det.add_child(_pov_detail_name)
+
+	_pov_detail_role = Label.new()
+	_pov_detail_role.position = Vector2(130, 54)
+	_style_pixel_label(_pov_detail_role, 14, Color(0.42, 0.24, 0.14), Color(0.94, 0.88, 0.72, 0.5))
+	det.add_child(_pov_detail_role)
+
+	_pov_detail_blurb = Label.new()
+	_pov_detail_blurb.position = Vector2(130, 84)
+	_pov_detail_blurb.size = Vector2(614, 62)
+	_pov_detail_blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_style_pixel_label(_pov_detail_blurb, 14, Color(0.18, 0.14, 0.10), Color(0.94, 0.88, 0.72, 0.4))
+	det.add_child(_pov_detail_blurb)
+
+	_pov_detail_meta = Label.new()
+	_pov_detail_meta.position = Vector2(26, 152)
+	_pov_detail_meta.size = Vector2(716, 34)
+	_style_pixel_label(_pov_detail_meta, 13, Color(0.24, 0.34, 0.22), Color(0.94, 0.88, 0.72, 0.4))
+	det.add_child(_pov_detail_meta)
+
+	var back_b := Button.new()
+	back_b.text = "返回标题"
+	back_b.position = Vector2(26, 422)
+	back_b.size = Vector2(150, 44)
+	_style_btn(back_b, 15)
+	back_b.pressed.connect(func():
+		AudioManager.play_sfx("ui_blip", -5.0)
+		_pov_select_panel.visible = false
+		_title_main_box.visible = true
+	)
+	_pov_select_panel.add_child(back_b)
+
+	var go_b := Button.new()
+	go_b.text = "以此视角启程"
+	go_b.position = Vector2(584, 422)
+	go_b.size = Vector2(210, 44)
+	_style_btn(go_b, 16)
+	go_b.pressed.connect(func():
+		AudioManager.play_sfx("brazier", -2.0)
+		go_b.release_focus()
+		_title_overlay.visible = false
+		_pov_select_panel.visible = false
+		_gameplay_hud.visible = true
+		new_game_requested.emit(_pov_selected_id)
+	)
+	_pov_select_panel.add_child(go_b)
+
+
+func _find_member_by_id(pid: String) -> Dictionary:
+	for m in GameManager.party_members:
+		if m["id"] == pid:
+			return m
+	return GameManager.party_members[0]
+
+
+func _refresh_pov_selector() -> void:
+	for pid in _pov_card_btns.keys():
+		var btn: Button = _pov_card_btns[pid]
+		var sp := "res://assets/ui/btn_hover.png" if pid == _pov_selected_id else "res://assets/ui/btn_normal.png"
+		btn.add_theme_stylebox_override("normal", _make_pixel_button_style(sp, 6))
+	var m := _find_member_by_id(_pov_selected_id)
+	_pov_detail_portrait.texture = load(m["portrait"])
+	_pov_detail_name.text = m["name"]
+	var start_time := "开局时段：深夜（石桥夜班）" if _pov_selected_id == "vael" else "开局时段：白昼"
+	_pov_detail_role.text = "%s  |  %s" % [m["role"], start_time]
+	_pov_detail_blurb.text = m["start_blurb"]
+	_pov_detail_meta.text = "专长：%s" % m["skill"]
+
+
+func show_title_screen() -> void:
+	_menus.close_all()
+	_end_overlay.visible = false
+	_dlg_root.visible = false
+	_choice_frame.visible = false
+	_gameplay_hud.visible = false
+	_title_overlay.visible = true
+	_title_main_box.visible = true
+	_pov_select_panel.visible = false
+
+
 func hide_title_immediately() -> void:
 	_title_overlay.visible = false
+	_pov_select_panel.visible = false
+	_gameplay_hud.visible = true
 	GameManager.game_started = true
+	_refresh_leader_plaque()
+	_refresh_time_badge()
+
+
+func _refresh_leader_plaque() -> void:
+	if _status_name_lbl == null or GameManager.party_members.is_empty():
+		return
+	var m := GameManager.get_active_member()
+	_status_name_lbl.text = m["name"]
+	_status_portrait.texture = load(m["portrait"])
+
+
+func _refresh_time_badge() -> void:
+	if _time_badge_lbl == null:
+		return
+	var zname := "桤木谷"
+	if GameManager.current_zone == "sewer":
+		zname = "地下暗渠"
+	elif GameManager.current_zone == "sanctum":
+		zname = "北林古坛"
+	_time_badge_lbl.text = "%s · %s" % [GameManager.get_time_label(), zname]
+
+
+func _apply_hud_settings() -> void:
+	if _keys_row:
+		_keys_row.visible = GameManager.show_key_hints
 
 
 func play_fade(to_alpha: float, dur: float = 0.35) -> Tween:
@@ -595,18 +912,19 @@ func play_fade(to_alpha: float, dur: float = 0.35) -> Tween:
 
 
 func show_zone_banner(text: String) -> void:
+	_refresh_time_badge()
 	_zone_banner.text = text
 	var tw := create_tween()
-	tw.tween_property(_zone_banner_wrap, "modulate:a", 1.0, 0.35)
-	tw.tween_interval(2.2)
-	tw.tween_property(_zone_banner_wrap, "modulate:a", 0.0, 0.75)
+	tw.tween_property(_zone_banner_wrap, "modulate:a", 1.0, 0.32)
+	tw.tween_interval(2.0)
+	tw.tween_property(_zone_banner_wrap, "modulate:a", 0.0, 0.65)
 
 
 func show_toast(text: String) -> void:
 	_toast_label.text = text
 	var tw := create_tween()
 	tw.tween_property(_toast_wrap, "modulate:a", 1.0, 0.20)
-	tw.tween_interval(2.0)
+	tw.tween_interval(2.2)
 	tw.tween_property(_toast_wrap, "modulate:a", 0.0, 0.55)
 
 
@@ -633,17 +951,82 @@ func _on_boss_status(active: bool, bname: String, hp: float, max_hp: float, phas
 
 
 func _on_dialogue_started(speaker: String, lines: Array) -> void:
+	_pending_choices = []
+	_choices_showing = false
+	_choice_frame.visible = false
 	_dlg_lines = lines
 	_dlg_index = 0
 	_dlg_opened_msec = Time.get_ticks_msec()
 	_dlg_speaker.text = speaker
 	_dlg_text.text = str(_dlg_lines[0]) if _dlg_lines.size() > 0 else ""
-	if _dlg_hint:
-		_dlg_hint.text = "空格 关闭" if _dlg_lines.size() <= 1 else "空格 继续"
+	_dlg_hint.text = "空格 关闭" if _dlg_lines.size() <= 1 else "空格 继续"
 	_dlg_root.visible = true
 
 
+func _on_dialogue_choices_started(speaker: String, lines: Array, choices: Array) -> void:
+	_pending_choices = choices
+	_choices_showing = false
+	_choice_frame.visible = false
+	_dlg_lines = lines
+	_dlg_index = 0
+	_dlg_opened_msec = Time.get_ticks_msec()
+	_dlg_speaker.text = speaker
+	_dlg_text.text = str(_dlg_lines[0]) if _dlg_lines.size() > 0 else ""
+	_dlg_root.visible = true
+	if _dlg_lines.size() <= 1:
+		_show_choice_panel()
+	else:
+		_dlg_hint.text = "空格 继续"
+
+
+func _show_choice_panel() -> void:
+	for c in _choice_box.get_children():
+		c.queue_free()
+	_choice_buttons.clear()
+	_choices_showing = true
+	_dlg_hint.text = "点击或按数字键选择"
+
+	var h_needed := 32 + _pending_choices.size() * 44
+	_choice_frame.offset_top = -194 - h_needed
+	_choice_frame.offset_bottom = -194
+	_choice_box.size = Vector2(524, h_needed - 24)
+
+	for i in range(_pending_choices.size()):
+		var ch: Dictionary = _pending_choices[i]
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(520, 36)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.clip_text = true
+		var disabled_flag: bool = bool(ch.get("disabled", false))
+		b.disabled = disabled_flag
+		b.text = "%d. %s" % [i + 1, str(ch["label"])]
+		_style_btn(b, 14, 5)
+		if disabled_flag:
+			b.modulate = Color(0.65, 0.62, 0.58, 1.0)
+		var cb: Callable = ch.get("callback", Callable())
+		b.pressed.connect(func():
+			_select_choice(cb)
+		)
+		_choice_box.add_child(b)
+		_choice_buttons.append(b)
+	_choice_frame.visible = true
+
+
+func _select_choice(cb: Callable) -> void:
+	AudioManager.play_sfx("ui_blip", -4.0)
+	_choices_showing = false
+	_choice_frame.visible = false
+	_pending_choices = []
+	_dlg_root.visible = false
+	GameManager.end_dialogue()
+	if cb.is_valid():
+		cb.call()
+
+
 func _close_dialogue() -> void:
+	_choices_showing = false
+	_choice_frame.visible = false
+	_pending_choices = []
 	_dlg_root.visible = false
 	GameManager.end_dialogue()
 
@@ -651,7 +1034,6 @@ func _close_dialogue() -> void:
 func _input(event: InputEvent) -> void:
 	if not GameManager.dialogue_active:
 		return
-	# Prevent the exact keypress that opened dialogue from immediately skipping line 0
 	if Time.get_ticks_msec() - _dlg_opened_msec < 120:
 		return
 
@@ -664,6 +1046,21 @@ func _input(event: InputEvent) -> void:
 		_close_dialogue()
 		return
 
+	if _choices_showing:
+		if is_key_press:
+			var num_idx := -1
+			match key.physical_keycode:
+				KEY_1: num_idx = 0
+				KEY_2: num_idx = 1
+				KEY_3: num_idx = 2
+				KEY_4: num_idx = 3
+			if num_idx >= 0 and num_idx < _pending_choices.size():
+				var ch: Dictionary = _pending_choices[num_idx]
+				if not bool(ch.get("disabled", false)):
+					get_viewport().set_input_as_handled()
+					_select_choice(ch.get("callback", Callable()))
+		return
+
 	var is_space: bool = is_key_press and (key.physical_keycode == KEY_SPACE or key.keycode == KEY_SPACE)
 	var is_enter: bool = is_key_press and (key.physical_keycode == KEY_ENTER or key.physical_keycode == KEY_KP_ENTER or key.keycode == KEY_ENTER)
 	var is_advance: bool = is_space or is_enter or event.is_action_pressed("interact") or event.is_action_pressed("attack")
@@ -673,10 +1070,16 @@ func _input(event: InputEvent) -> void:
 		AudioManager.play_sfx("ui_blip", -6.0)
 		_dlg_index += 1
 		if _dlg_index >= _dlg_lines.size():
-			_close_dialogue()
+			if not _pending_choices.is_empty():
+				_dlg_index = _dlg_lines.size() - 1
+				_show_choice_panel()
+			else:
+				_close_dialogue()
 		else:
 			_dlg_text.text = str(_dlg_lines[_dlg_index])
-			if _dlg_hint:
+			if _dlg_index >= _dlg_lines.size() - 1 and not _pending_choices.is_empty():
+				_show_choice_panel()
+			else:
 				_dlg_hint.text = "空格 关闭" if _dlg_index >= _dlg_lines.size() - 1 else "空格 继续"
 
 
@@ -708,5 +1111,5 @@ func _on_game_state_changed(state: String) -> void:
 		_end_overlay.visible = true
 	elif state == "victory":
 		_end_title.text = "古林重明"
-		_end_sub.text = "青铜鹿灵归于沉寂，晨光重新洒满桤木谷。"
+		_end_sub.text = "青铜鹿像归于沉寂，冬至大审的日子越来越近。"
 		_end_overlay.visible = true
