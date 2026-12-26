@@ -34,12 +34,15 @@ func _ready() -> void:
 	# Check optional automated screenshot capture CLI args for visual QA
 	var start_zone := "village"
 	var start_spawn := ""
+	var start_menu := ""
 	var screenshot_path := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--zone="):
 			start_zone = arg.trim_prefix("--zone=")
 		elif arg.begins_with("--spawn="):
 			start_spawn = arg.trim_prefix("--spawn=")
+		elif arg.begins_with("--menu="):
+			start_menu = arg.trim_prefix("--menu=")
 		elif arg.begins_with("--screenshot="):
 			screenshot_path = arg.trim_prefix("--screenshot=")
 
@@ -47,6 +50,10 @@ func _ready() -> void:
 
 	if screenshot_path != "":
 		_hud.hide_title_immediately()
+		if start_menu == "map" and _hud._menus:
+			_hud._menus.open_map()
+		elif start_menu == "party" and _hud._menus:
+			_hud._menus.open_party()
 		_capture_and_quit(screenshot_path)
 
 

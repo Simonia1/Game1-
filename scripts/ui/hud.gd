@@ -22,6 +22,7 @@ var _tex_brazier_dim: Texture2D
 var _tex_boss_p1: Texture2D
 var _tex_boss_p2: Texture2D
 var _compass: OctopathCompass
+var _menus: GameMenus
 
 var _zone_banner_wrap: Control
 var _zone_banner: Label
@@ -87,6 +88,8 @@ func set_player_ref(p: Node3D) -> void:
 	player_ref = p
 	if _compass:
 		_compass.player_ref = p
+	if _menus:
+		_menus.player_ref = p
 
 
 func _init_theme() -> void:
@@ -270,21 +273,21 @@ func _build_ui() -> void:
 	var keys_row := HBoxContainer.new()
 	keys_row.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	keys_row.offset_left = 20
-	keys_row.offset_right = 520
+	keys_row.offset_right = 760
 	keys_row.offset_top = -46
 	keys_row.offset_bottom = -16
-	keys_row.add_theme_constant_override("separation", 12)
+	keys_row.add_theme_constant_override("separation", 10)
 	root.add_child(keys_row)
 
-	var hints := [["J", "斩击"], ["K", "烈焰环"], ["Shift", "冲刺"], ["E", "互动"], ["Q", "视角"]]
+	var hints := [["J", "挥剑"], ["K", "烈焰"], ["Shift", "冲刺"], ["E", "互动"], ["M", "地图"], ["Tab", "队伍"], ["Q", "视角"]]
 	for h in hints:
 		var item := HBoxContainer.new()
-		item.add_theme_constant_override("separation", 5)
+		item.add_theme_constant_override("separation", 4)
 		keys_row.add_child(item)
 
 		var cap := OctopathFrame.new()
 		cap.variant = OctopathFrame.Variant.KEYCAP
-		cap.custom_minimum_size = Vector2(28 if h[0].length() == 1 else 58, 28)
+		cap.custom_minimum_size = Vector2(28 if h[0].length() == 1 else (48 if h[0] == "Tab" else 58), 28)
 		item.add_child(cap)
 
 		var klbl := Label.new()
@@ -565,6 +568,12 @@ func _build_ui() -> void:
 		GameManager.travel_to("village")
 	)
 	evbox.add_child(retry_btn)
+
+	# --- [M] MAP & [Tab] PARTY MENUS ---
+	_menus = GameMenus.new()
+	_menus.setup(_ui_theme, _serif_font)
+	_menus.player_ref = player_ref
+	root.add_child(_menus)
 
 	# --- SCREEN TRANSITION FADE ---
 	_fade_rect = ColorRect.new()

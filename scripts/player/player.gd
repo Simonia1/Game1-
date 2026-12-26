@@ -101,7 +101,7 @@ func _physics_process(delta: float) -> void:
 	# Soft lantern flicker
 	lantern_light.light_energy = 1.02 + sin(Time.get_ticks_msec() * 0.008) * 0.14
 
-	if GameManager.dialogue_active:
+	if GameManager.dialogue_active or GameManager.menu_open:
 		velocity.x = 0.0
 		velocity.z = 0.0
 		_apply_gravity_and_move(delta)
@@ -283,7 +283,8 @@ func _perform_blade_attack() -> void:
 	_attack_timer = 0.24 if _combo_step < 3 else 0.30
 	AudioManager.play_sfx("slash%d" % _combo_step, -2.5)
 
-	var dmg := 18 if _combo_step == 1 else (24 if _combo_step == 2 else 38)
+	var base_atk := GameManager.get_active_atk()
+	var dmg := base_atk if _combo_step == 1 else (int(base_atk * 1.35) if _combo_step == 2 else int(base_atk * 2.1))
 	var is_crit := _combo_step == 3
 	var strike_pos := global_position + facing_dir.normalized() * 1.45 + Vector3(0.0, 0.85, 0.0)
 	var hit_radius := 2.25 if _combo_step < 3 else 2.85

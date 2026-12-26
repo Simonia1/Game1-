@@ -2,7 +2,7 @@ extends Camera3D
 class_name HD2DCamera
 
 @export var target_path: NodePath
-@export var base_offset: Vector3 = Vector3(0.0, 8.6, 15.8)
+@export var base_offset: Vector3 = Vector3(0.0, 12.2, 18.2)
 @export var follow_speed: float = 6.5
 
 var target: Node3D
@@ -20,7 +20,7 @@ var _cam_attrs: CameraAttributesPractical
 
 
 func _ready() -> void:
-	fov = 33.0  # Telephoto miniature diorama lens (signature Octopath HD-2D feel!)
+	fov = 34.0  # Slightly higher & wider HD-2D tactical diorama view
 	near = 0.2
 	far = 180.0
 
@@ -94,8 +94,8 @@ func _process(delta: float) -> void:
 
 	# Keep DoF focal distance locked cleanly onto focal plane!
 	var dist := global_position.distance_to(focus_pt)
-	_cam_attrs.dof_blur_far_distance = dist + 7.5
-	_cam_attrs.dof_blur_near_distance = max(3.0, dist - 6.0)
+	_cam_attrs.dof_blur_far_distance = dist + 10.5
+	_cam_attrs.dof_blur_near_distance = max(3.5, dist - 7.5)
 
 	var shake_vec := Vector3.ZERO
 	if _shake_trauma > 0.001:

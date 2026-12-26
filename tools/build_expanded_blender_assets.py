@@ -368,9 +368,33 @@ def build_wine_barrel_rack():
     export_glb("wine_barrel_rack.glb")
 
 
+def build_wall_ladder():
+    """Real 3D recessed stone shaft + vertical wood/iron wall ladder for climbing OUT of underground sewers!"""
+    clear_scene()
+    stone = make_mat("ShaftStone", "stone_brick.png")
+    dark = make_mat("ShaftDark", None, (0.04, 0.04, 0.05, 1.0))
+    wood = make_mat("LadderWood", "wood_planks.png")
+    iron = make_mat("LadderIron", None, (0.20, 0.19, 0.21, 1.0), roughness=0.72)
+
+    # Recessed stone shaft frame mounted flush against a North wall (facing -Y in Blender -> +Z toward camera in Godot)
+    add_box("BackDark", (1.6, 0.16, 3.6), (0.0, 0.20, 1.8), dark)
+    add_box("SideL", (0.36, 0.55, 3.6), (-0.95, 0.0, 1.8), stone)
+    add_box("SideR", (0.36, 0.55, 3.6), (0.95, 0.0, 1.8), stone)
+    add_box("TopCap", (2.3, 0.65, 0.36), (0.0, 0.0, 3.65), stone)
+    # Two vertical wooden/iron ladder rails
+    add_box("RailL", (0.11, 0.11, 3.55), (-0.42, -0.10, 1.78), wood)
+    add_box("RailR", (0.11, 0.11, 3.55), (0.42, -0.10, 1.78), wood)
+    # 8 horizontal iron rungs climbing straight up into the dark surface shaft!
+    for i in range(8):
+        z = 0.35 + i * 0.42
+        add_cyl(f"Rung_{i}", 0.045, 0.86, (0.0, -0.10, z), iron, rot=(0, math.radians(90), 0), segs=8)
+    export_glb("wall_ladder.glb")
+
+
 def main():
     build_sewer_tunnel_straight()
     build_sewer_tunnel_ew()
+    build_wall_ladder()
     build_sewer_grate_gate()
     build_gas_valve_pipe()
     build_cellar_hatch()

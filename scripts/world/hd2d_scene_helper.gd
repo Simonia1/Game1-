@@ -78,8 +78,9 @@ static func add_ground_slab(parent: Node3D, name_str: String, size: Vector3, pos
 	var box_mesh := BoxMesh.new()
 	box_mesh.size = size
 	mi.mesh = box_mesh
-	var uv_s := Vector3(size.x * tile_density, size.z * tile_density, 1.0)
-	mi.material_override = make_matte_texture_mat(tex_path, uv_s, emission_path, emission_energy)
+	# World-space triplanar UVs guarantee uniform pixel density & right-side-up textures on ALL 6 faces (zero stretched/flipped walls!)
+	var uv_s := Vector3(tile_density, tile_density, tile_density)
+	mi.material_override = make_matte_texture_mat(tex_path, uv_s, emission_path, emission_energy, true)
 	root.add_child(mi)
 	if with_collision:
 		var col := CollisionShape3D.new()

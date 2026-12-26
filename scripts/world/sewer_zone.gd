@@ -31,12 +31,13 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "t
 	_add_stone_wall(Vector3(-14.5, 1.8, 14.0), Vector3(1.2, 3.6, 9.0))
 	_add_cutaway_south_wall(Vector3(-19.5, 0.0, 18.5), Vector3(11.0, 0.52, 1.0))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/wine_barrel_rack.glb", Vector3(-22.2, 0.0, 15.8), 90.0, Vector3.ONE)
-	_spawn_hatch(Vector3(-20.0, 0.05, 16.4), "village", "tavern_cellar", "爬回玛莎酒馆后院（地表）", "res://assets/models/cellar_hatch.glb", 180.0)
+	# Real vertical iron wall ladder mounted on West stone wall climbing up to Tavern backyard!
+	_spawn_hatch(Vector3(-23.7, 0.0, 13.0), "village", "tavern_cellar", "沿墙梯爬回玛莎酒馆后院（地表）", "res://assets/models/wall_ladder.glb", 90.0)
 	_add_torch(Vector3(-23.2, 2.3, 14.2), Color(1.0, 0.72, 0.34))
-	_spawn_clue(Vector3(-17.2, 0.05, 13.5), "tavern_eavesdrop", "酒馆地板透气铁栅（潜听）", [
-		"（贴近头顶生锈的透气铁栅，玛莎与格雷格压低的争吵声顺着木板缝飘下来——）",
-		"格雷格：「……老奥林说曼陀罗只够睡一宿，谁他妈知道他会死在北林酒窖里！」",
-		"玛莎：「省省吧格雷格，你倒药的那只麦酒杯我还替你收在柜台底下呢。想买走？三十枚银币，少一个子儿我明天就交给那个红袍文书。」"
+	_spawn_clue(Vector3(-17.2, 0.05, 13.5), "tavern_eavesdrop", "酒馆地板透气铁栅", [
+		"贴近头顶铁栅，楼上玛莎和格雷格说话的声音漏了下来。",
+		"格雷格：老奥林说那点曼陀罗顶多让人睡一宿，谁知道他会死在北林酒窖里！",
+		"玛莎：少跟我喊，你倒药的那只麦酒杯我还收着呢。拿三十枚银币来换，不然明天我就交给镇上那个红袍文书。"
 	], Color(1.0, 0.84, 0.44))
 
 	# --- B. Main South East-West Vaulted Sewer Conduit (Z = +6, X = -18..+22) ---
@@ -56,7 +57,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "t
 	_add_cutaway_south_wall(Vector3(22.0, 0.0, 10.2), Vector3(9.0, 0.55, 1.2))
 	_add_stone_wall(Vector3(22.0, 1.8, 1.8), Vector3(9.0, 3.6, 1.2))
 	_spawn_valve(Vector3(23.5, 0.0, 3.5), "valve_mill", "磨坊水车泄压阀", 0.0)
-	_spawn_hatch(Vector3(22.5, 0.05, 7.6), "village", "mill_sluice", "钻出磨坊水车暗闸（地表）", "res://assets/models/cellar_hatch.glb", 0.0)
+	_spawn_hatch(Vector3(25.7, 0.0, 6.2), "village", "mill_sluice", "沿墙梯爬出磨坊水车暗闸（地表）", "res://assets/models/wall_ladder.glb", -90.0)
 	_add_torch(Vector3(22.0, 2.4, 2.8), Color(1.0, 0.72, 0.34))
 
 	# --- D. Under-River North-South Vaulted Passage (X = -20, Z = +4..-14) ---
@@ -67,9 +68,9 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "t
 	_add_torch(Vector3(-22.8, 2.4, -3.0), Color(0.35, 0.92, 1.0))
 	_add_torch(Vector3(-22.8, 2.4, -10.5), Color(1.0, 0.70, 0.32))
 
-	# --- E. North-West Graveyard Dry Well Room (X = -20, Z = -16) ---
+	# --- E. North-West Graveyard Dry Well Shaft (Vertical iron wall ladder going UP!) ---
 	_add_stone_wall(Vector3(-20.0, 1.8, -24.5), Vector3(10.0, 3.6, 1.2))
-	_spawn_hatch(Vector3(-21.8, 0.05, -14.8), "village", "graveyard_well", "沿铁梯爬出北岸墓园枯井（地表）", "res://assets/models/stone_well.glb", 0.0)
+	_spawn_hatch(Vector3(-23.4, 0.0, -15.5), "village", "graveyard_well", "沿井壁铁梯爬出北岸墓园枯井（地表）", "res://assets/models/wall_ladder.glb", 90.0)
 
 	# --- F. North Crypt & Sealed Ossuary Corridor (Z = -20, X = -18..+18) ---
 	for x in [-12.0, -6.0, 0.0, 6.0]:
@@ -78,9 +79,9 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "t
 	_add_stone_wall(Vector3(-3.0, 1.8, -24.0), Vector3(26.0, 3.6, 1.0))
 
 	# Sealed White-Rust Ossuary Wall Clue + Valve #3 (Under Sanctum!)
-	_spawn_clue(Vector3(-8.0, 0.05, -22.2), "ossuary_wall", "渗出白锈的封死砖墙（三年前乱葬坑）", [
-		"潮湿的砖缝里往外鼓着灰白色的钙化菌丝，墙根下堆着几把生锈的石灰铲。",
-		"透过砖块塌裂的窄缝看进去，里面密密麻麻躺着穿着北境守备队钢蓝战袍的骸骨——其中一具的手骨还死死抠在封墙内侧的泥灰上。"
+	_spawn_clue(Vector3(-8.0, 0.05, -22.2), "ossuary_wall", "砌死的旧砖墙", [
+		"砖缝里长出不少灰白色的硬壳，墙角丢着几把沾满干石灰的旧铁铲。",
+		"从塌开的一道砖缝往里看，里面堆着几具穿钢蓝战袍的骸骨，靠近门口那具手指骨还扣在砖泥里。"
 	], Color(0.45, 0.96, 1.0))
 	_spawn_valve(Vector3(-1.0, 0.0, -22.2), "valve_sanctum", "古坛主地气阀", 0.0)
 	_add_torch(Vector3(-8.0, 2.4, -22.8), Color(0.32, 0.92, 1.0))
@@ -100,11 +101,11 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "t
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/wine_barrel_rack.glb", Vector3(12.5, 0.0, -27.2), 180.0, Vector3.ONE)
 	_add_torch(Vector3(15.5, 2.5, -28.0), Color(1.0, 0.65, 0.28))
 
-	_spawn_clue(Vector3(16.2, 0.05, -24.2), "murder_barrel", "马提亚司铎遇害的红酒桶", [
-		"桶沿还留着发黑的酒渍与刮痕，地砖缝里滚落着一截折断的青铜假鹿角。",
-		"酒窖门闩确实是从里面插上的——可东侧酒架后面有一道沾满鞋印的暗门，直通巴尔多院长的修道院院落。"
+	_spawn_clue(Vector3(16.2, 0.05, -24.2), "murder_barrel", "翻倒的红酒桶", [
+		"酒桶边上留着发黑的血迹和红酒渍，地砖缝里卡着半截掰断的青铜鹿角。",
+		"酒窖大门的插销确实从里面栓着，不过东边酒架后头有道沾着泥脚印的小暗门，直接通向院长住的院子。"
 	], Color(0.98, 0.45, 0.42))
-	_spawn_hatch(Vector3(18.2, 0.05, -19.2), "village", "priory_cellar", "沿石阶回到北林修道院院落（地表）", "res://assets/models/cellar_hatch.glb", 90.0)
+	_spawn_hatch(Vector3(20.6, 0.0, -22.0), "village", "priory_cellar", "沿石壁爬梯回到修道院院落（地表）", "res://assets/models/wall_ladder.glb", -90.0)
 
 	# =========================================================================
 	# 2. UNDERGROUND GUARDIANS & SPORE PARTICLES
