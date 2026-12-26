@@ -5,7 +5,7 @@ signal objective_changed(text: String)
 signal dialogue_started(speaker: String, lines: Array)
 signal dialogue_ended()
 signal boss_status_changed(active: bool, boss_name: String, hp: float, max_hp: float, phase: int)
-signal zone_transition_requested(target_zone: String)
+signal zone_transition_requested(target_zone: String, spawn_id: String)
 signal toast_requested(text: String)
 signal damage_number_requested(world_pos: Vector3, amount: int, is_crit: bool, is_heal: bool)
 signal game_state_changed(state: String)
@@ -15,23 +15,33 @@ var player_max_hp: int = 120
 var starlight: float = 50.0
 var max_starlight: float = 100.0
 var current_zone: String = "village"
+var pending_spawn_id: String = ""
+
 var braziers_lit: Dictionary = {}
 var total_braziers: int = 4
+var valves_closed: Dictionary = {}
+var shortcuts_unlocked: Dictionary = {}
+var clues_found: Dictionary = {}
+
 var boss_defeated: bool = false
 var dialogue_active: bool = false
 var game_started: bool = false
 var game_over: bool = false
-var current_objective: String = "在桤木谷与镇民交谈，点燃沿途的古灯台。"
+var current_objective: String = "调查桤木谷的司铎命案，探索地上各区与地下暗渠，揭开北林古坛真相。"
 
 
 func reset_run() -> void:
 	player_hp = player_max_hp
 	starlight = 50.0
 	braziers_lit.clear()
+	valves_closed.clear()
+	shortcuts_unlocked.clear()
+	clues_found.clear()
 	boss_defeated = false
 	dialogue_active = false
 	game_over = false
-	current_objective = "在桤木谷与镇民交谈，点燃沿途的古灯台。"
+	pending_spawn_id = ""
+	current_objective = "调查桤木谷的司铎命案，探索地上各区与地下暗渠。"
 	emit_stats()
 	objective_changed.emit(current_objective)
 	game_state_changed.emit("playing")
@@ -78,10 +88,22 @@ func light_brazier(brazier_id: String, world_pos: Vector3) -> bool:
 	heal_player(30, world_pos)
 	add_starlight(35.0)
 	toast_requested.emit("古灯台已点燃（%d/%d），生命与灵力已恢复" % [braziers_lit.size(), total_braziers])
-	if braziers_lit.size() >= 2 and current_zone == "village":
-		set_objective("穿过北面石桥与密林，前往北林古坛面对青铜鹿灵。")
 	emit_stats()
 	return true
+
+
+func close_gas_valve(valve_id: String) -> bool:
+	if valves_closed.has(valve_id):
+		return false
+	valves_closed[valve_id] = true
+	toast_requested.emit("已关闭地下地气阀（%d/3）—— 北林古坛青铜鹿灵的地气供给已削弱！" % valves_closed.size())
+	return true
+
+
+func record_clue(clue_id: String, title: String) -> void:
+	if not clues_found.has(clue_id):
+		clues_found[clue_id] = title
+		toast_requested.emit("记录线索：%s（%d）" % [title, clues_found.size()])
 
 
 func set_objective(text: String) -> void:
@@ -101,11 +123,12 @@ func end_dialogue() -> void:
 
 func notify_boss_defeated() -> void:
 	boss_defeated = true
-	set_objective("青铜鹿灵归于沉寂，林间重现安宁。")
+	set_objective("青铜鹿灵归于沉寂，审讯团的号角已在谷口响起。")
 	boss_status_changed.emit(false, "", 0.0, 1.0, 2)
 	game_state_changed.emit("victory")
 
 
-func travel_to(zone_name: String) -> void:
+func travel_to(zone_name: String, spawn_id: String = "") -> void:
 	current_zone = zone_name
-	zone_transition_requested.emit(zone_name)
+	pending_spawn_id = spawn_id
+	zone_transition_requested.emit(zone_name, spawn_id)

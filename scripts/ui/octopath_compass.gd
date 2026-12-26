@@ -48,13 +48,18 @@ func _draw() -> void:
 
 	# Hand-drawn sepia-ink cartography terrain silhouette on the opaque parchment
 	if GameManager.current_zone == "village":
-		# Ink-washed blue-slate river band across parchment + wooden stone bridge
-		_draw_px_rect(Vector2(20, 56), Vector2(88, 12), Color(0.32, 0.48, 0.56, 0.72))
+		# Wide river band with 3 visible crossings (West Barge, Center Stone Bridge, East Footbridge)
+		_draw_px_rect(Vector2(20, 56), Vector2(88, 10), Color(0.32, 0.48, 0.56, 0.72))
 		_draw_px_rect(Vector2(20, 56), Vector2(88, 2), Color(0.22, 0.32, 0.38, 0.85))
-		_draw_px_rect(Vector2(20, 66), Vector2(88, 2), Color(0.22, 0.32, 0.38, 0.85))
-		# Stone bridge crossing
-		_draw_px_rect(Vector2(58, 52), Vector2(12, 20), Color(0.50, 0.42, 0.32, 1.0))
-		_draw_px_rect(Vector2(60, 54), Vector2(8, 16), Color(0.68, 0.60, 0.46, 1.0))
+		_draw_px_rect(Vector2(20, 64), Vector2(88, 2), Color(0.22, 0.32, 0.38, 0.85))
+		_draw_px_rect(Vector2(58, 52), Vector2(12, 18), Color(0.66, 0.58, 0.44, 1.0))
+		_draw_px_rect(Vector2(30, 54), Vector2(6, 14), Color(0.52, 0.40, 0.28, 0.90))
+		_draw_px_rect(Vector2(90, 54), Vector2(6, 14), Color(0.52, 0.40, 0.28, 0.90))
+	elif GameManager.current_zone == "sewer":
+		# Subterranean vaulted canal corridors in dark slate ink
+		_draw_px_rect(Vector2(34, 40), Vector2(60, 8), Color(0.24, 0.34, 0.36, 0.85))
+		_draw_px_rect(Vector2(36, 40), Vector2(8, 44), Color(0.24, 0.34, 0.36, 0.85))
+		_draw_px_rect(Vector2(36, 76), Vector2(56, 8), Color(0.24, 0.34, 0.36, 0.85))
 	else:
 		# Sanctum carved rune circle in sepia-teal ink
 		for i in range(24):
@@ -65,7 +70,8 @@ func _draw() -> void:
 	# Plot nearby world markers relative to player (pixel-snapped!)
 	if player_ref and is_instance_valid(player_ref):
 		var ppos := player_ref.global_position
-		var map_scale := (inner_r - 6.0) / 24.0
+		var radar_range := 42.0 if GameManager.current_zone == "village" else 28.0
+		var map_scale := (inner_r - 6.0) / radar_range
 
 		for node in get_tree().get_nodes_in_group("interactables"):
 			if not (node is WorldInteractable) or not is_instance_valid(node):
@@ -75,10 +81,12 @@ func _draw() -> void:
 			if rel.length() > inner_r - 6.0:
 				rel = rel.normalized() * (inner_r - 6.0)
 			var pt := center + rel
-			if wi.kind == WorldInteractable.Kind.PORTAL:
+			if wi.kind == WorldInteractable.Kind.PORTAL or wi.kind == WorldInteractable.Kind.HATCH or wi.kind == WorldInteractable.Kind.FERRY:
 				_draw_px_marker(pt, Color(0.18, 0.78, 0.86, 1.0), Color(0.10, 0.16, 0.22, 1.0), true)
-			elif wi.kind == WorldInteractable.Kind.BRAZIER and not GameManager.braziers_lit.has(wi.interact_id):
+			elif wi.kind == WorldInteractable.Kind.VALVE or (wi.kind == WorldInteractable.Kind.BRAZIER and not GameManager.braziers_lit.has(wi.interact_id)):
 				_draw_px_marker(pt, Color(0.95, 0.62, 0.12, 1.0), Color(0.24, 0.12, 0.04, 1.0), false)
+			elif wi.kind == WorldInteractable.Kind.CLUE:
+				_draw_px_marker(pt, Color(0.95, 0.85, 0.30, 1.0), Color(0.20, 0.14, 0.06, 1.0), false)
 			elif wi.kind == WorldInteractable.Kind.NPC:
 				_draw_px_marker(pt, Color(0.28, 0.56, 0.34, 1.0), Color(0.12, 0.18, 0.10, 1.0), false)
 

@@ -33,21 +33,24 @@ func _ready() -> void:
 
 	# Check optional automated screenshot capture CLI args for visual QA
 	var start_zone := "village"
+	var start_spawn := ""
 	var screenshot_path := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--zone="):
 			start_zone = arg.trim_prefix("--zone=")
+		elif arg.begins_with("--spawn="):
+			start_spawn = arg.trim_prefix("--spawn=")
 		elif arg.begins_with("--screenshot="):
 			screenshot_path = arg.trim_prefix("--screenshot=")
 
-	_load_zone(start_zone)
+	_load_zone(start_zone, start_spawn)
 
 	if screenshot_path != "":
 		_hud.hide_title_immediately()
 		_capture_and_quit(screenshot_path)
 
 
-func _load_zone(zone_name: String) -> void:
+func _load_zone(zone_name: String, spawn_id: String = "") -> void:
 	for child in _zone_holder.get_children():
 		child.queue_free()
 
@@ -61,27 +64,33 @@ func _load_zone(zone_name: String) -> void:
 		sanctum.build_zone(_player, _camera)
 		if GameManager.game_started:
 			_hud.show_zone_banner("北林古坛")
+	elif zone_name == "sewer":
+		var sewer := UndergroundSewerZone.new()
+		sewer.name = "UndergroundSewer"
+		_zone_holder.add_child(sewer)
+		sewer.build_zone(_player, _camera, spawn_id)
+		if GameManager.game_started:
+			_hud.show_zone_banner("地下暗渠与地窖")
 	else:
 		var village := AldervaleVillageZone.new()
 		village.name = "AldervaleVillage"
 		_zone_holder.add_child(village)
-		village.build_zone(_player, _camera)
+		village.build_zone(_player, _camera, spawn_id)
 		if GameManager.game_started:
 			_hud.show_zone_banner("桤木谷")
 
 
-func _on_zone_transition(target_zone: String) -> void:
+func _on_zone_transition(target_zone: String, spawn_id: String) -> void:
 	if _is_transitioning:
 		return
 	_is_transitioning = true
-	await _hud.play_fade(1.0, 0.32).finished
-	_load_zone(target_zone)
-	await _hud.play_fade(0.0, 0.45).finished
+	await _hud.play_fade(1.0, 0.28).finished
+	_load_zone(target_zone, spawn_id)
+	await _hud.play_fade(0.0, 0.38).finished
 	_is_transitioning = false
 
 
 func _capture_and_quit(out_path: String) -> void:
-	# Wait several rendered frames so lights, DoF bokeh, particles, and camera settle cleanly
 	for _i in range(18):
 		await get_tree().process_frame
 	var img := get_viewport().get_texture().get_image()

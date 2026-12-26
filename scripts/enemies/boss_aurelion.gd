@@ -284,10 +284,12 @@ func _choose_next_attack(player: Node3D) -> void:
 	_pattern_idx = (_pattern_idx + 1) % 3
 	match _pattern_idx:
 		0:
-			# Pattern 1: Rearing Antler Light-Pillar Telegraph Rings
+			# Pattern 1: Rearing Antler Light-Pillar Telegraph Rings (weakened by closing underground gas valves!)
 			_set_state("cast_rings", 1.35)
+			var closed_v := GameManager.valves_closed.size()
 			_spawn_star_pillar(player.global_position)
-			var count := 2 if phase == 1 else 4
+			var base_cnt := 2 if phase == 1 else 4
+			var count := maxi(0, base_cnt - closed_v)
 			for i in range(count):
 				var ang := randf() * TAU
 				var off := Vector3(cos(ang), 0.0, sin(ang)) * randf_range(3.2, 6.2)
@@ -426,7 +428,7 @@ func _spawn_charge_lane(origin: Vector3, dir: Vector3) -> void:
 func take_damage(amount: int, knockback: Vector3, is_crit: bool = false) -> void:
 	if GameManager.boss_defeated:
 		return
-	var bonus := 1.0 + float(GameManager.braziers_lit.size()) * 0.08
+	var bonus := 1.0 + float(GameManager.braziers_lit.size()) * 0.06 + float(GameManager.valves_closed.size()) * 0.14
 	var final_dmg := int(round(amount * bonus))
 	hp = max(0.0, hp - final_dmg)
 	_hit_flash = 0.14

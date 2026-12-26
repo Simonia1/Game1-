@@ -119,7 +119,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera) -> void:
 	portal.rotation_degrees = Vector3(0.0, 180.0, 0.0)
 	portal.add_to_group("interactables")
 	add_child(portal)
-	portal.setup_portal("village", "桤木谷")
+	portal.setup_portal("village", "桤木谷", "from_sanctum")
 
 	# Ambient rising cyan-gold astral sparks across the boss arena!
 	HD2DSceneHelper.add_fireflies(self, Vector3(0.0, 2.5, 0.0), Vector3(13.0, 3.2, 13.0), Color(0.42, 0.94, 1.0), 75)
