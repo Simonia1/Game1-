@@ -284,7 +284,7 @@ func interact() -> void:
 			if on_interact_cb.is_valid():
 				on_interact_cb.call()
 			else:
-				GameManager.start_dialogue("调查记录 · " + display_name, dialogue_lines)
+				GameManager.start_dialogue(display_name, dialogue_lines)
 		Kind.SHORTCUT_GATE:
 			if _is_lit:
 				return

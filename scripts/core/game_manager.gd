@@ -363,7 +363,7 @@ func recruit_member(member_id: String) -> bool:
 		if m["id"] == member_id and not m["in_party"]:
 			m["in_party"] = true
 			party_changed.emit()
-			toast_requested.emit("%s 加入了队伍！按 [Tab] 可查看与配装。" % m["name"])
+			toast_requested.emit("%s 加入了队伍" % m["name"])
 			return true
 	return false
 
@@ -388,7 +388,7 @@ func start_quest(qid: String, title: String, category: String, giver: String, su
 	quests_changed.emit()
 	if not silent:
 		var tag := "新重要任务" if category == "main" else "新普通任务"
-		toast_requested.emit("%s：%s（按 [0] 查看）" % [tag, title])
+		toast_requested.emit("%s：%s" % [tag, title])
 	return true
 
 
@@ -405,7 +405,7 @@ func update_quest(qid: String, entry_text: String, new_status: String = "") -> v
 	if new_status == "completed":
 		toast_requested.emit("任务完成：%s" % q["title"])
 	elif new_status == "failed":
-		toast_requested.emit("任务生变：%s（按 [0] 查看）" % q["title"])
+		toast_requested.emit("任务生变：%s" % q["title"])
 	else:
 		toast_requested.emit("任务更新：%s" % q["title"])
 
@@ -424,7 +424,7 @@ func unlock_waypoint(zone_id: String, label_name: String = "") -> void:
 	if not unlocked_waypoints.has(zone_id):
 		unlocked_waypoints[zone_id] = true
 		if label_name != "":
-			toast_requested.emit("已登记传送点：%s（按 [M] 可快速往返）" % label_name)
+			toast_requested.emit("已记下路标：%s" % label_name)
 
 
 func request_toggle_time_of_day(spawn_id: String = "tavern_front") -> void:

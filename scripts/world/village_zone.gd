@@ -95,10 +95,10 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 	_spawn_ferry(Vector3(-41.0, 0.15, -2.8), Vector3(-41.0, 0.35, 6.2), "乘平底船返回南岸暗码头")
 
 	# 4 Surface-to-Underground Entrances
-	_spawn_hatch(Vector3(-20.0, 1.4, 15.8), "sewer", "tavern_cellar", "掀开酒馆暗窖活板门（进入地下暗渠）", "res://assets/models/cellar_hatch.glb", 0.0)
-	_spawn_hatch(Vector3(21.5, 0.05, 6.0), "sewer", "mill_sluice", "钻入磨坊水车暗闸（进入地下暗渠）", "res://assets/models/cellar_hatch.glb", 180.0)
-	_spawn_hatch(Vector3(-23.0, 0.05, -14.5), "sewer", "graveyard_well", "沿墓园枯井铁梯下行（进入地下暗渠）", "res://assets/models/stone_well.glb", 0.0)
-	_spawn_hatch(Vector3(18.0, 1.4, -26.0), "sewer", "priory_cellar", "推开修道院酒窖暗门（案发现场）", "res://assets/models/cellar_hatch.glb", 90.0)
+	_spawn_hatch(Vector3(-20.0, 1.4, 15.8), "sewer", "tavern_cellar", "掀开酒馆暗窖活板门", "res://assets/models/cellar_hatch.glb", 0.0)
+	_spawn_hatch(Vector3(21.5, 0.05, 6.0), "sewer", "mill_sluice", "钻入磨坊水车暗闸", "res://assets/models/cellar_hatch.glb", 180.0)
+	_spawn_hatch(Vector3(-23.0, 0.05, -14.5), "sewer", "graveyard_well", "沿墓园枯井铁梯下去", "res://assets/models/stone_well.glb", 0.0)
+	_spawn_hatch(Vector3(18.0, 1.4, -26.0), "sewer", "priory_cellar", "推开修道院酒窖暗门", "res://assets/models/cellar_hatch.glb", 90.0)
 
 	# =========================================================================
 	# 3. 3D ARCHITECTURE & DYNAMIC DAY/NIGHT LANTERNS
@@ -188,9 +188,9 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 	# =========================================================================
 	# 4. FAST-TRAVEL WAYPOST, IMPLICIT NOTICE BOARD & TAVERN REST POINT
 	# =========================================================================
-	_spawn_custom(Vector3(-3.2, 0.08, 7.6), "桤木谷石碑路标", "查看石碑路标（传送点）", _on_waypost, Color(0.45, 0.88, 1.0))
-	_spawn_custom(Vector3(3.4, 0.08, 9.2), "镇公所木牌布告", "阅读镇公所手抄布告", _on_notice_board, Color(0.96, 0.84, 0.48))
-	_spawn_custom(Vector3(-26.8, 1.48, 15.8), "橡木桶酒馆客房", "在酒馆歇息（切换白昼/深夜）", _on_tavern_rest, Color(1.0, 0.78, 0.42))
+	_spawn_custom(Vector3(-3.2, 0.08, 7.6), "桤木谷石碑路标", "查看石碑路标", _on_waypost, Color(0.45, 0.88, 1.0))
+	_spawn_custom(Vector3(3.4, 0.08, 9.2), "镇公所木牌布告", "阅读木牌布告", _on_notice_board, Color(0.96, 0.84, 0.48))
+	_spawn_custom(Vector3(-26.8, 1.48, 15.8), "橡木桶酒馆客房", "在酒馆歇息", _on_tavern_rest, Color(1.0, 0.78, 0.42))
 
 	# =========================================================================
 	# 5. DYNAMIC NPCs (DAY/NIGHT SCHEDULES, QUESTS, RECRUITMENT & CHECKPOINTS)
@@ -328,10 +328,9 @@ func _spawn_dynamic_npcs() -> void:
 
 
 func _on_waypost() -> void:
-	GameManager.unlock_waypoint("village", "桤木谷·石碑")
-	GameManager.start_dialogue("桤木谷旧石碑路标", [
-		"青石碑上刻着灰水流域里程：西行山道通白石矿场，北穿老林抵旧修道院，顺水东下往灰水渡口与圣多马主教城。",
-		"按 [M] 打开舆图切至「灰水流域（传送）」页签，即可在已抵达的区域路标之间快速往返。"
+	GameManager.unlock_waypoint("village", "桤木谷石碑")
+	GameManager.start_dialogue("桤木谷旧石碑", [
+		"青石碑上刻着灰水流域里程：西行山道通白石矿场，北穿老林抵旧修道院，顺水东下往灰水渡口与圣多马主教城。"
 	])
 
 
@@ -352,10 +351,10 @@ func _on_notice_board() -> void:
 func _on_tavern_rest() -> void:
 	var next_lbl := "白昼" if _is_night else "深夜"
 	var cb_rest := func(): GameManager.request_toggle_time_of_day("tavern_front")
-	GameManager.start_dialogue_with_choices("橡木桶酒馆 · 客房", [
-		"炉火还算暖和，花点功夫在酒馆里打个盹，等外头换了时段再出门吧。（当前：%s，不会自动流逝时间）" % GameManager.get_time_label()
+	GameManager.start_dialogue_with_choices("橡木桶酒馆客房", [
+		"炉火还算暖和，要在这里歇一觉吗？"
 	], [
-		{"label": "歇息到【%s】（切换昼夜，部分人物与事件会变化）" % next_lbl, "callback": cb_rest},
+		{"label": "歇到%s" % next_lbl, "callback": cb_rest},
 		{"label": "先不歇息", "callback": Callable()}
 	])
 
@@ -466,14 +465,14 @@ func _on_vael_talk() -> void:
 
 	var can_intimidate := (pid == "ada") or GameManager.is_member_in_party("ada") or GameManager.get_active_atk() >= 22
 	var opts: Array = [
-		{"label": "塞 20 银币贿赂过桥（当前银币：%d）" % GameManager.silver_coins, "disabled": GameManager.silver_coins < 20, "callback": cb_bribe},
-		{"label": "亮出教区公文 / 威吓强过" + ("" if can_intimidate else "（需艾达在队或攻击≥22）"), "disabled": not can_intimidate, "callback": cb_intimidate},
-		{"label": "直接动手打晕维尔（零花费，永久无法招募且招通缉）", "callback": cb_ko},
+		{"label": "塞 20 银币贿赂过桥", "disabled": GameManager.silver_coins < 20, "callback": cb_bribe},
+		{"label": "亮公文 / 威吓强过", "disabled": not can_intimidate, "callback": cb_intimidate},
+		{"label": "直接动手打晕维尔", "callback": cb_ko},
 	]
 	if _is_night:
-		opts.append({"label": "（深夜）稳住维尔，邀他入队一起查马尔科的底", "callback": cb_recruit})
+		opts.append({"label": "稳住维尔，邀他同行", "callback": cb_recruit})
 	else:
-		opts.append({"label": "先不招惹他，转身找暗渠、渡船或东木桥绕过去", "callback": cb_leave})
+		opts.append({"label": "转身离开", "callback": cb_leave})
 	GameManager.start_dialogue_with_choices("卫兵维尔", intro_lines, opts)
 
 
@@ -490,7 +489,7 @@ func _on_martha_talk() -> void:
 		m_lines = ["周二晚上马提亚确实在我这儿喝了半杯温红酒，后来自己抓着皮袋跌跌撞撞出门的。你要打听酒杯，还是想开间房歇到天黑？"]
 	var cb_rest := func(): GameManager.request_toggle_time_of_day("tavern_front")
 	var m_opts: Array = [
-		{"label": "在酒馆歇息到【%s】（手动切换昼夜）" % next_lbl, "callback": cb_rest}
+		{"label": "在酒馆歇到%s" % next_lbl, "callback": cb_rest}
 	]
 	if not GameManager.world_flags.get("martha_cup_obtained", false):
 		var cb_buy := func():
@@ -500,7 +499,7 @@ func _on_martha_talk() -> void:
 			GameManager.record_clue("silver_cup", "残存苦艾草的银边酒杯")
 			GameManager.update_quest("martha_cup", "花 30 银币从玛莎手里买下银边酒杯。玛莎顺口透漏：当晚九点半后有人见过黑袍副执事往石桥北坡去了。", "completed")
 			GameManager.start_dialogue("老板娘玛莎", ["拿去吧。附送你一句话：那点苦艾草毒不死人。周二快十点的时候，我倒泔水看见副执事马尔科从桥北坡匆匆回来，靴底全沾着白灰。"])
-		m_opts.append({"label": "花 30 银币买下残酒银杯（当前银币：%d）" % GameManager.silver_coins, "disabled": GameManager.silver_coins < 30, "callback": cb_buy})
+		m_opts.append({"label": "花 30 银币买下残酒银杯", "disabled": GameManager.silver_coins < 30, "callback": cb_buy})
 		if pid == "ada" or GameManager.is_member_in_party("ada"):
 			var cb_exch := func():
 				GameManager.world_flags["martha_cup_obtained"] = true
@@ -509,17 +508,17 @@ func _on_martha_talk() -> void:
 				GameManager.update_quest("martha_cup", "以重查亡夫旧案为条件，玛莎免费交出银边酒杯，并承诺暗中替你照应。", "completed")
 				GameManager.start_quest("martha_husband", "沉河的盐船", "side", "老板娘玛莎",
 					"镇上都传玛莎丈夫五年前走私盐淹死，格雷格拿这事一直捏着她。玛莎怀疑当年运的根本不是盐，得去下游灰水渡口盐仓查旧运单。",
-					"让玛莎彻底反水成为镇上内应，解锁酒馆备用钥匙")
+					"查清真相或可换得玛莎信任")
 				GameManager.start_dialogue("老板娘玛莎", ["你要是真能替我那死鬼翻出五年前的船单，这杯子白送你！以后私兵搜镇，我酒馆后屋随时替你藏人。"])
-			m_opts.append({"label": "（艾达核档）答应帮她重查五年前亡夫沉船旧案，免费换取酒杯", "callback": cb_exch})
+			m_opts.append({"label": "答应重查她亡夫沉船旧案，换取酒杯", "callback": cb_exch})
 	else:
 		var cb_husb := func():
 			GameManager.start_quest("martha_husband", "沉河的盐船", "side", "老板娘玛莎",
 				"镇上都传玛莎丈夫五年前走私盐淹死，格雷格拿这事一直捏着她。得去下游灰水渡口盐仓查清五年前那批货到底是什么。",
-				"查清真相可换得玛莎绝对信任与回报")
+				"查清真相或可换得玛莎信任")
 			GameManager.start_dialogue("老板娘玛莎", ["格雷格总拿我丈夫走私盐淹死的事压我……可我男人水性好得很，哪能平白淹死在浅湾里？你要是下灰水渡口，帮我留意一下盐仓五年前的运单。"])
-		m_opts.append({"label": "打听她亡夫五年前在灰水河沉船的旧事", "callback": cb_husb})
-	m_opts.append({"label": "先聊到这儿（后院活板门可下暗渠）", "callback": Callable()})
+		m_opts.append({"label": "打听她亡夫五年前沉船的旧事", "callback": cb_husb})
+	m_opts.append({"label": "先聊到这儿", "callback": Callable()})
 	GameManager.start_dialogue_with_choices("老板娘玛莎", m_lines, m_opts)
 
 
@@ -528,7 +527,7 @@ func _on_greg_talk() -> void:
 		GameManager.start_quest("moldy_grain", "发霉的救济麦", "side", "深夜西码头撞见格雷格",
 			"格雷格深更半夜躲在西暗码头找罗德雇船跑路，嘴里还提到了磨坊里掺了矿场石膏粉的陈麦。",
 			"可查清毒麦去向、解锁清毒药方或逼供格雷格")
-		GameManager.start_dialogue("磨坊主格雷格（深夜·西码头）", [
+		GameManager.start_dialogue("磨坊主格雷格", [
 			"你、你怎么大半夜摸到码头来了？！我只是来找罗德结一笔陈年运费，没打算跑路！",
 			"司铎真不是我害死的！我就是怕他查出我往陈麦里掺了矿场收来的便宜石膏粉，才让玛莎加了点苦艾草想偷账本……天晓得他怎么死在修道院里了！"
 		])
@@ -590,7 +589,7 @@ func _on_keller_talk() -> void:
 				k_lines.append("（他的视线在莱拉腰间那盏旧铜油灯上停了好一会儿，什么也没问，塞过来一包止血草药膏）拿着，林子里湿气重，别咳出病来。")
 			else:
 				k_lines.append("拿着这包草药，东木板桥往北走能绕开石桥守兵，墓园角落那六块无名木牌……没事别去踩着。")
-		GameManager.start_dialogue("猎户凯勒（深夜·东木桥）", k_lines)
+		GameManager.start_dialogue("猎户凯勒", k_lines)
 	else:
 		GameManager.start_dialogue("猎户凯勒", [
 			"（他裹着粗布巾靠在树影里，声音极哑）白天别往林子深处晃，东边旧木板桥能绕过石桥。真要打听林子里的事，天黑再来桥头找我。"

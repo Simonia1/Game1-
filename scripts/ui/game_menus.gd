@@ -14,10 +14,13 @@ var serif_font: Font
 # [M] Map
 var _map_panel: OctopathFrame
 var _map_canvas: Control
-var _map_tab: int = 0  # 0=Aldervale, 1=Sewer, 2=Province World Map + Fast Travel
+var _map_tab: int = 0
 var _map_tab_btns: Array[Button] = []
 var _travel_box: HBoxContainer
 var _travel_note_lbl: Label
+var _tex_map_aldervale: Texture2D
+var _tex_map_sewer: Texture2D
+var _tex_map_province: Texture2D
 
 # [Tab] Party
 var _party_panel: OctopathFrame
@@ -70,6 +73,9 @@ func setup(theme_ref: Theme, font_ref: Font) -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tex_map_aldervale = load("res://assets/ui/map_aldervale.png")
+	_tex_map_sewer = load("res://assets/ui/map_sewer.png")
+	_tex_map_province = load("res://assets/ui/map_province.png")
 	_build_map_overlay()
 	_build_party_overlay()
 	_build_quest_overlay()
@@ -131,7 +137,7 @@ func _build_map_overlay() -> void:
 	_style_lbl(title, 20, Color(0.98, 0.90, 0.66))
 	_map_panel.add_child(title)
 
-	var tabs := ["地表 · 桤木谷", "地下 · 暗渠网", "灰水流域（传送）"]
+	var tabs := ["桤木谷", "地下暗渠", "灰水流域"]
 	var tab_row := HBoxContainer.new()
 	tab_row.position = Vector2(150, 14)
 	tab_row.add_theme_constant_override("separation", 10)
@@ -217,21 +223,21 @@ func _rebuild_fast_travel_buttons() -> void:
 		c.queue_free()
 
 	var nodes := [
-		{"id": "village", "name": "桤木谷·石碑", "zone": "village", "spawn": "default", "ready": true, "note": "已激活，可随时传送。"},
-		{"id": "sanctum", "name": "北林古坛·石阶", "zone": "sanctum", "spawn": "", "ready": true, "note": "已激活，可随时传送。"},
-		{"id": "sewer", "name": "地下暗渠·酒馆梯", "zone": "sewer", "spawn": "tavern_cellar", "ready": true, "note": "可经暗窖竖梯直入暗渠。"},
-		{"id": "port", "name": "灰水渡口·盐仓", "zone": "", "spawn": "", "ready": false, "note": "下游商港将在后续地图开放，当前河运船班暂歇。"},
-		{"id": "quarry", "name": "白石矿场·骡坪", "zone": "", "spawn": "", "ready": false, "note": "西山矿道驿坪盘查极严，将在后续地图开放。"},
-		{"id": "city", "name": "圣多马主教城", "zone": "", "spawn": "", "ready": false, "note": "东境城门正在核查冬至税册，将在后续地图开放。"},
+		{"id": "village", "name": "桤木谷", "zone": "village", "spawn": "default", "ready": true, "note": "已记下石碑路标。"},
+		{"id": "sanctum", "name": "北林古坛", "zone": "sanctum", "spawn": "", "ready": true, "note": "已记下石阶路标。"},
+		{"id": "sewer", "name": "地下暗渠", "zone": "sewer", "spawn": "tavern_cellar", "ready": true, "note": "可经暗窖竖梯直入。"},
+		{"id": "port", "name": "灰水渡口", "zone": "", "spawn": "", "ready": false, "note": "下游船班暂歇。"},
+		{"id": "quarry", "name": "白石矿场", "zone": "", "spawn": "", "ready": false, "note": "矿道驿坪盘查甚严。"},
+		{"id": "city", "name": "圣多马城", "zone": "", "spawn": "", "ready": false, "note": "东境官道暂未通车。"},
 	]
-	_travel_note_lbl.text = "点击已激活的路标可直接黑屏传送；也可沿道路与渡口步行前往。"
+	_travel_note_lbl.text = "点击已抵达的路标可快速前往。"
 	for n in nodes:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(110, 32)
 		b.clip_text = true
 		var unlocked: bool = bool(n["ready"]) and (GameManager.unlocked_waypoints.has(n["id"]) or n["id"] == "village" or n["id"] == "sewer")
-		b.text = n["name"] if unlocked else (n["name"] + "(未通)")
-		_style_btn(b, 11)
+		b.text = n["name"]
+		_style_btn(b, 12)
 		if not unlocked:
 			b.modulate = Color(0.72, 0.70, 0.66, 1.0)
 		var nd: Dictionary = n
@@ -260,79 +266,50 @@ func _update_map_tabs() -> void:
 		_rebuild_fast_travel_buttons()
 
 
+func _draw_map_label(c: Control, pos: Vector2, text_str: String, sz: int = 12) -> void:
+	var ink := Color(0.16, 0.11, 0.07, 1.0)
+	var halo := Color(0.95, 0.89, 0.74, 0.92)
+	for ox in [-1, 1]:
+		for oy in [-1, 1]:
+			c.draw_string(serif_font, pos + Vector2(ox, oy), text_str, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, halo)
+	c.draw_string(serif_font, pos, text_str, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, ink)
+
+
 func draw_map_board(c: Control) -> void:
 	var w := c.size.x
 	var h := c.size.y
-	var ink := Color(0.18, 0.13, 0.09, 1.0)
-	var ink_soft := Color(0.32, 0.25, 0.18, 0.85)
-	var water := Color(0.30, 0.48, 0.56, 0.85)
-	var road := Color(0.68, 0.60, 0.45, 1.0)
-	var terrace := Color(0.56, 0.48, 0.36, 0.85)
+	var ink := Color(0.16, 0.11, 0.07, 1.0)
 
 	if _map_tab == 0:
+		if _tex_map_aldervale:
+			c.draw_texture_rect(_tex_map_aldervale, Rect2(Vector2.ZERO, Vector2(w, h)), false)
 		var to_px := func(wx: float, wz: float) -> Vector2:
 			return Vector2(((wx + 48.0) / 96.0) * w, ((wz + 43.0) / 82.0) * h)
 
-		var r0: Vector2 = to_px.call(-48.0, -1.6)
-		var r1: Vector2 = to_px.call(48.0, 4.6)
-		c.draw_rect(Rect2(r0.x, r0.y, r1.x - r0.x, r1.y - r0.y), water, true)
-		c.draw_line(Vector2(r0.x, r0.y), Vector2(r1.x, r0.y), ink_soft, 2.0)
-		c.draw_line(Vector2(r0.x, r1.y), Vector2(r1.x, r1.y), ink_soft, 2.0)
-
-		var p_plaza0: Vector2 = to_px.call(-10.0, 5.0)
-		var p_plaza1: Vector2 = to_px.call(10.0, 18.0)
-		c.draw_rect(Rect2(p_plaza0, p_plaza1 - p_plaza0), road, true)
-		c.draw_rect(Rect2(to_px.call(-2.5, -39.0), to_px.call(2.5, 34.0) - to_px.call(-2.5, -39.0)), road, true)
-		c.draw_rect(Rect2(to_px.call(-38.0, 10.5), to_px.call(36.0, 14.0) - to_px.call(-38.0, 10.5)), road, true)
-		c.draw_rect(Rect2(to_px.call(-28.0, -14.0), to_px.call(20.0, -11.0) - to_px.call(-28.0, -14.0)), road, true)
-		c.draw_rect(Rect2(to_px.call(-2.6, -3.5), to_px.call(2.6, 6.5) - to_px.call(-2.6, -3.5)), Color(0.54, 0.44, 0.32), true)
-		c.draw_rect(Rect2(to_px.call(34.0, -2.5), to_px.call(38.0, 5.5) - to_px.call(34.0, -2.5)), Color(0.54, 0.44, 0.32), true)
-		c.draw_line(to_px.call(-41.0, 6.0), to_px.call(-41.0, -3.5), Color(0.14, 0.32, 0.42), 3.0)
-
-		var wt0: Vector2 = to_px.call(-36.0, 8.5)
-		var wt1: Vector2 = to_px.call(-14.0, 24.5)
-		c.draw_rect(Rect2(wt0, wt1 - wt0), terrace, true)
-		c.draw_rect(Rect2(wt0, wt1 - wt0), ink, false, 2.0)
-
-		var pt0: Vector2 = to_px.call(14.0, -31.0)
-		var pt1: Vector2 = to_px.call(33.0, -13.0)
-		c.draw_rect(Rect2(pt0, pt1 - pt0), terrace, true)
-		c.draw_rect(Rect2(pt0, pt1 - pt0), ink, false, 2.0)
-
 		var labels := [
-			["北林古坛入口", Vector2(0, -37.0)],
-			["北岸墓园 / 枯井", Vector2(-24, -21.0)],
-			["修道院钟楼高台", Vector2(23.5, -18.5)],
-			["西暗码头", Vector2(-41.5, -6.5)],
-			["中央喷泉广场", Vector2(0, 12.0)],
-			["酒馆与教区高台", Vector2(-25.5, 21.0)],
-			["水车磨坊 / 暗闸", Vector2(22.0, 11.5)],
-			["东河湾草屋", Vector2(31.0, 26.0)],
-			["巡礼营地", Vector2(-24.0, 33.0)],
-			["东木板桥", Vector2(36.0, -4.5)],
+			["北林古坛", Vector2(314, 34)],
+			["北岸墓园", Vector2(150, 74)],
+			["修道院钟楼", Vector2(492, 154)],
+			["西暗码头", Vector2(54, 152)],
+			["中央广场", Vector2(304, 286)],
+			["酒馆高台", Vector2(138, 282)],
+			["水车磨坊", Vector2(512, 246)],
+			["东河湾草屋", Vector2(458, 356)],
+			["巡礼营地", Vector2(196, 358)],
+			["东木板桥", Vector2(582, 174)],
 		]
 		for lb in labels:
-			var pt: Vector2 = to_px.call(lb[1].x, lb[1].y)
-			c.draw_string(serif_font, pt + Vector2(-42, 4), lb[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, ink)
+			_draw_map_label(c, lb[1], lb[0], 12)
 
-		for np in [
-			Vector2(-4.5, 11.5), Vector2(4.8, 11.5), Vector2(3.2, 6.2), Vector2(-25.0, 14.0),
-			Vector2(-28.0, 30.0), Vector2(18.0, 10.0), Vector2(31.0, 22.0), Vector2(-38.0, 5.5),
-			Vector2(-24.0, -11.5), Vector2(22.0, -24.0), Vector2(-4.0, -25.0), Vector2(8.0, -10.0),
-		]:
-			var pt: Vector2 = to_px.call(np.x, np.y)
-			c.draw_rect(Rect2(pt - Vector2(4, 4), Vector2(8, 8)), ink, true)
-			c.draw_rect(Rect2(pt - Vector2(2.5, 2.5), Vector2(5, 5)), Color(0.28, 0.78, 0.36), true)
-
-		for bp in [Vector2(-11.0, 13.0), Vector2(12.0, -8.0), Vector2(-8.0, -27.0)]:
-			var pt: Vector2 = to_px.call(bp.x, bp.y)
-			c.draw_rect(Rect2(pt - Vector2(4.5, 4.5), Vector2(9, 9)), ink, true)
-			c.draw_rect(Rect2(pt - Vector2(2.5, 2.5), Vector2(5, 5)), Color(0.95, 0.56, 0.16), true)
-
-		for hp in [Vector2(-20.0, 15.8), Vector2(21.5, 6.0), Vector2(-23.0, -14.5), Vector2(18.0, -26.0), Vector2(-41.0, 4.5)]:
-			var pt: Vector2 = to_px.call(hp.x, hp.y)
+		# Underground hatch & ferry markers aligned directly to illustrated wells/piers/terraces
+		for pt in [Vector2(204, 250), Vector2(516, 274), Vector2(124, 134), Vector2(552, 126), Vector2(86, 174)]:
 			c.draw_rect(Rect2(pt - Vector2(5, 5), Vector2(10, 10)), ink, true)
 			c.draw_rect(Rect2(pt - Vector2(3, 3), Vector2(6, 6)), Color(0.18, 0.78, 0.88), true)
+
+		# Brazier / lantern shrine markers
+		for pt in [Vector2(266, 242), Vector2(416, 146), Vector2(288, 72)]:
+			c.draw_rect(Rect2(pt - Vector2(4.5, 4.5), Vector2(9, 9)), ink, true)
+			c.draw_rect(Rect2(pt - Vector2(2.5, 2.5), Vector2(5, 5)), Color(0.95, 0.56, 0.16), true)
 
 		if GameManager.current_zone == "village" and player_ref and is_instance_valid(player_ref):
 			var pp: Vector2 = to_px.call(player_ref.global_position.x, player_ref.global_position.z)
@@ -340,43 +317,37 @@ func draw_map_board(c: Control) -> void:
 			c.draw_rect(Rect2(pp - Vector2(4, 4), Vector2(8, 8)), Color(0.88, 0.20, 0.18), true)
 
 	elif _map_tab == 1:
+		if _tex_map_sewer:
+			c.draw_texture_rect(_tex_map_sewer, Rect2(Vector2.ZERO, Vector2(w, h)), false)
 		var to_px := func(wx: float, wz: float) -> Vector2:
 			return Vector2(((wx + 28.0) / 56.0) * w, ((wz + 32.0) / 52.0) * h)
 
-		var tun_col := Color(0.36, 0.42, 0.44, 0.90)
-		c.draw_rect(Rect2(to_px.call(-24, 10), to_px.call(-15, 18) - to_px.call(-24, 10)), tun_col, true)
-		c.draw_rect(Rect2(to_px.call(-22, 3), to_px.call(26, 9) - to_px.call(-22, 3)), tun_col, true)
-		c.draw_rect(Rect2(to_px.call(-23, -22), to_px.call(-17, 10) - to_px.call(-23, -22)), tun_col, true)
-		c.draw_rect(Rect2(to_px.call(-22, -23), to_px.call(21, -17) - to_px.call(-22, -23)), tun_col, true)
-		c.draw_rect(Rect2(to_px.call(10, -29), to_px.call(21, -16) - to_px.call(10, -29)), tun_col, true)
-
-		var gpos: Vector2 = to_px.call(8.5, -20.0)
+		# Portcullis shortcut gate aligned directly on the drawn iron grate
+		var gpos := Vector2(390, 92)
 		var gcol := Color(0.28, 0.72, 0.36) if GameManager.shortcuts_unlocked.has("sewer_cellar_gate") else Color(0.82, 0.24, 0.20)
-		c.draw_rect(Rect2(gpos - Vector2(4, 12), Vector2(8, 24)), gcol, true)
+		c.draw_rect(Rect2(gpos - Vector2(4, 14), Vector2(8, 28)), gcol, true)
 
-		for lp in [Vector2(-22.5, 14.0), Vector2(23.5, 6.0), Vector2(-20.0, -14.5), Vector2(15.5, -27.0)]:
-			var pt: Vector2 = to_px.call(lp.x, lp.y)
+		# Wall ladder exits (cyan squares)
+		for pt in [Vector2(66, 304), Vector2(522, 304), Vector2(192, 92), Vector2(616, 92)]:
 			c.draw_rect(Rect2(pt - Vector2(5, 5), Vector2(10, 10)), ink, true)
 			c.draw_rect(Rect2(pt - Vector2(3, 3), Vector2(6, 6)), Color(0.18, 0.78, 0.88), true)
 
-		for vp in [Vector2(0.0, 6.0), Vector2(18.0, 6.0), Vector2(-1.0, -20.0)]:
-			var pt: Vector2 = to_px.call(vp.x, vp.y)
+		# 3 Gas Valves (orange dots)
+		for pt in [Vector2(280, 306), Vector2(472, 260), Vector2(316, 92)]:
 			c.draw_rect(Rect2(pt - Vector2(5, 5), Vector2(10, 10)), ink, true)
 			c.draw_rect(Rect2(pt - Vector2(3, 3), Vector2(6, 6)), Color(0.95, 0.56, 0.16), true)
 
 		var slabels := [
-			["酒馆暗窖 (爬梯)", Vector2(-19.5, 17.8)],
-			["广场地气阀 #1", Vector2(0, 10.5)],
-			["磨坊暗闸 / 阀 #2", Vector2(17, 10.5)],
-			["潜穿河底暗道", Vector2(-14.5, -4.0)],
-			["墓园枯井爬梯", Vector2(-13.5, -14.5)],
-			["白锈封墙", Vector2(-9, -24.5)],
-			["古坛主气阀 #3", Vector2(-1, -24.5)],
-			["案发酒窖 / 修道院爬梯", Vector2(13.5, -30.0)],
+			["酒馆暗窖", Vector2(72, 356)],
+			["广场气阀", Vector2(256, 356)],
+			["磨坊暗闸", Vector2(446, 356)],
+			["河底暗道", Vector2(166, 206)],
+			["墓园枯井", Vector2(168, 34)],
+			["古坛气阀", Vector2(290, 44)],
+			["修道院酒窖", Vector2(552, 44)],
 		]
 		for lb in slabels:
-			var pt: Vector2 = to_px.call(lb[1].x, lb[1].y)
-			c.draw_string(serif_font, pt + Vector2(-46, 4), lb[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, ink)
+			_draw_map_label(c, lb[1], lb[0], 12)
 
 		if GameManager.current_zone == "sewer" and player_ref and is_instance_valid(player_ref):
 			var pp: Vector2 = to_px.call(player_ref.global_position.x, player_ref.global_position.z)
@@ -384,27 +355,24 @@ func draw_map_board(c: Control) -> void:
 			c.draw_rect(Rect2(pp - Vector2(4, 4), Vector2(8, 8)), Color(0.88, 0.20, 0.18), true)
 
 	else:
-		# 5-REGION PROVINCE WORLD MAP (灰水流域)
-		c.draw_line(Vector2(60, 210), Vector2(620, 210), water, 14.0)
-		c.draw_line(Vector2(340, 210), Vector2(340, 95), ink_soft, 3.0)
-		c.draw_line(Vector2(490, 210), Vector2(595, 125), ink_soft, 3.0)
+		if _tex_map_province:
+			c.draw_texture_rect(_tex_map_province, Rect2(Vector2.ZERO, Vector2(w, h)), false)
 		var regions := [
-			["白石矿场（上游）", Vector2(95, 210), false, false],
-			["桤木谷（石碑路标）", Vector2(340, 210), true, GameManager.current_zone == "village"],
-			["北林与旧修道院", Vector2(340, 95), GameManager.unlocked_waypoints.has("sanctum"), GameManager.current_zone == "sanctum"],
-			["灰水渡口（下游商港）", Vector2(490, 210), false, false],
-			["圣多马主教城（东境）", Vector2(595, 125), false, false],
+			["白石矿场", Vector2(96, 223), false, false, Vector2(-28, 28)],
+			["桤木谷", Vector2(342, 215), true, GameManager.current_zone == "village", Vector2(-22, 28)],
+			["北林旧修道院", Vector2(378, 88), GameManager.unlocked_waypoints.has("sanctum"), GameManager.current_zone == "sanctum", Vector2(-36, 30)],
+			["灰水渡口", Vector2(506, 246), false, false, Vector2(-26, 28)],
+			["圣多马主教城", Vector2(574, 88), false, false, Vector2(-38, 38)],
 		]
 		for rg in regions:
 			var pt: Vector2 = rg[1]
 			var unlocked: bool = rg[2]
 			var here: bool = rg[3]
-			c.draw_rect(Rect2(pt - Vector2(11, 11), Vector2(22, 22)), ink, true)
-			var fill := Color(0.88, 0.22, 0.18) if here else (Color(0.24, 0.72, 0.82) if unlocked else Color(0.62, 0.56, 0.44))
-			c.draw_rect(Rect2(pt - Vector2(8, 8), Vector2(16, 16)), fill, true)
-			c.draw_string(serif_font, pt + Vector2(-56, 28), rg[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, ink)
-		c.draw_string(serif_font, Vector2(24, 345), "灰水河自西山矿场流经桤木谷沉砂湾与灰水渡口，最终通往圣多马主教城。", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, ink_soft)
-		c.draw_string(serif_font, Vector2(24, 368), "当前时段：%s  |  使用下方路标按钮可直接黑屏传送。" % GameManager.get_time_label(), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, ink)
+			var loff: Vector2 = rg[4]
+			c.draw_rect(Rect2(pt - Vector2(7, 7), Vector2(14, 14)), ink, true)
+			var fill := Color(0.88, 0.22, 0.18) if here else (Color(0.24, 0.72, 0.82) if unlocked else Color(0.76, 0.68, 0.52))
+			c.draw_rect(Rect2(pt - Vector2(5, 5), Vector2(10, 10)), fill, true)
+			_draw_map_label(c, pt + loff, rg[0], 13)
 
 
 # =============================================================================
@@ -423,7 +391,7 @@ func _build_party_overlay() -> void:
 	add_child(_party_panel)
 
 	var title := Label.new()
-	title.text = "队伍总览 · 装备与行囊"
+	title.text = "队伍总览"
 	title.position = Vector2(24, 16)
 	_style_lbl(title, 20, Color(0.98, 0.90, 0.66))
 	_party_panel.add_child(title)
@@ -661,8 +629,8 @@ func _build_quest_overlay() -> void:
 	_quest_panel.add_child(title)
 
 	var tabs := [
-		["main", "重要任务（影响结局）"],
-		["side", "普通任务（道具/支线）"],
+		["main", "重要任务"],
+		["side", "普通任务"],
 		["all", "全部"],
 	]
 	var tab_row := HBoxContainer.new()
@@ -789,9 +757,9 @@ func _refresh_quest_ui() -> void:
 		var cat_tag := "【重要】" if q["category"] == "main" else "【普通】"
 		var st_tag := ""
 		if q["status"] == "completed":
-			st_tag = " · 已结"
+			st_tag = " 已结"
 		elif q["status"] == "failed":
-			st_tag = " · 生变"
+			st_tag = " 生变"
 		b.text = "%s%s%s" % [cat_tag, q["title"], st_tag]
 		if q["category"] == "main":
 			b.add_theme_color_override("font_color", Color(1.0, 0.84, 0.56))
@@ -808,7 +776,7 @@ func _refresh_quest_ui() -> void:
 		_quest_list_box.add_child(b)
 
 	var sel: Dictionary = GameManager.quests[_quest_selected_id]
-	var cat_name := "重要任务 · 影响结局" if sel["category"] == "main" else "普通任务 · 道具/支线"
+	var cat_name := "重要任务" if sel["category"] == "main" else "普通任务"
 	var st_name := "进行中"
 	if sel["status"] == "completed":
 		st_name = "已完成"
@@ -819,7 +787,7 @@ func _refresh_quest_ui() -> void:
 	_q_detail_reward.text = ("关联/回报：" + str(sel["reward_hint"])) if str(sel["reward_hint"]) != "" else ""
 	var lines: Array[String] = []
 	for idx in range(sel["entries"].size()):
-		lines.append("• " + str(sel["entries"][idx]))
+		lines.append("- " + str(sel["entries"][idx]))
 	_q_detail_entries.text = "\n\n".join(lines)
 
 
@@ -858,7 +826,7 @@ func _build_pause_overlay() -> void:
 	var items := [
 		["继续旅途", func(): close_all()],
 		["游戏设置", func(): open_settings(true)],
-		["保存进度（暂未开放）", func(): GameManager.toast_requested.emit("存档系统将在后续版本开放。")],
+		["保存进度", func(): GameManager.toast_requested.emit("存档功能将在后续版本开放。")],
 		["返回主菜单", on_return_title],
 		["退出游戏", func(): get_tree().quit()],
 	]

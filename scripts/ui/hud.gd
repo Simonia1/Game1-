@@ -626,7 +626,7 @@ func _build_title_and_pov_selector(root: Control) -> void:
 	_title_main_box.add_child(header_box)
 
 	var t_main := Label.new()
-	t_main.text = "林 间 旅 记"
+	t_main.text = "苍 白 账 簿"
 	t_main.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t_main.add_theme_font_size_override("font_size", 56)
 	t_main.add_theme_color_override("font_color", Color(0.98, 0.94, 0.82))
@@ -643,7 +643,7 @@ func _build_title_and_pov_selector(root: Control) -> void:
 	header_box.add_child(crest)
 
 	var t_sub := Label.new()
-	t_sub.text = "灰 水 案  ·  桤 木 谷"
+	t_sub.text = "P A L E   L E D G E R"
 	t_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t_sub.add_theme_font_size_override("font_size", 18)
 	t_sub.add_theme_color_override("font_color", Color(0.96, 0.86, 0.58))
@@ -676,7 +676,7 @@ func _build_title_and_pov_selector(root: Control) -> void:
 	var on_quit := func(): get_tree().quit()
 	var btn_defs := [
 		["开始新旅途", on_start],
-		["继续旅途（存档）", on_load],
+		["继续旅途", on_load],
 		["游戏设置", on_settings],
 		["离开游戏", on_quit],
 	]
@@ -695,7 +695,7 @@ func _build_title_and_pov_selector(root: Control) -> void:
 
 	# Subtle scenic caption in bottom-right corner
 	var cap_lbl := Label.new()
-	cap_lbl.text = "灰水河 · 桤木谷石桥"
+	cap_lbl.text = "桤木谷石桥"
 	cap_lbl.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	cap_lbl.offset_left = -220
 	cap_lbl.offset_right = -24
@@ -718,7 +718,7 @@ func _build_title_and_pov_selector(root: Control) -> void:
 	_title_overlay.add_child(_pov_select_panel)
 
 	var ptitle := Label.new()
-	ptitle.text = "选择开局视角（其余三人可在旅途中招募、拒绝或反目）"
+	ptitle.text = "选择开局人物"
 	ptitle.position = Vector2(26, 18)
 	_style_pixel_label(ptitle, 18, Color(0.98, 0.90, 0.66))
 	_pov_select_panel.add_child(ptitle)
@@ -763,7 +763,7 @@ func _build_title_and_pov_selector(root: Control) -> void:
 		inner.add_child(img)
 
 		var nl := Label.new()
-		nl.text = "%s · %s" % [m["name"], m["role"]]
+		nl.text = "%s\n%s" % [m["name"], m["role"]]
 		nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_style_pixel_label(nl, 12, Color(0.98, 0.94, 0.84))
@@ -897,7 +897,7 @@ func _refresh_time_badge() -> void:
 		zname = "地下暗渠"
 	elif GameManager.current_zone == "sanctum":
 		zname = "北林古坛"
-	_time_badge_lbl.text = "%s · %s" % [GameManager.get_time_label(), zname]
+	_time_badge_lbl.text = "%s  %s" % [GameManager.get_time_label(), zname]
 
 
 func _apply_hud_settings() -> void:

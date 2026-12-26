@@ -83,6 +83,16 @@ func _ready() -> void:
 			_hud._menus.open_quests()
 		elif start_menu == "map":
 			_hud._menus.open_map()
+		elif start_menu == "map_sewer":
+			_hud._menus.open_map()
+			_hud._menus._map_tab = 1
+			_hud._menus._update_map_tabs()
+			_hud._menus._map_canvas.queue_redraw()
+		elif start_menu == "map_province":
+			_hud._menus.open_map()
+			_hud._menus._map_tab = 2
+			_hud._menus._update_map_tabs()
+			_hud._menus._map_canvas.queue_redraw()
 		elif start_menu == "party":
 			_hud._menus.open_party()
 		elif start_menu == "pause":
@@ -116,7 +126,7 @@ func _on_new_game_requested(protagonist_id: String) -> void:
 	_hud.hide_title_immediately()
 	await _hud.play_fade(0.0, 0.35).finished
 	_is_transitioning = false
-	_hud.show_zone_banner("桤木谷 · %s" % GameManager.get_time_label())
+	_hud.show_zone_banner("桤木谷  %s" % GameManager.get_time_label())
 
 
 func _on_return_to_title() -> void:
@@ -144,7 +154,7 @@ func _on_time_toggle_requested(spawn_id: String) -> void:
 	_load_zone(GameManager.current_zone, spawn_id)
 	await _hud.play_fade(0.0, 0.38).finished
 	_is_transitioning = false
-	_hud.show_zone_banner("桤木谷 · %s" % GameManager.get_time_label())
+	_hud.show_zone_banner("桤木谷  %s" % GameManager.get_time_label())
 
 
 func _load_zone(zone_name: String, spawn_id: String = "") -> void:
@@ -155,7 +165,7 @@ func _load_zone(zone_name: String, spawn_id: String = "") -> void:
 	GameManager.boss_status_changed.emit(false, "", 0.0, 1.0, 1)
 
 	if zone_name == "sanctum":
-		GameManager.unlock_waypoint("sanctum", "北林古坛·石阶")
+		GameManager.unlock_waypoint("sanctum", "北林古坛")
 		var sanctum := EclipseSanctumZone.new()
 		sanctum.name = "EclipseSanctum"
 		_zone_holder.add_child(sanctum)
@@ -163,7 +173,7 @@ func _load_zone(zone_name: String, spawn_id: String = "") -> void:
 		if GameManager.game_started:
 			_hud.show_zone_banner("北林古坛")
 	elif zone_name == "sewer":
-		GameManager.unlock_waypoint("sewer", "地下暗渠·酒馆梯")
+		GameManager.unlock_waypoint("sewer", "地下暗渠")
 		var sewer := UndergroundSewerZone.new()
 		sewer.name = "UndergroundSewer"
 		_zone_holder.add_child(sewer)

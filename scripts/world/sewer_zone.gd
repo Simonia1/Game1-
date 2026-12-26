@@ -32,7 +32,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "t
 	_add_cutaway_south_wall(Vector3(-19.5, 0.0, 18.5), Vector3(11.0, 0.52, 1.0))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/wine_barrel_rack.glb", Vector3(-22.2, 0.0, 15.8), 90.0, Vector3.ONE)
 	# Real vertical iron wall ladder mounted on West stone wall climbing up to Tavern backyard!
-	_spawn_hatch(Vector3(-23.7, 0.0, 13.0), "village", "tavern_cellar", "沿墙梯爬回玛莎酒馆后院（地表）", "res://assets/models/wall_ladder.glb", 90.0)
+	_spawn_hatch(Vector3(-23.7, 0.0, 13.0), "village", "tavern_cellar", "爬回酒馆后院", "res://assets/models/wall_ladder.glb", 90.0)
 	_add_torch(Vector3(-23.2, 2.3, 14.2), Color(1.0, 0.72, 0.34))
 	_spawn_clue(Vector3(-17.2, 0.05, 13.5), "tavern_eavesdrop", "酒馆地板透气铁栅", [], Color(1.0, 0.84, 0.44), _on_tavern_eavesdrop)
 
@@ -53,7 +53,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "t
 	_add_cutaway_south_wall(Vector3(22.0, 0.0, 10.2), Vector3(9.0, 0.55, 1.2))
 	_add_stone_wall(Vector3(22.0, 1.8, 1.8), Vector3(9.0, 3.6, 1.2))
 	_spawn_valve(Vector3(23.5, 0.0, 3.5), "valve_mill", "磨坊水车泄压阀", 0.0)
-	_spawn_hatch(Vector3(25.7, 0.0, 6.2), "village", "mill_sluice", "沿墙梯爬出磨坊水车暗闸（地表）", "res://assets/models/wall_ladder.glb", -90.0)
+	_spawn_hatch(Vector3(25.7, 0.0, 6.2), "village", "mill_sluice", "爬出磨坊暗闸", "res://assets/models/wall_ladder.glb", -90.0)
 	_add_torch(Vector3(22.0, 2.4, 2.8), Color(1.0, 0.72, 0.34))
 
 	# --- D. Under-River North-South Vaulted Passage (X = -20, Z = +4..-14) ---
@@ -66,7 +66,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "t
 
 	# --- E. North-West Graveyard Dry Well Shaft (Vertical iron wall ladder going UP!) ---
 	_add_stone_wall(Vector3(-20.0, 1.8, -24.5), Vector3(10.0, 3.6, 1.2))
-	_spawn_hatch(Vector3(-23.4, 0.0, -15.5), "village", "graveyard_well", "沿井壁铁梯爬出北岸墓园枯井（地表）", "res://assets/models/wall_ladder.glb", 90.0)
+	_spawn_hatch(Vector3(-23.4, 0.0, -15.5), "village", "graveyard_well", "爬出墓园枯井", "res://assets/models/wall_ladder.glb", 90.0)
 
 	# --- F. North Crypt & Sealed Ossuary Corridor (Z = -20, X = -18..+18) ---
 	for x in [-12.0, -6.0, 0.0, 6.0]:
@@ -101,7 +101,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "t
 		"酒桶边上留着暗红酒渍，酒桶缝里卡着一枚旧守备队黄铜袖扣。",
 		"酒窖正门确实从外面反锁着，东边酒架后头有道沾着河岸白灰鞋印的运酒暗门，直通石桥北坡。"
 	], Color(0.98, 0.45, 0.42), _on_murder_barrel)
-	_spawn_hatch(Vector3(20.6, 0.0, -22.0), "village", "priory_cellar", "沿石壁爬梯回到修道院院落（地表）", "res://assets/models/wall_ladder.glb", -90.0)
+	_spawn_hatch(Vector3(20.6, 0.0, -22.0), "village", "priory_cellar", "爬回修道院院落", "res://assets/models/wall_ladder.glb", -90.0)
 
 	# =========================================================================
 	# 2. UNDERGROUND GUARDIANS & SPORE PARTICLES
@@ -256,7 +256,7 @@ func _on_tavern_eavesdrop() -> void:
 
 func _on_murder_barrel() -> void:
 	GameManager.advance_world_stage(2)
-	GameManager.start_dialogue("调查记录 · 翻倒的红酒桶", [
+	GameManager.start_dialogue("翻倒的红酒桶", [
 		"酒桶边上留着暗红酒渍，酒桶缝里卡着一枚旧守备队黄铜袖扣。",
 		"酒窖正门确实从外面反锁着，东边酒架后头有道沾着白灰鞋印的运酒暗门，直通石桥北坡。"
 	])
