@@ -35,12 +35,14 @@ var _invuln_timer: float = 0.0
 var _hit_flash_timer: float = 0.0
 
 var _nearest_interactable: WorldInteractable = null
+var _interact_cd: float = 0.0
 
 
 func _ready() -> void:
 	add_to_group("player")
 	collision_layer = 2
 	collision_mask = 1
+	GameManager.dialogue_ended.connect(func(): _interact_cd = 0.28)
 
 	var col := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
@@ -85,6 +87,7 @@ func _physics_process(delta: float) -> void:
 	_dash_cd = max(0.0, _dash_cd - delta)
 	_invuln_timer = max(0.0, _invuln_timer - delta)
 	_combo_reset_timer = max(0.0, _combo_reset_timer - delta)
+	_interact_cd = max(0.0, _interact_cd - delta)
 	if _combo_reset_timer <= 0.0:
 		_combo_step = 0
 
@@ -111,7 +114,8 @@ func _physics_process(delta: float) -> void:
 		camera_ref.cycle_orbit_angle()
 		AudioManager.play_sfx("ui_blip", -6.0)
 
-	if Input.is_action_just_pressed("interact") and _nearest_interactable:
+	if Input.is_action_just_pressed("interact") and _interact_cd <= 0.0 and _nearest_interactable:
+		_interact_cd = 0.25
 		_nearest_interactable.interact()
 		return
 

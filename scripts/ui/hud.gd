@@ -39,8 +39,10 @@ var _dlg_root: Control
 var _dlg_speaker: Label
 var _dlg_text: Label
 var _dlg_cursor: TextureRect
+var _dlg_hint: Label
 var _dlg_lines: Array = []
 var _dlg_index: int = 0
+var _dlg_opened_msec: int = 0
 var _cursor_t: float = 0.0
 
 # Overlays
@@ -435,6 +437,14 @@ func _build_ui() -> void:
 	_style_pixel_label(_dlg_text, 16, Color(0.96, 0.94, 0.88))
 	dlg_body.add_child(_dlg_text)
 
+	_dlg_hint = Label.new()
+	_dlg_hint.text = "空格 继续"
+	_dlg_hint.position = Vector2(560, 88)
+	_dlg_hint.size = Vector2(90, 20)
+	_dlg_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_style_pixel_label(_dlg_hint, 12, Color(0.88, 0.78, 0.56))
+	dlg_body.add_child(_dlg_hint)
+
 	_dlg_cursor = TextureRect.new()
 	_dlg_cursor.texture = load("res://assets/ui/icon_cursor.png")
 	_dlg_cursor.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -499,6 +509,7 @@ func _build_ui() -> void:
 	start_btn.add_theme_stylebox_override("pressed", _make_pixel_button_style("res://assets/ui/btn_hover.png", 10))
 	start_btn.pressed.connect(func():
 		AudioManager.play_sfx("brazier", -2.0)
+		start_btn.release_focus()
 		GameManager.game_started = true
 		_title_overlay.visible = false
 		show_zone_banner("桤木谷")
@@ -615,23 +626,49 @@ func _on_boss_status(active: bool, bname: String, hp: float, max_hp: float, phas
 func _on_dialogue_started(speaker: String, lines: Array) -> void:
 	_dlg_lines = lines
 	_dlg_index = 0
+	_dlg_opened_msec = Time.get_ticks_msec()
 	_dlg_speaker.text = speaker
 	_dlg_text.text = str(_dlg_lines[0]) if _dlg_lines.size() > 0 else ""
+	if _dlg_hint:
+		_dlg_hint.text = "空格 关闭" if _dlg_lines.size() <= 1 else "空格 继续"
 	_dlg_root.visible = true
 
 
-func _unhandled_input(event: InputEvent) -> void:
+func _close_dialogue() -> void:
+	_dlg_root.visible = false
+	GameManager.end_dialogue()
+
+
+func _input(event: InputEvent) -> void:
 	if not GameManager.dialogue_active:
 		return
-	if event.is_action_pressed("interact") or event.is_action_pressed("attack"):
+	# Prevent the exact keypress that opened dialogue from immediately skipping line 0
+	if Time.get_ticks_msec() - _dlg_opened_msec < 120:
+		return
+
+	var key := event as InputEventKey
+	var is_key_press: bool = key != null and key.pressed and not key.echo
+	var is_esc: bool = is_key_press and (key.physical_keycode == KEY_ESCAPE or key.keycode == KEY_ESCAPE)
+	if is_esc:
+		get_viewport().set_input_as_handled()
+		AudioManager.play_sfx("ui_blip", -6.0)
+		_close_dialogue()
+		return
+
+	var is_space: bool = is_key_press and (key.physical_keycode == KEY_SPACE or key.keycode == KEY_SPACE)
+	var is_enter: bool = is_key_press and (key.physical_keycode == KEY_ENTER or key.physical_keycode == KEY_KP_ENTER or key.keycode == KEY_ENTER)
+	var is_advance: bool = is_space or is_enter or event.is_action_pressed("interact") or event.is_action_pressed("attack")
+
+	if is_advance:
 		get_viewport().set_input_as_handled()
 		AudioManager.play_sfx("ui_blip", -6.0)
 		_dlg_index += 1
 		if _dlg_index >= _dlg_lines.size():
-			_dlg_root.visible = false
-			GameManager.end_dialogue()
+			_close_dialogue()
 		else:
 			_dlg_text.text = str(_dlg_lines[_dlg_index])
+			if _dlg_hint:
+				_dlg_hint.text = "空格 关闭" if _dlg_index >= _dlg_lines.size() - 1 else "空格 继续"
 
 
 func _spawn_damage_number(world_pos: Vector3, amount: int, is_crit: bool, is_heal: bool) -> void:
