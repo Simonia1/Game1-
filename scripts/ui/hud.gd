@@ -626,7 +626,7 @@ func _build_title_and_pov_selector(root: Control) -> void:
 	_title_main_box.add_child(header_box)
 
 	var t_main := Label.new()
-	t_main.text = "苍 白 账 簿"
+	t_main.text = "桤 木 谷"
 	t_main.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t_main.add_theme_font_size_override("font_size", 56)
 	t_main.add_theme_color_override("font_color", Color(0.98, 0.94, 0.82))
@@ -643,7 +643,7 @@ func _build_title_and_pov_selector(root: Control) -> void:
 	header_box.add_child(crest)
 
 	var t_sub := Label.new()
-	t_sub.text = "P A L E   L E D G E R"
+	t_sub.text = "A L D E R V A L E"
 	t_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t_sub.add_theme_font_size_override("font_size", 18)
 	t_sub.add_theme_color_override("font_color", Color(0.96, 0.86, 0.58))

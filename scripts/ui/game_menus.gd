@@ -286,16 +286,21 @@ func draw_map_board(c: Control) -> void:
 		var to_px := func(wx: float, wz: float) -> Vector2:
 			return Vector2(((wx + 48.0) / 96.0) * w, ((wz + 43.0) / 82.0) * h)
 
+		# Full regional & district place names clearly placed over Aldervale cartography
 		var labels := [
-			["北林古坛", Vector2(314, 34)],
+			["北林古坛", Vector2(314, 30)],
+			["北岸老林", Vector2(52, 54)],
 			["北岸墓园", Vector2(150, 74)],
-			["修道院钟楼", Vector2(492, 154)],
-			["西暗码头", Vector2(54, 152)],
-			["中央广场", Vector2(304, 286)],
-			["酒馆高台", Vector2(138, 282)],
+			["墓园枯井", Vector2(96, 126)],
+			["北岸农田", Vector2(266, 78)],
+			["修道院钟楼", Vector2(492, 152)],
+			["西暗码头", Vector2(46, 152)],
+			["石桥", Vector2(342, 198)],
+			["中央喷泉广场", Vector2(292, 290)],
+			["橡木桶酒馆", Vector2(134, 282)],
+			["巡礼营地", Vector2(194, 360)],
 			["水车磨坊", Vector2(512, 246)],
 			["东河湾草屋", Vector2(458, 356)],
-			["巡礼营地", Vector2(196, 358)],
 			["东木板桥", Vector2(582, 174)],
 		]
 		for lb in labels:
@@ -317,10 +322,11 @@ func draw_map_board(c: Control) -> void:
 			c.draw_rect(Rect2(pp - Vector2(4, 4), Vector2(8, 8)), Color(0.88, 0.20, 0.18), true)
 
 	elif _map_tab == 1:
+		# Underground sewer map kept purely visual (no spoiler room names!)
 		if _tex_map_sewer:
 			c.draw_texture_rect(_tex_map_sewer, Rect2(Vector2.ZERO, Vector2(w, h)), false)
 		var to_px := func(wx: float, wz: float) -> Vector2:
-			return Vector2(((wx + 28.0) / 56.0) * w, ((wz + 32.0) / 52.0) * h)
+			return Vector2(clampf(((wx + 44.0) / 88.0) * w, 24.0, w - 24.0), clampf(((wz + 40.0) / 76.0) * h, 24.0, h - 24.0))
 
 		# Portcullis shortcut gate aligned directly on the drawn iron grate
 		var gpos := Vector2(390, 92)
@@ -337,18 +343,6 @@ func draw_map_board(c: Control) -> void:
 			c.draw_rect(Rect2(pt - Vector2(5, 5), Vector2(10, 10)), ink, true)
 			c.draw_rect(Rect2(pt - Vector2(3, 3), Vector2(6, 6)), Color(0.95, 0.56, 0.16), true)
 
-		var slabels := [
-			["酒馆暗窖", Vector2(72, 356)],
-			["广场气阀", Vector2(256, 356)],
-			["磨坊暗闸", Vector2(446, 356)],
-			["河底暗道", Vector2(166, 206)],
-			["墓园枯井", Vector2(168, 34)],
-			["古坛气阀", Vector2(290, 44)],
-			["修道院酒窖", Vector2(552, 44)],
-		]
-		for lb in slabels:
-			_draw_map_label(c, lb[1], lb[0], 12)
-
 		if GameManager.current_zone == "sewer" and player_ref and is_instance_valid(player_ref):
 			var pp: Vector2 = to_px.call(player_ref.global_position.x, player_ref.global_position.z)
 			c.draw_rect(Rect2(pp - Vector2(6, 6), Vector2(12, 12)), ink, true)
@@ -357,6 +351,17 @@ func draw_map_board(c: Control) -> void:
 	else:
 		if _tex_map_province:
 			c.draw_texture_rect(_tex_map_province, Rect2(Vector2.ZERO, Vector2(w, h)), false)
+		# Natural geographic area names on the basin map
+		var geo_labels := [
+			["西山矿脉", Vector2(96, 66)],
+			["北林山谷", Vector2(246, 134)],
+			["灰水河", Vector2(218, 178)],
+			["沉砂河湾", Vector2(396, 268)],
+			["东境海湾", Vector2(598, 224)],
+		]
+		for gl in geo_labels:
+			_draw_map_label(c, gl[1], gl[0], 11)
+
 		var regions := [
 			["白石矿场", Vector2(96, 223), false, false, Vector2(-28, 28)],
 			["桤木谷", Vector2(342, 215), true, GameManager.current_zone == "village", Vector2(-22, 28)],

@@ -5,7 +5,7 @@ config_version=5
 
 [application]
 
-config/name="林间旅记 · 桤木谷"
+config/name="桤木谷 ALDERVALE"
 config/description="An HD-2D real-time fantasy action-adventure built with Godot 4, Blender 3D pixel-textured environments, and Nano Banana pixel sprites."
 run/main_scene="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")

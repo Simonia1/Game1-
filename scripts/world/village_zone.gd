@@ -191,6 +191,8 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 	_spawn_custom(Vector3(-3.2, 0.08, 7.6), "桤木谷石碑路标", "查看石碑路标", _on_waypost, Color(0.45, 0.88, 1.0))
 	_spawn_custom(Vector3(3.4, 0.08, 9.2), "镇公所木牌布告", "阅读木牌布告", _on_notice_board, Color(0.96, 0.84, 0.48))
 	_spawn_custom(Vector3(-26.8, 1.48, 15.8), "橡木桶酒馆客房", "在酒馆歇息", _on_tavern_rest, Color(1.0, 0.78, 0.42))
+	_spawn_custom(Vector3(-45.2, 0.08, 8.8), "西山矿道界碑", "查看西山矿道", _on_west_border, Color(0.86, 0.80, 0.64))
+	_spawn_custom(Vector3(44.5, 0.08, 11.2), "东境官道界碑", "查看东境官道", _on_east_border, Color(0.86, 0.80, 0.64))
 
 	# =========================================================================
 	# 5. DYNAMIC NPCs (DAY/NIGHT SCHEDULES, QUESTS, RECRUITMENT & CHECKPOINTS)
@@ -325,6 +327,14 @@ func _spawn_dynamic_npcs() -> void:
 		"难民营里不少弟兄吃了磨坊低价黑麦饼后胃里火烧似的疼，手上还起了白硬皮。",
 		"大伙儿饿极了哪管得了那么多，只盼着别真像外头传的那样，冬至一到官兵把全谷烧了。"
 	], "res://assets/sprites/npcs_fringe.png")
+
+
+func _on_west_border() -> void:
+	GameManager.start_dialogue("西山矿道界碑", ["通往上游白石矿场的骡车道。近来关隘拉了铁链，闲车一律不准上山。"])
+
+
+func _on_east_border() -> void:
+	GameManager.start_dialogue("东境官道界碑", ["沿灰水河东下可抵灰水渡口与圣多马主教城。河道起雾，顺水货船暂歇。"])
 
 
 func _on_waypost() -> void:

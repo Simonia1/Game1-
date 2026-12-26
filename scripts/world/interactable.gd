@@ -289,7 +289,8 @@ func interact() -> void:
 			if _is_lit:
 				return
 			var pl := get_tree().get_first_node_in_group("player") as Node3D
-			if pl and pl.global_position.x >= _gate_unlock_min_x:
+			var has_crowbar: bool = bool(GameManager.world_flags.get("has_crowbar", false))
+			if (pl and pl.global_position.x >= _gate_unlock_min_x) or has_crowbar:
 				_is_lit = true
 				GameManager.shortcuts_unlocked[interact_id] = true
 				if _gate_body and is_instance_valid(_gate_body):
@@ -298,10 +299,10 @@ func interact() -> void:
 				if _prompt_label:
 					_prompt_label.visible = false
 				AudioManager.play_sfx("brazier", -2.0)
-				GameManager.toast_requested.emit("从内侧拉开了铁门插销——打通了贯穿全镇的地下暗渠捷径！")
+				GameManager.toast_requested.emit("拉开了铁栅门插销，暗渠捷径已打通")
 			else:
 				AudioManager.play_sfx("ui_blip", -5.0)
-				GameManager.start_dialogue("生锈铁栅门", ["门闩从东侧的修道院酒窖里面插死了。得想办法从北岸修道院酒窖绕过来拉开它。"])
+				GameManager.start_dialogue("生锈铁栅门", ["门闩从东侧酒窖里面插死了。要么绕到东边拉开，要么在暗渠里找根结实点的撬棍。"])
 
 
 func ignite() -> void:
