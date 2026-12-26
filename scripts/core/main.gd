@@ -60,7 +60,7 @@ func _load_zone(zone_name: String) -> void:
 		_zone_holder.add_child(sanctum)
 		sanctum.build_zone(_player, _camera)
 		if GameManager.game_started:
-			_hud.show_zone_banner("沉渊星殿")
+			_hud.show_zone_banner("北林古坛")
 	else:
 		var village := AldervaleVillageZone.new()
 		village.name = "AldervaleVillage"

@@ -47,8 +47,8 @@ func setup_npc(npc_name: String, frame_index: int, lines: Array[String]) -> void
 func setup_brazier(brazier_id: String, start_lit: bool = false) -> void:
 	kind = Kind.BRAZIER
 	interact_id = brazier_id
-	display_name = "星火盆"
-	prompt_text = "[E] 重燃星火盆"
+	display_name = "古灯台"
+	prompt_text = "[E] 点燃古灯台"
 	interact_radius = 2.8
 
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/astral_brazier.glb", Vector3.ZERO, 0.0, Vector3.ONE, Vector3(1.0, 1.4, 1.0))

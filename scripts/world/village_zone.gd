@@ -11,12 +11,12 @@ func build_zone(player: PlayerController, cam: HD2DCamera) -> void:
 
 	# --- 1. TERRAIN & TWILIGHT RIVER ---
 	# Outer lush organic twilight meadow grass base (South & North banks)
-	HD2DSceneHelper.add_ground_slab(self, "SouthGrass", Vector3(46.0, 0.8, 17.0), Vector3(0.0, -0.4, 13.0), "res://assets/textures/grass_twilight.png", 0.22, true)
-	HD2DSceneHelper.add_ground_slab(self, "NorthGrass", Vector3(46.0, 0.8, 22.0), Vector3(0.0, -0.4, -12.5), "res://assets/textures/grass_twilight.png", 0.22, true)
+	HD2DSceneHelper.add_ground_slab(self, "SouthGrass", Vector3(46.0, 0.8, 17.0), Vector3(0.0, -0.4, 13.0), "res://assets/textures/grass_twilight.png", 0.17, true)
+	HD2DSceneHelper.add_ground_slab(self, "NorthGrass", Vector3(46.0, 0.8, 22.0), Vector3(0.0, -0.4, -12.5), "res://assets/textures/grass_twilight.png", 0.17, true)
 
-	# Fine-grained Cobblestone Town Plaza (South bank) & Path to Moon-Gate (North bank)
-	HD2DSceneHelper.add_ground_slab(self, "TownPlaza", Vector3(17.5, 0.14, 11.4), Vector3(0.0, 0.01, 10.5), "res://assets/textures/cobblestone.png", 0.34, false)
-	HD2DSceneHelper.add_ground_slab(self, "NorthPath", Vector3(6.4, 0.14, 16.5), Vector3(0.0, 0.01, -10.0), "res://assets/textures/cobblestone.png", 0.34, false)
+	# Fine-grained Cobblestone Town Plaza (South bank) & Path to North Ruins (North bank)
+	HD2DSceneHelper.add_ground_slab(self, "TownPlaza", Vector3(17.5, 0.14, 11.4), Vector3(0.0, 0.01, 10.5), "res://assets/textures/cobblestone.png", 0.21, false)
+	HD2DSceneHelper.add_ground_slab(self, "NorthPath", Vector3(6.4, 0.14, 16.5), Vector3(0.0, 0.01, -10.0), "res://assets/textures/cobblestone.png", 0.21, false)
 
 	# 3D Carved Stone Curbs, South Entry Steps & Irregular Stepping Stones bridging Plaza -> Meadow!
 	# Left & Right south plaza curbs (framing a welcoming central stone stairway!)
@@ -138,33 +138,33 @@ func build_zone(player: PlayerController, cam: HD2DCamera) -> void:
 	for bp in bush_spots:
 		HD2DSceneHelper.spawn_glb(self, "res://assets/models/bush_cluster.glb", bp, randf() * 360.0, Vector3.ONE * 1.1)
 
-	# --- 4. FANTASY NPCs, ASTRAL BRAZIERS & MOON-GATE PORTAL ---
-	_spawn_npc(Vector3(-3.4, 0.08, 12.6), "奥林长老", 0, [
-		"莱拉，你的星灯在空蚀的暮色下依然炽亮如初啊。",
-		"桤木谷里有三座星火盆已经熄灭。靠近按 [E] 或释放提灯星爆 [K] 即可将它们重燃！",
-		"准备好后，穿过北面的拱形石桥与密林，踏入月门直面「蚀月古卫·奥瑞利安」吧。"
+	# --- 4. FANTASY NPCs, STONE BRAZIERS & NORTH GATE ---
+	_spawn_npc(Vector3(-3.4, 0.08, 12.6), "老奥林", 0, [
+		"莱拉，天色暗得比往常早了不少，村里的三座古灯台也都灭了。",
+		"路过古灯台时按 [E] 或者施放烈焰环 [K] 就能重新点亮，顺便歇歇脚恢复体力。",
+		"整备好后，过了北面石桥穿过林子，去北林古坛看看那尊苏醒的青铜鹿灵吧。"
 	])
-	_spawn_npc(Vector3(2.8, 0.08, 5.8), "维尔队长", 1, [
-		"小心点，提灯守望者。桥北的幽语林里已经有空蚀潜行者在游荡了。",
-		"用 [J / 左键] 打出三段星刃连斩积攒星光，看准红圈预警按 [空格] 瞬步闪避！",
-		"对了，随时按 [Q] 可以切换 3D 视角角度，仔细观察整座河畔小镇。"
+	_spawn_npc(Vector3(2.8, 0.08, 5.8), "卫兵维尔", 1, [
+		"过桥当心点，北边林子里近来有野狼和游荡的旧铠甲。",
+		"按 [J] 挥剑连斩积攒灵力，看到红圈预警就按 [Shift] 冲刺拉开距离。",
+		"按 [Q] 可以切换视角角度，看清周围的地形。"
 	])
 	_spawn_npc(Vector3(3.6, 0.08, 12.4), "学者瑟拉", 2, [
-		"每一座重燃的星火盆不仅能治愈伤势，还能削弱圣殿中奥瑞利安的护甲。",
-		"攒够 35 点星光后，按 [K] 释放提灯星爆，可以震晕周围敌人并一举点燃火盆。"
+		"多点亮几座古灯台不仅能回血，进入北林古坛后对青铜鹿灵的伤害也会更高。",
+		"灵力攒够 35 点后按 [K] 施放烈焰环，能震晕身边的敌人。"
 	])
 
-	# 3 Astral Braziers in Aldervale
+	# 3 Stone Braziers in Aldervale
 	_spawn_brazier(Vector3(-7.8, 0.08, 13.8), "village_west")
 	_spawn_brazier(Vector3(8.0, 0.08, 6.2), "village_dock")
 	_spawn_brazier(Vector3(4.8, 0.08, -14.0), "grove_north")
 
-	# Grand Glowing Moon-Gate Portal at North Grove Clearing!
+	# North Forest Stone Gate Portal
 	var portal := WorldInteractable.new()
 	portal.position = Vector3(0.0, 0.05, -18.2)
 	portal.add_to_group("interactables")
 	add_child(portal)
-	portal.setup_portal("sanctum", "沉渊星殿")
+	portal.setup_portal("sanctum", "北林古坛")
 
 	# --- 5. REAL-TIME PATROLLING ENEMIES IN NORTH GROVE ---
 	var e1 := CorruptedEnemy.new()

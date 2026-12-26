@@ -274,7 +274,7 @@ func _build_ui() -> void:
 	keys_row.add_theme_constant_override("separation", 12)
 	root.add_child(keys_row)
 
-	var hints := [["J", "斩击"], ["K", "星爆"], ["空格", "闪避"], ["E", "互动"], ["Q", "视角"]]
+	var hints := [["J", "斩击"], ["K", "烈焰环"], ["Shift", "冲刺"], ["E", "互动"], ["Q", "视角"]]
 	for h in hints:
 		var item := HBoxContainer.new()
 		item.add_theme_constant_override("separation", 5)
@@ -282,7 +282,7 @@ func _build_ui() -> void:
 
 		var cap := OctopathFrame.new()
 		cap.variant = OctopathFrame.Variant.KEYCAP
-		cap.custom_minimum_size = Vector2(28 if h[0].length() == 1 else 54, 28)
+		cap.custom_minimum_size = Vector2(28 if h[0].length() == 1 else 58, 28)
 		item.add_child(cap)
 
 		var klbl := Label.new()
@@ -459,7 +459,7 @@ func _build_ui() -> void:
 	tcenter.add_child(tvbox)
 
 	var t_main := Label.new()
-	t_main.text = "提 灯 者"
+	t_main.text = "林 间 旅 记"
 	t_main.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t_main.add_theme_font_size_override("font_size", 52)
 	t_main.add_theme_color_override("font_color", Color(0.98, 0.94, 0.82))
@@ -476,7 +476,7 @@ func _build_ui() -> void:
 	tvbox.add_child(crest)
 
 	var t_sub := Label.new()
-	t_sub.text = "星 穹 圣 林"
+	t_sub.text = "桤 木 谷"
 	t_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t_sub.add_theme_font_size_override("font_size", 18)
 	t_sub.add_theme_color_override("font_color", Color(0.95, 0.84, 0.56))
@@ -623,7 +623,7 @@ func _on_dialogue_started(speaker: String, lines: Array) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not GameManager.dialogue_active:
 		return
-	if event.is_action_pressed("interact") or event.is_action_pressed("dash") or event.is_action_pressed("attack"):
+	if event.is_action_pressed("interact") or event.is_action_pressed("attack"):
 		get_viewport().set_input_as_handled()
 		AudioManager.play_sfx("ui_blip", -6.0)
 		_dlg_index += 1
@@ -657,10 +657,10 @@ func _spawn_damage_number(world_pos: Vector3, amount: int, is_crit: bool, is_hea
 
 func _on_game_state_changed(state: String) -> void:
 	if state == "game_over":
-		_end_title.text = "星火熄灭"
-		_end_sub.text = "暮色暂时笼罩了星林，整理行装再出发吧。"
+		_end_title.text = "旅途暂歇"
+		_end_sub.text = "伤势过重，先退回桤木谷休整吧。"
 		_end_overlay.visible = true
 	elif state == "victory":
-		_end_title.text = "空蚀破晓"
-		_end_sub.text = "蚀月古卫归于沉寂，晨光重新洒满桤木谷。"
+		_end_title.text = "古林重明"
+		_end_sub.text = "青铜鹿灵归于沉寂，晨光重新洒满桤木谷。"
 		_end_overlay.visible = true

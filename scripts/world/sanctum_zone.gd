@@ -8,11 +8,11 @@ var _boss: BossAurelion
 func build_zone(player: PlayerController, cam: HD2DCamera) -> void:
 	_world_env = HD2DSceneHelper.create_hd2d_environment(self, true)
 
-	# --- 1. CIRCULAR ASTRAL MOSAIC BOSS ARENA ---
-	# Outer dark stone courtyard
-	HD2DSceneHelper.add_ground_slab(self, "OuterStone", Vector3(44.0, 0.8, 44.0), Vector3(0.0, -0.45, 0.0), "res://assets/textures/stone_brick.png", 0.35, true)
+	# --- 1. ANCIENT MOSSY TEMPLE FLAGSTONE BOSS ARENA (Crisp triplanar texel density!) ---
+	# Outer mossy meadow & dark stone floor
+	HD2DSceneHelper.add_ground_slab(self, "OuterStone", Vector3(44.0, 0.8, 44.0), Vector3(0.0, -0.45, 0.0), "res://assets/textures/grass_twilight.png", 0.22, true)
 
-	# Center 1024px Ancient Mossy Temple Flagstone Arena with delicate glowing astral filigree!
+	# Center Ancient Mossy Ruin Flagstone Arena (world-space triplanar = zero stretching, matches sprite texel density!)
 	var disc := MeshInstance3D.new()
 	var cyl := CylinderMesh.new()
 	cyl.top_radius = 13.8
@@ -21,14 +21,29 @@ func build_zone(player: PlayerController, cam: HD2DCamera) -> void:
 	cyl.radial_segments = 48
 	var mat := HD2DSceneHelper.make_matte_texture_mat(
 		"res://assets/textures/sanctum_floor.png",
-		Vector3(1.0, 1.0, 1.0),
-		"res://assets/textures/sanctum_floor_emission.png",
-		0.72
+		Vector3(0.16, 0.16, 0.16),
+		"",
+		0.0,
+		true
 	)
 	cyl.material = mat
 	disc.mesh = cyl
 	disc.position = Vector3(0.0, 0.01, 0.0)
 	add_child(disc)
+
+	# Subtle weathered carved stone dais ring at the center of the ancient forest altar
+	var dais := MeshInstance3D.new()
+	var dcyl := CylinderMesh.new()
+	dcyl.top_radius = 4.6
+	dcyl.bottom_radius = 4.9
+	dcyl.height = 0.06
+	dcyl.radial_segments = 32
+	var dmat := HD2DSceneHelper.make_matte_texture_mat("res://assets/textures/sanctum_floor.png", Vector3(0.22, 0.22, 0.22), "", 0.0, true)
+	dmat.albedo_color = Color(0.78, 0.80, 0.76)
+	dcyl.material = dmat
+	dais.mesh = dcyl
+	dais.position = Vector3(0.0, 0.16, 0.0)
+	add_child(dais)
 
 	# Stepped outer ancient stone ring curb around the Sanctum arena
 	var outer_step := MeshInstance3D.new()
@@ -37,7 +52,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera) -> void:
 	ocyl.bottom_radius = 15.6
 	ocyl.height = 0.16
 	ocyl.radial_segments = 48
-	ocyl.material = HD2DSceneHelper.make_matte_texture_mat("res://assets/textures/stone_brick.png", Vector3(12.0, 12.0, 1.0))
+	ocyl.material = HD2DSceneHelper.make_matte_texture_mat("res://assets/textures/stone_brick.png", Vector3(0.35, 0.35, 0.35), "", 0.0, true)
 	outer_step.mesh = ocyl
 	outer_step.position = Vector3(0.0, -0.05, 0.0)
 	add_child(outer_step)
@@ -116,7 +131,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera) -> void:
 		_boss.position = Vector3(-3.6, 0.2, -1.6)
 		_boss.camera_ref = cam
 		add_child(_boss)
-		GameManager.set_objective("击败「蚀月古卫 · 奥瑞利安」！按 [空格] 闪避预警，用 [J] 连斩与 [K] 星爆反击。")
+		GameManager.set_objective("击败青铜鹿灵！按 [Shift] 冲刺闪避，用 [J] 挥剑与 [K] 烈焰环反击。")
 
 	# Position Lyra facing Aurelion in classic dramatic HD-2D boss composition!
 	player.global_position = Vector3(3.8, 0.3, 2.2)

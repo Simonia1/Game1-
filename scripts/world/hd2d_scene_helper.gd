@@ -53,12 +53,14 @@ static func spawn_glb(parent: Node3D, glb_path: String, pos: Vector3, rot_y_deg:
 	return inst
 
 
-static func make_matte_texture_mat(tex_path: String, uv_scale: Vector3 = Vector3(1, 1, 1), emission_path: String = "", emission_energy: float = 1.6) -> StandardMaterial3D:
+static func make_matte_texture_mat(tex_path: String, uv_scale: Vector3 = Vector3(1, 1, 1), emission_path: String = "", emission_energy: float = 1.6, use_triplanar: bool = false) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_texture = load(tex_path)
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	mat.uv1_triplanar = use_triplanar
+	mat.uv1_world_triplanar = use_triplanar
 	mat.uv1_scale = uv_scale
-	mat.roughness = 0.95
+	mat.roughness = 0.96
 	mat.metallic = 0.0
 	mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	if emission_path != "" and ResourceLoader.exists(emission_path):
