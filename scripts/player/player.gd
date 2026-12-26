@@ -216,7 +216,7 @@ func _apply_gravity_and_move(delta: float) -> void:
 	if global_position.y < -0.55:
 		if GameManager.current_zone == "village":
 			var safe_z := 6.0 if global_position.z >= 1.5 else -2.8
-			global_position = Vector3(clampf(global_position.x, -44.0, 44.0), 0.35, safe_z)
+			global_position = Vector3(clampf(global_position.x, -78.0, 78.0), 0.35, safe_z)
 		elif GameManager.current_zone == "sewer":
 			global_position = Vector3(-19.5, 0.35, 13.8)
 		else:

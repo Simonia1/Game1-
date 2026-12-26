@@ -1,13 +1,19 @@
 extends Node3D
 class_name AldervaleVillageZone
 
-## Expanded Non-Linear HD-2D Aldervale Town (96m x 82m Surface + 4 River Crossings + 4 Underground Hatches)
-## Supports:
-##  - Manual Day / Night System (Rest at Martha's Oak Barrel Tavern; NEVER auto-switches)
-##  - Dynamic NPC Schedules & Dialogue per Day/Night + World Stage + World Flags
-##  - Implicit Environmental Hints (Town Notice Board, Charred Mill Ledger, Wall Charcoal Sketches)
-##  - Multi-Solution Checkpoints (Stone Bridge Guard, Martha's Silver Cup) & Optional 4-POV Recruitment
-##  - Fast-Travel Stone Waypost ([M] Map)
+## Grand 168m x 140m Three-Tier Interconnected HD-2D Aldervale Town & Valley
+## 11 Authored Districts across 3 Height Tiers (Y = 0.0m, +1.4m, +2.8m):
+##  1. South Town Gate, Archway & Old Orchard (Z=+36..+62)
+##  2. Central Cobblestone Fountain Plaza & Walled Market Alleys
+##  3. West Terrace (+1.4m): Oak Barrel Tavern, Parish Hall & Skybridge Catwalk -> Smuggler Balcony
+##  4. South-West Pilgrim Camp & West Mountain Quarry Archway (X=-70)
+##  5. West Smuggler Riverbend Pier & Flat-Bottom Barge Ferry (Crossing 2)
+##  6. East Waterwheel Mill Yard, Granary Alley & One-Way Drawbridge Winch (Crossing 3)
+##  7. East Riverbend Herbalist Cottage, Far-East Plank Bridge (Crossing 4) & Port Archway (X=+70)
+##  8. North-West Highland Watchtower (+1.4m -> +2.8m Summit!) & 5th Underground Hatch
+##  9. North-West Walled Graveyard & Dry Well Courtyard
+## 10. North-East Priory Courtyard (+1.4m, One-Way Front Gate) -> Belltower Summit (+2.8m!)
+## 11. Deep Northwood Avenue (Z=-14..-68), Twin Stone Archways & Moon-Gate to Sanctum
 
 var _waterwheel: Node3D
 var _barge: Node3D
@@ -15,52 +21,92 @@ var _lantern_lights: Array[OmniLight3D] = []
 var _time: float = 0.0
 var _is_night: bool = false
 
+# Dynamic one-way drawbridge shortcut nodes
+var _drawbridge_deck: Node3D
+var _drawbridge_blocker: Node3D
+
 
 func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "") -> void:
 	_is_night = GameManager.is_night
 	HD2DSceneHelper.create_hd2d_environment(self, false, _is_night)
 
 	# =========================================================================
-	# 1. MASSIVE TWO-BANK TERRAIN, RIVER CHANNEL & ELEVATED STONE TERRACES
+	# 1. MASSIVE 168m x 140m TWO-BANK TERRAIN & INTERCONNECTED ROAD NETWORK
 	# =========================================================================
-	HD2DSceneHelper.add_ground_slab(self, "SouthGrass", Vector3(96.0, 0.8, 34.4), Vector3(0.0, -0.4, 21.8), "res://assets/textures/grass_twilight.png", 0.17, true)
-	HD2DSceneHelper.add_ground_slab(self, "NorthGrass", Vector3(96.0, 0.8, 41.4), Vector3(0.0, -0.4, -22.3), "res://assets/textures/grass_twilight.png", 0.17, true)
+	# South Bank: X = -84..+84, Z = +4.6..+66.0
+	HD2DSceneHelper.add_ground_slab(self, "SouthGrass", Vector3(168.0, 0.8, 61.4), Vector3(0.0, -0.4, 35.3), "res://assets/textures/grass_twilight.png", 0.16, true)
+	# North Bank: X = -84..+84, Z = -74.0..-1.6
+	HD2DSceneHelper.add_ground_slab(self, "NorthGrass", Vector3(168.0, 0.8, 72.4), Vector3(0.0, -0.4, -37.8), "res://assets/textures/grass_twilight.png", 0.16, true)
 
-	HD2DSceneHelper.add_ground_slab(self, "TownPlaza", Vector3(19.0, 0.14, 13.0), Vector3(0.0, 0.01, 11.2), "res://assets/textures/cobblestone.png", 0.21, false)
-	HD2DSceneHelper.add_ground_slab(self, "SouthGateRoad", Vector3(6.8, 0.12, 18.0), Vector3(0.0, 0.005, 26.5), "res://assets/textures/cobblestone.png", 0.21, false)
-	HD2DSceneHelper.add_ground_slab(self, "EastMillRoad", Vector3(24.0, 0.12, 5.2), Vector3(21.0, 0.005, 11.2), "res://assets/textures/cobblestone.png", 0.21, false)
-	HD2DSceneHelper.add_ground_slab(self, "EastBankTrail", Vector3(4.8, 0.12, 18.0), Vector3(36.0, 0.005, 13.5), "res://assets/textures/cobblestone.png", 0.21, false)
-	HD2DSceneHelper.add_ground_slab(self, "WestDockRoad", Vector3(14.0, 0.12, 4.4), Vector3(-39.0, 0.005, 8.8), "res://assets/textures/cobblestone.png", 0.21, false)
-	HD2DSceneHelper.add_ground_slab(self, "WestDockLink", Vector3(4.6, 0.12, 22.0), Vector3(-41.0, 0.005, 19.0), "res://assets/textures/cobblestone.png", 0.21, false)
-	HD2DSceneHelper.add_ground_slab(self, "NorthMainRoad", Vector3(6.8, 0.14, 33.0), Vector3(0.0, 0.01, -20.0), "res://assets/textures/cobblestone.png", 0.21, false)
-	HD2DSceneHelper.add_ground_slab(self, "NorthGravePath", Vector3(24.0, 0.12, 4.6), Vector3(-16.0, 0.005, -14.5), "res://assets/textures/cobblestone.png", 0.21, false)
-	HD2DSceneHelper.add_ground_slab(self, "NorthCoveTrail", Vector3(12.0, 0.12, 11.0), Vector3(-37.0, 0.005, -9.0), "res://assets/textures/cobblestone.png", 0.21, false)
-	HD2DSceneHelper.add_ground_slab(self, "NorthEastTrail", Vector3(5.0, 0.12, 22.0), Vector3(36.0, 0.005, -12.5), "res://assets/textures/cobblestone.png", 0.21, false)
+	# Main Cobblestone Plaza, Town Streets, Back Alleys & Regional Highways
+	HD2DSceneHelper.add_ground_slab(self, "TownPlaza", Vector3(22.0, 0.14, 15.0), Vector3(0.0, 0.01, 12.2), "res://assets/textures/cobblestone.png", 0.21, false)
+	HD2DSceneHelper.add_ground_slab(self, "SouthHighway", Vector3(7.2, 0.12, 46.0), Vector3(0.0, 0.005, 41.0), "res://assets/textures/cobblestone.png", 0.21, false)
+	HD2DSceneHelper.add_ground_slab(self, "SouthOrchardLane", Vector3(38.0, 0.12, 4.6), Vector3(22.0, 0.005, 45.0), "res://assets/textures/cobblestone.png", 0.21, false)
+	HD2DSceneHelper.add_ground_slab(self, "SouthWestCampLane", Vector3(44.0, 0.12, 4.8), Vector3(-24.0, 0.005, 36.0), "res://assets/textures/cobblestone.png", 0.21, false)
+	HD2DSceneHelper.add_ground_slab(self, "EastHighway", Vector3(68.0, 0.12, 5.4), Vector3(44.0, 0.005, 11.5), "res://assets/textures/cobblestone.png", 0.21, false)
+	HD2DSceneHelper.add_ground_slab(self, "WestQuarryRoad", Vector3(44.0, 0.12, 5.0), Vector3(-56.0, 0.005, 11.2), "res://assets/textures/cobblestone.png", 0.21, false)
+	HD2DSceneHelper.add_ground_slab(self, "WestPierLink", Vector3(4.8, 0.12, 32.0), Vector3(-56.0, 0.005, 22.0), "res://assets/textures/cobblestone.png", 0.21, false)
+	HD2DSceneHelper.add_ground_slab(self, "EastDrawbridgeApproach", Vector3(5.2, 0.12, 22.0), Vector3(44.0, 0.005, 14.0), "res://assets/textures/cobblestone.png", 0.21, false)
+	HD2DSceneHelper.add_ground_slab(self, "FarEastForestTrailS", Vector3(4.8, 0.12, 28.0), Vector3(66.0, 0.005, 18.0), "res://assets/textures/cobblestone.png", 0.21, false)
 
-	# Elevated West Terrace (Martha's Tavern & Marco's Parish Hall)
-	HD2DSceneHelper.add_ground_slab(self, "WestTerrace", Vector3(22.0, 1.4, 16.0), Vector3(-25.0, 0.7, 16.5), "res://assets/textures/cobblestone.png", 0.20, true)
-	HD2DSceneHelper.add_ground_slab(self, "WestTerraceRetain", Vector3(22.4, 1.44, 0.6), Vector3(-25.0, 0.72, 24.6), "res://assets/textures/stone_brick.png", 0.45, false)
+	# North Bank Deep Forest Avenue & Highland Trails
+	HD2DSceneHelper.add_ground_slab(self, "NorthMainRoad", Vector3(7.2, 0.14, 66.0), Vector3(0.0, 0.01, -35.0), "res://assets/textures/cobblestone.png", 0.21, false)
+	HD2DSceneHelper.add_ground_slab(self, "NorthCrossRoad", Vector3(84.0, 0.12, 4.8), Vector3(2.0, 0.005, -14.0), "res://assets/textures/cobblestone.png", 0.21, false)
+	HD2DSceneHelper.add_ground_slab(self, "NorthEastCliffRoad", Vector3(5.2, 0.12, 32.0), Vector3(48.0, 0.005, -18.0), "res://assets/textures/cobblestone.png", 0.21, false)
+	HD2DSceneHelper.add_ground_slab(self, "FarEastForestTrailN", Vector3(5.0, 0.12, 36.0), Vector3(66.0, 0.005, -19.0), "res://assets/textures/cobblestone.png", 0.21, false)
+	HD2DSceneHelper.add_ground_slab(self, "NorthEastLink", Vector3(24.0, 0.12, 4.6), Vector3(56.0, 0.005, -22.0), "res://assets/textures/cobblestone.png", 0.21, false)
+	HD2DSceneHelper.add_ground_slab(self, "NorthCoveRoad", Vector3(16.0, 0.12, 12.0), Vector3(-56.0, 0.005, -9.0), "res://assets/textures/cobblestone.png", 0.21, false)
+
+	# =========================================================================
+	# 2. THREE-TIER VERTICAL ARCHITECTURE (Y = +1.4m & +2.8m + SKYBRIDGE!)
+	# =========================================================================
+	# --- TIER 1 WEST TERRACE: Oak Barrel Tavern & Parish Hall (Y = +1.4m) ---
+	HD2DSceneHelper.add_ground_slab(self, "WestTerrace", Vector3(24.0, 1.4, 17.0), Vector3(-26.0, 0.7, 17.0), "res://assets/textures/cobblestone.png", 0.20, true)
+	HD2DSceneHelper.add_ground_slab(self, "WestTerraceRetain", Vector3(24.4, 1.44, 0.6), Vector3(-26.0, 0.72, 25.6), "res://assets/textures/stone_brick.png", 0.45, false)
 	_add_terrace_stairs(Vector3(-12.2, 0.0, 12.2), -90.0, Vector3(-12.15, 0.56, 12.2), Vector3(4.2, 0.30, 3.8), Vector3(0.0, 0.0, deg_to_rad(-20.5)))
-	_add_terrace_stairs(Vector3(-23.0, 0.0, 26.2), 180.0, Vector3(-23.0, 0.56, 26.25), Vector3(3.8, 0.30, 4.2), Vector3(deg_to_rad(20.5), 0.0, 0.0))
+	_add_terrace_stairs(Vector3(-23.0, 0.0, 27.2), 180.0, Vector3(-23.0, 0.56, 27.25), Vector3(3.8, 0.30, 4.2), Vector3(deg_to_rad(20.5), 0.0, 0.0))
 
-	# Elevated North-East Priory Belltower Terrace
-	HD2DSceneHelper.add_ground_slab(self, "PrioryTerrace", Vector3(19.0, 1.4, 18.0), Vector3(23.5, 0.7, -22.0), "res://assets/textures/sanctum_floor.png", 0.18, true)
-	_add_terrace_stairs(Vector3(12.2, 0.0, -19.0), 90.0, Vector3(12.15, 0.56, -19.0), Vector3(4.2, 0.30, 3.8), Vector3(0.0, 0.0, deg_to_rad(20.5)))
-	_add_terrace_stairs(Vector3(34.8, 0.0, -19.0), -90.0, Vector3(34.85, 0.56, -19.0), Vector3(4.2, 0.30, 3.8), Vector3(0.0, 0.0, deg_to_rad(-20.5)))
+	# --- SKYBRIDGE CATWALK (+1.4m) -> WEST SMUGGLER WAREHOUSE BALCONY ---
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/wooden_catwalk.glb", Vector3(-42.0, 1.42, 15.0), 0.0, Vector3.ONE)
+	HD2DSceneHelper.add_ground_slab(self, "SkybridgeDeckCol", Vector3(8.4, 0.24, 2.8), Vector3(-42.0, 1.30, 15.0), "res://assets/textures/wood_planks.png", 0.5, true)
+	HD2DSceneHelper.add_ground_slab(self, "WestBalcony", Vector3(10.0, 1.4, 12.0), Vector3(-51.0, 0.7, 16.0), "res://assets/textures/cobblestone.png", 0.22, true)
+	HD2DSceneHelper.add_ground_slab(self, "WestBalconyRetain", Vector3(10.4, 1.44, 0.6), Vector3(-51.0, 0.72, 22.1), "res://assets/textures/stone_brick.png", 0.45, false)
+	_add_terrace_stairs(Vector3(-51.0, 0.0, 23.7), 180.0, Vector3(-51.0, 0.56, 23.75), Vector3(3.8, 0.30, 4.2), Vector3(deg_to_rad(20.5), 0.0, 0.0))
 
-	# Wooden Docks
-	HD2DSceneHelper.add_ground_slab(self, "EastMillDeck", Vector3(9.5, 0.16, 5.2), Vector3(19.0, 0.02, 7.2), "res://assets/textures/wood_planks.png", 0.50, false)
-	HD2DSceneHelper.add_ground_slab(self, "WestSmugglerPier", Vector3(6.4, 0.20, 4.4), Vector3(-41.0, 0.02, 6.2), "res://assets/textures/wood_planks.png", 0.50, false)
-	HD2DSceneHelper.add_ground_slab(self, "NorthCovePier", Vector3(6.4, 0.20, 4.4), Vector3(-41.0, 0.02, -3.2), "res://assets/textures/wood_planks.png", 0.50, false)
+	# --- TIER 1 & TIER 2 NORTH-WEST HIGHLAND WATCHTOWER (+1.4m -> +2.8m!) ---
+	HD2DSceneHelper.add_ground_slab(self, "NWHighlandT1", Vector3(28.0, 1.4, 30.0), Vector3(-56.0, 0.7, -31.0), "res://assets/textures/cobblestone.png", 0.20, true)
+	HD2DSceneHelper.add_ground_slab(self, "NWHighlandRetain", Vector3(28.4, 1.44, 0.6), Vector3(-56.0, 0.72, -15.8), "res://assets/textures/stone_brick.png", 0.45, false)
+	_add_terrace_stairs(Vector3(-40.2, 0.0, -24.0), -90.0, Vector3(-40.15, 0.56, -24.0), Vector3(4.2, 0.30, 3.8), Vector3(0.0, 0.0, deg_to_rad(-20.5)))
+	_add_terrace_stairs(Vector3(-56.0, 0.0, -14.2), 180.0, Vector3(-56.0, 0.56, -14.15), Vector3(3.8, 0.30, 4.2), Vector3(deg_to_rad(20.5), 0.0, 0.0))
+	# Tier 2 Summit (+2.8m)
+	HD2DSceneHelper.add_ground_slab(self, "NWWatchtowerT2", Vector3(16.0, 1.4, 16.0), Vector3(-60.0, 2.1, -35.0), "res://assets/textures/sanctum_floor.png", 0.20, true)
+	_add_terrace_stairs(Vector3(-50.2, 1.4, -34.0), -90.0, Vector3(-50.15, 1.96, -34.0), Vector3(4.2, 0.30, 3.8), Vector3(0.0, 0.0, deg_to_rad(-20.5)))
 
-	# River Embankments & Greywater River
-	HD2DSceneHelper.add_ground_slab(self, "BankSouth", Vector3(96.0, 1.3, 0.9), Vector3(0.0, -0.45, 4.6), "res://assets/textures/stone_brick.png", 0.45, false)
-	HD2DSceneHelper.add_ground_slab(self, "BankNorth", Vector3(96.0, 1.3, 0.9), Vector3(0.0, -0.45, -1.6), "res://assets/textures/stone_brick.png", 0.45, false)
-	HD2DSceneHelper.add_ground_slab(self, "RiverBed", Vector3(96.0, 0.6, 7.2), Vector3(0.0, -1.25, 1.5), "res://assets/textures/cobblestone.png", 0.35, true)
+	# --- TIER 1 & TIER 2 NORTH-EAST PRIORY COURTYARD (+1.4m -> +2.8m BELLTOWER!) ---
+	HD2DSceneHelper.add_ground_slab(self, "PrioryT1", Vector3(28.0, 1.4, 30.0), Vector3(30.0, 0.7, -29.0), "res://assets/textures/sanctum_floor.png", 0.18, true)
+	HD2DSceneHelper.add_ground_slab(self, "PrioryRetain", Vector3(28.4, 1.44, 0.6), Vector3(30.0, 0.72, -13.8), "res://assets/textures/stone_brick.png", 0.45, false)
+	# Front West Stairs (gated by One-Way Priory Iron Portcullis!) & Back East Cliff Stairs (Sneak Route!)
+	_add_terrace_stairs(Vector3(14.2, 0.0, -20.0), 90.0, Vector3(14.15, 0.56, -20.0), Vector3(4.2, 0.30, 3.8), Vector3(0.0, 0.0, deg_to_rad(20.5)))
+	_add_terrace_stairs(Vector3(45.8, 0.0, -22.0), -90.0, Vector3(45.85, 0.56, -22.0), Vector3(4.2, 0.30, 3.8), Vector3(0.0, 0.0, deg_to_rad(-20.5)))
+	# Tier 2 Priory Belltower Summit (+2.8m!)
+	HD2DSceneHelper.add_ground_slab(self, "PrioryT2", Vector3(18.0, 1.4, 16.0), Vector3(33.0, 2.1, -34.0), "res://assets/textures/sanctum_floor.png", 0.18, true)
+	_add_terrace_stairs(Vector3(31.0, 1.4, -24.2), 180.0, Vector3(31.0, 1.96, -24.15), Vector3(3.8, 0.30, 4.2), Vector3(deg_to_rad(20.5), 0.0, 0.0))
+
+	# Wooden Piers & Docks
+	HD2DSceneHelper.add_ground_slab(self, "EastMillDeck", Vector3(10.5, 0.16, 5.4), Vector3(20.0, 0.02, 7.2), "res://assets/textures/wood_planks.png", 0.50, false)
+	HD2DSceneHelper.add_ground_slab(self, "WestSmugglerPier", Vector3(7.0, 0.20, 4.4), Vector3(-56.0, 0.02, 6.2), "res://assets/textures/wood_planks.png", 0.50, false)
+	HD2DSceneHelper.add_ground_slab(self, "NorthCovePier", Vector3(7.0, 0.20, 4.4), Vector3(-56.0, 0.02, -3.2), "res://assets/textures/wood_planks.png", 0.50, false)
+
+	# =========================================================================
+	# 3. GREYWATER RIVER, 4 RIVER CROSSINGS & ONE-WAY DRAWBRIDGE SHORTCUT!
+	# =========================================================================
+	HD2DSceneHelper.add_ground_slab(self, "BankSouth", Vector3(168.0, 1.3, 0.9), Vector3(0.0, -0.45, 4.6), "res://assets/textures/stone_brick.png", 0.45, false)
+	HD2DSceneHelper.add_ground_slab(self, "BankNorth", Vector3(168.0, 1.3, 0.9), Vector3(0.0, -0.45, -1.6), "res://assets/textures/stone_brick.png", 0.45, false)
+	HD2DSceneHelper.add_ground_slab(self, "RiverBed", Vector3(168.0, 0.6, 7.2), Vector3(0.0, -1.25, 1.5), "res://assets/textures/cobblestone.png", 0.35, true)
 
 	var river := MeshInstance3D.new()
 	var rmesh := PlaneMesh.new()
-	rmesh.size = Vector2(100.0, 6.2)
+	rmesh.size = Vector2(170.0, 6.2)
 	var rmat := ShaderMaterial.new()
 	rmat.shader = load("res://shaders/hd2d_water.gdshader")
 	rmesh.material = rmat
@@ -68,165 +114,221 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 	river.position = Vector3(0.0, -0.52, 1.5)
 	add_child(river)
 
-	# =========================================================================
-	# 2. FOUR RIVER CROSSINGS & COLLISION BOUNDARIES
-	# =========================================================================
+	# CROSSING 1: Central Arched Stone Bridge (X = -1.8..+1.8)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stone_bridge.glb", Vector3(0.0, -0.20, 1.5), 90.0, Vector3(1.05, 1.0, 1.1))
 	_add_bridge_ramp(Vector3(0.0, 0.09, 4.05), Vector3(3.5, 0.30, 5.3), deg_to_rad(6.2))
 	_add_bridge_ramp(Vector3(0.0, 0.09, -1.05), Vector3(3.5, 0.30, 5.3), deg_to_rad(-6.2))
 	_add_invisible_wall(Vector3(-1.82, 1.2, 1.5), Vector3(0.42, 3.0, 10.2))
 	_add_invisible_wall(Vector3(1.82, 1.2, 1.5), Vector3(0.42, 3.0, 10.2))
 
-	HD2DSceneHelper.add_ground_slab(self, "EastPlankBridge", Vector3(3.6, 0.24, 8.6), Vector3(36.0, -0.06, 1.5), "res://assets/textures/wood_planks.png", 0.55, true)
-	HD2DSceneHelper.add_ground_slab(self, "EastBridgeRailL", Vector3(0.22, 0.72, 7.6), Vector3(34.25, 0.36, 1.5), "res://assets/textures/wood_planks.png", 0.5, true)
-	HD2DSceneHelper.add_ground_slab(self, "EastBridgeRailR", Vector3(0.22, 0.72, 7.6), Vector3(37.75, 0.36, 1.5), "res://assets/textures/wood_planks.png", 0.5, true)
+	# CROSSING 3: ONE-WAY EAST DRAWBRIDGE (X = +42.2..+45.8, unlocked from North Bank Winch!)
+	_build_east_drawbridge()
 
-	_add_invisible_wall(Vector3(-25.0, 1.2, 1.5), Vector3(46.3, 4.0, 7.4))
-	_add_invisible_wall(Vector3(18.0, 1.2, 1.5), Vector3(32.3, 4.0, 7.4))
-	_add_invisible_wall(Vector3(43.0, 1.2, 1.5), Vector3(10.3, 4.0, 7.4))
+	# CROSSING 4: Far-East Overgrown Wooden Plank Footbridge (X = +64.2..+67.8)
+	HD2DSceneHelper.add_ground_slab(self, "FarEastPlankBridge", Vector3(3.6, 0.24, 8.6), Vector3(66.0, -0.06, 1.5), "res://assets/textures/wood_planks.png", 0.55, true)
+	HD2DSceneHelper.add_ground_slab(self, "FarEastRailL", Vector3(0.22, 0.72, 7.6), Vector3(64.25, 0.36, 1.5), "res://assets/textures/wood_planks.png", 0.5, true)
+	HD2DSceneHelper.add_ground_slab(self, "FarEastRailR", Vector3(0.22, 0.72, 7.6), Vector3(67.75, 0.36, 1.5), "res://assets/textures/wood_planks.png", 0.5, true)
 
-	_add_invisible_wall(Vector3(0.0, 2.5, 38.5), Vector3(98.0, 5.0, 1.2))
-	_add_invisible_wall(Vector3(0.0, 2.5, -42.5), Vector3(98.0, 5.0, 1.2))
-	_add_invisible_wall(Vector3(-47.5, 2.5, -2.0), Vector3(1.2, 5.0, 82.0))
-	_add_invisible_wall(Vector3(47.5, 2.5, -2.0), Vector3(1.2, 5.0, 82.0))
+	# River Barriers cleanly split around all 3 bridge spans
+	_add_invisible_wall(Vector3(-42.92, 1.2, 1.5), Vector3(82.15, 4.0, 7.4)) # -84..-1.85
+	_add_invisible_wall(Vector3(22.0, 1.2, 1.5), Vector3(40.30, 4.0, 7.4))   # +1.85..+42.15
+	_add_invisible_wall(Vector3(55.0, 1.2, 1.5), Vector3(18.30, 4.0, 7.4))   # +45.85..+64.15
+	_add_invisible_wall(Vector3(75.92, 1.2, 1.5), Vector3(16.15, 4.0, 7.4))  # +67.85..+84.0
 
-	_barge = HD2DSceneHelper.spawn_glb(self, "res://assets/models/river_barge.glb", Vector3(-41.0, -0.45, 1.5), 0.0, Vector3.ONE)
-	_spawn_ferry(Vector3(-41.0, 0.15, 5.5), Vector3(-41.0, 0.35, -3.5), "乘罗德的平底船渡去北岸")
-	_spawn_ferry(Vector3(-41.0, 0.15, -2.8), Vector3(-41.0, 0.35, 6.2), "乘平底船返回南岸暗码头")
+	# Outer 168m x 140m Perimeter Walls
+	_add_invisible_wall(Vector3(0.0, 2.5, 65.5), Vector3(170.0, 5.0, 1.2))
+	_add_invisible_wall(Vector3(0.0, 2.5, -73.5), Vector3(170.0, 5.0, 1.2))
+	_add_invisible_wall(Vector3(-83.5, 2.5, -4.0), Vector3(1.2, 5.0, 140.0))
+	_add_invisible_wall(Vector3(83.5, 2.5, -4.0), Vector3(1.2, 5.0, 140.0))
 
-	# 4 Surface-to-Underground Entrances
+	# CROSSING 2: West Smuggler River Barge Ferry
+	_barge = HD2DSceneHelper.spawn_glb(self, "res://assets/models/river_barge.glb", Vector3(-56.0, -0.45, 1.5), 0.0, Vector3.ONE)
+	_spawn_ferry(Vector3(-56.0, 0.15, 5.5), Vector3(-56.0, 0.35, -3.5), "乘罗德的平底船渡去北岸")
+	_spawn_ferry(Vector3(-56.0, 0.15, -2.8), Vector3(-56.0, 0.35, 6.2), "乘平底船返回南岸暗码头")
+
+	# 5 Surface-to-Underground Sewer Entrances!
 	_spawn_hatch(Vector3(-20.0, 1.4, 15.8), "sewer", "tavern_cellar", "掀开酒馆暗窖活板门", "res://assets/models/cellar_hatch.glb", 0.0)
-	_spawn_hatch(Vector3(21.5, 0.05, 6.0), "sewer", "mill_sluice", "钻入磨坊水车暗闸", "res://assets/models/cellar_hatch.glb", 180.0)
-	_spawn_hatch(Vector3(-23.0, 0.05, -14.5), "sewer", "graveyard_well", "沿墓园枯井铁梯下去", "res://assets/models/stone_well.glb", 0.0)
-	_spawn_hatch(Vector3(18.0, 1.4, -26.0), "sewer", "priory_cellar", "推开修道院酒窖暗门", "res://assets/models/cellar_hatch.glb", 90.0)
+	_spawn_hatch(Vector3(22.5, 0.05, 6.0), "sewer", "mill_sluice", "钻入磨坊水车暗闸", "res://assets/models/cellar_hatch.glb", 180.0)
+	_spawn_hatch(Vector3(-25.0, 0.05, -20.5), "sewer", "graveyard_well", "沿墓园枯井铁梯下去", "res://assets/models/stone_well.glb", 0.0)
+	_spawn_hatch(Vector3(27.5, 2.8, -37.5), "sewer", "priory_cellar", "推开修道院酒窖暗门", "res://assets/models/cellar_hatch.glb", 90.0)
+	_spawn_hatch(Vector3(-55.0, 2.8, -32.0), "sewer", "watchtower_dungeon", "沿瞭望塔地牢铁梯下去", "res://assets/models/cellar_hatch.glb", 0.0)
 
 	# =========================================================================
-	# 3. 3D ARCHITECTURE & DYNAMIC DAY/NIGHT LANTERNS
+	# 4. DENSE MEDIEVAL ARCHITECTURE, STONE ARCHWAYS, COURTYARD WALLS & SHORTCUTS
 	# =========================================================================
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/fountain.glb", Vector3(0.0, 0.06, 11.2), 0.0, Vector3.ONE, Vector3(3.6, 2.2, 3.6))
+	# Stone Archway Gates framing every district threshold!
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stone_archway.glb", Vector3(0.0, 0.0, 40.0), 0.0, Vector3.ONE)       # South Town Gate
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stone_archway.glb", Vector3(0.0, 0.0, -14.0), 0.0, Vector3.ONE)      # North Bank Archway
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stone_archway.glb", Vector3(0.0, 0.0, -45.0), 0.0, Vector3.ONE)      # Deep Northwood Arch
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stone_archway.glb", Vector3(-25.0, 0.0, -12.0), 0.0, Vector3.ONE)    # Graveyard Gate
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stone_archway.glb", Vector3(16.0, 1.4, -20.0), 90.0, Vector3.ONE)    # Priory Front Gate
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stone_archway.glb", Vector3(-70.0, 0.0, 11.2), 90.0, Vector3.ONE)    # West Mountain Quarry Gate
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stone_archway.glb", Vector3(72.0, 0.0, 11.5), 90.0, Vector3.ONE)     # East Greywater Port Gate
+
+	# One-Way Priory Front Iron Portcullis Gate (X=16.5, Z=-20.0, unlocked from inside X >= 17.5!)
+	var priory_gate := WorldInteractable.new()
+	priory_gate.position = Vector3(16.5, 1.4, -20.0)
+	priory_gate.add_to_group("interactables")
+	add_child(priory_gate)
+	priory_gate.setup_shortcut_gate("priory_front_gate", "修道院正面铁栅门", 17.4, 90.0)
+
+	# Courtyard Stone Walls giving real medieval alley enclosures (never obstructing South camera!)
+	for wdef in [
+		# South Town Gate flanking walls
+		[Vector3(-7.0, 0.0, 40.0), 0.0], [Vector3(7.0, 0.0, 40.0), 0.0], [Vector3(13.0, 0.0, 40.0), 0.0],
+		# South Orchard north garden wall
+		[Vector3(24.0, 0.0, 38.0), 0.0], [Vector3(30.0, 0.0, 38.0), 0.0], [Vector3(36.0, 0.0, 38.0), 0.0],
+		# Graveyard north & side stone walls (south open with archway for camera clarity!)
+		[Vector3(-31.0, 0.0, -32.0), 0.0], [Vector3(-25.0, 0.0, -32.0), 0.0], [Vector3(-19.0, 0.0, -32.0), 0.0],
+		[Vector3(-36.0, 0.0, -26.0), 90.0], [Vector3(-36.0, 0.0, -20.0), 90.0],
+		[Vector3(-14.0, 0.0, -26.0), 90.0], [Vector3(-14.0, 0.0, -20.0), 90.0],
+		# Priory back cliff parapet walls
+		[Vector3(22.0, 1.4, -43.5), 0.0], [Vector3(28.0, 2.8, -42.0), 0.0], [Vector3(34.0, 2.8, -42.0), 0.0], [Vector3(40.0, 2.8, -42.0), 0.0],
+	]:
+		HD2DSceneHelper.spawn_glb(self, "res://assets/models/stone_wall_seg.glb", wdef[0], wdef[1], Vector3.ONE, Vector3(6.0, 2.4, 0.8) if wdef[1] == 0.0 else Vector3(0.8, 2.4, 6.0))
+
+	# District 1: South Gate & Old Orchard Cottages
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(28.0, 0.0, 49.0), -18.0, Vector3(0.92, 0.92, 0.92), Vector3(5.0, 4.5, 4.0))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(-11.0, 0.0, 48.0), 15.0, Vector3(0.88, 0.88, 0.88), Vector3(4.8, 4.5, 3.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/wine_barrel_rack.glb", Vector3(22.5, 0.05, 47.0), 25.0, Vector3.ONE)
+
+	# District 2: Dense Central Fountain Plaza & Market Stalls
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/fountain.glb", Vector3(0.0, 0.06, 12.2), 0.0, Vector3.ONE, Vector3(3.6, 2.2, 3.6))
 	if _is_night:
-		HD2DSceneHelper.add_warm_lantern_light(self, Vector3(0.0, 2.2, 11.2), Color(0.45, 0.88, 1.0), 2.8, 9.5)
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/market_stall.glb", Vector3(-6.4, 0.06, 12.2), 20.0, Vector3.ONE, Vector3(2.8, 2.5, 1.4))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/market_stall.glb", Vector3(6.4, 0.06, 12.2), -18.0, Vector3.ONE, Vector3(2.8, 2.5, 1.4))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(-7.6, 0.0, 6.8), 10.0, Vector3(0.88, 0.88, 0.88), Vector3(4.8, 4.5, 3.8))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(8.2, 0.0, 6.8), -12.0, Vector3(0.88, 0.88, 0.88), Vector3(4.8, 4.5, 3.8))
+		HD2DSceneHelper.add_warm_lantern_light(self, Vector3(0.0, 2.2, 12.2), Color(0.45, 0.88, 1.0), 2.8, 10.5)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/market_stall.glb", Vector3(-6.8, 0.06, 13.0), 18.0, Vector3.ONE, Vector3(2.8, 2.5, 1.4))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/market_stall.glb", Vector3(6.8, 0.06, 13.0), -18.0, Vector3.ONE, Vector3(2.8, 2.5, 1.4))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/market_stall.glb", Vector3(-7.4, 0.06, 18.5), 40.0, Vector3.ONE, Vector3(2.8, 2.5, 1.4))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(-8.2, 0.0, 6.8), 10.0, Vector3(0.90, 0.90, 0.90), Vector3(4.8, 4.5, 3.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(8.5, 0.0, 6.8), -12.0, Vector3(0.90, 0.90, 0.90), Vector3(4.8, 4.5, 3.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(11.5, 0.0, 22.0), -30.0, Vector3(0.90, 0.90, 0.90), Vector3(4.8, 4.5, 3.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(-11.0, 0.0, 26.5), 25.0, Vector3(0.86, 0.86, 0.86), Vector3(4.6, 4.4, 3.6))
 
-	# West Elevated Terrace: Oak Barrel Tavern & Parish Hall
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_tavern.glb", Vector3(-25.5, 1.4, 12.2), 6.0, Vector3(1.05, 1.05, 1.05), Vector3(6.8, 5.5, 5.0))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(-31.8, 1.4, 20.2), 28.0, Vector3(0.96, 0.96, 0.96), Vector3(5.2, 4.8, 4.2))
+	# District 3: West Terrace Tavern, Parish Hall & Skybridge Warehouse Balcony
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_tavern.glb", Vector3(-25.5, 1.4, 12.2), 6.0, Vector3(1.08, 1.08, 1.08), Vector3(6.8, 5.5, 5.0))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(-32.8, 1.4, 21.0), 28.0, Vector3(0.96, 0.96, 0.96), Vector3(5.2, 4.8, 4.2))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/wine_barrel_rack.glb", Vector3(-19.0, 1.4, 12.0), -15.0, Vector3.ONE)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(-51.5, 1.4, 12.5), 15.0, Vector3(0.85, 0.85, 0.85), Vector3(4.6, 4.4, 3.6))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/wine_barrel_rack.glb", Vector3(-47.5, 1.4, 18.8), 90.0, Vector3.ONE)
 	_add_flicker_light(Vector3(-25.0, 4.2, 16.2), Color(1.0, 0.72, 0.34), 3.8, 13.0)
 
-	# South-West Pilgrim Camp
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/pilgrim_tent.glb", Vector3(-29.0, 0.0, 31.0), 25.0, Vector3.ONE, Vector3(3.0, 2.0, 2.4))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/pilgrim_tent.glb", Vector3(-20.0, 0.0, 32.5), -35.0, Vector3.ONE, Vector3(3.0, 2.0, 2.4))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/pilgrim_tent.glb", Vector3(-35.0, 0.0, 27.5), 60.0, Vector3.ONE, Vector3(3.0, 2.0, 2.4))
-	_add_flicker_light(Vector3(-25.0, 1.6, 30.2), Color(1.0, 0.62, 0.26), 3.2, 11.0)
+	# District 4: Expanded South-West Pilgrim Refugee Camp
+	for tp in [
+		[Vector3(-30.0, 0.0, 34.0), 25.0], [Vector3(-21.0, 0.0, 37.5), -35.0],
+		[Vector3(-37.0, 0.0, 31.5), 60.0], [Vector3(-35.0, 0.0, 41.5), -15.0],
+		[Vector3(-44.0, 0.0, 36.5), 40.0],
+	]:
+		HD2DSceneHelper.spawn_glb(self, "res://assets/models/pilgrim_tent.glb", tp[0], tp[1], Vector3.ONE, Vector3(3.0, 2.0, 2.4))
+	_add_flicker_light(Vector3(-31.0, 1.8, 36.0), Color(1.0, 0.62, 0.26), 3.4, 12.0)
 
-	# East Waterwheel Mill
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_tavern.glb", Vector3(18.5, 0.0, 12.8), -12.0, Vector3(1.0, 1.0, 1.0), Vector3(6.4, 5.4, 4.8))
-	_waterwheel = HD2DSceneHelper.spawn_glb(self, "res://assets/models/waterwheel.glb", Vector3(15.2, 0.95, 4.8), 90.0, Vector3(1.15, 1.15, 1.15))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/wine_barrel_rack.glb", Vector3(24.2, 0.05, 9.8), 20.0, Vector3.ONE)
-	_add_flicker_light(Vector3(18.5, 2.8, 9.2), Color(1.0, 0.74, 0.36), 3.4, 12.0)
+	# District 6: Dense East Waterwheel Mill Yard & Granary Alley
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_tavern.glb", Vector3(20.0, 0.0, 14.2), -12.0, Vector3(1.05, 1.05, 1.05), Vector3(6.4, 5.4, 4.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(31.5, 0.0, 14.5), 14.0, Vector3(0.90, 0.90, 0.90), Vector3(4.8, 4.5, 3.8))
+	_waterwheel = HD2DSceneHelper.spawn_glb(self, "res://assets/models/waterwheel.glb", Vector3(16.2, 0.95, 4.8), 90.0, Vector3(1.18, 1.18, 1.18))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/wine_barrel_rack.glb", Vector3(26.2, 0.05, 9.8), 20.0, Vector3.ONE)
+	_add_flicker_light(Vector3(20.0, 2.8, 9.2), Color(1.0, 0.74, 0.36), 3.4, 12.0)
 
-	# East Riverbend Midwife Cottage
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(29.0, 0.0, 24.0), -28.0, Vector3(0.92, 0.92, 0.92), Vector3(5.0, 4.5, 4.0))
-	_add_flicker_light(Vector3(28.5, 2.2, 20.6), Color(0.86, 0.94, 0.56), 2.5, 9.5)
+	# District 7: East Riverbend Herbalist Agnes Cottage & Garden
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(50.0, 0.0, 28.0), -25.0, Vector3(0.95, 0.95, 0.95), Vector3(5.0, 4.5, 4.0))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/pilgrim_tent.glb", Vector3(57.5, 0.0, 31.5), -50.0, Vector3(0.85, 0.85, 0.85), Vector3(2.4, 1.8, 2.0))
+	_add_flicker_light(Vector3(49.5, 2.2, 24.6), Color(0.86, 0.94, 0.56), 2.8, 10.5)
 
-	# North-West Graveyard
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(-34.5, 0.0, -16.5), 30.0, Vector3(0.75, 0.78, 0.75), Vector3(4.0, 3.8, 3.4))
+	# District 8: North-West Highland Watchtower Summit (+2.8m!)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/watchtower.glb", Vector3(-62.5, 2.8, -37.5), 25.0, Vector3.ONE, Vector3(4.6, 10.0, 4.6))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/pilgrim_tent.glb", Vector3(-52.0, 1.4, -22.5), -20.0, Vector3.ONE, Vector3(3.0, 2.0, 2.4))
+	_add_flicker_light(Vector3(-60.0, 6.2, -33.0), Color(1.0, 0.76, 0.36), 4.0, 15.0)
+
+	# District 9: Walled North-West Graveyard & Yuri's Shack
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(-31.5, 0.0, -25.5), 24.0, Vector3(0.78, 0.80, 0.78), Vector3(4.2, 3.8, 3.5))
 	for gp in [
-		Vector3(-19.0, 0.0, -9.5), Vector3(-26.5, 0.0, -10.5),
-		Vector3(-28.0, 0.0, -18.5), Vector3(-18.5, 0.0, -20.0),
-		Vector3(-23.5, 0.0, -22.5),
+		Vector3(-20.0, 0.0, -17.5), Vector3(-28.0, 0.0, -17.0),
+		Vector3(-29.0, 0.0, -28.0), Vector3(-20.5, 0.0, -26.5),
+		Vector3(-24.5, 0.0, -29.0),
 	]:
 		HD2DSceneHelper.spawn_glb(self, "res://assets/models/grave_cluster.glb", gp, randf_range(-18.0, 18.0), Vector3.ONE)
 
-	# North-East Priory Belltower Terrace
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/chapel_belltower.glb", Vector3(24.0, 1.4, -22.5), 0.0, Vector3.ONE, Vector3(4.8, 9.0, 4.8))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(29.2, 1.4, -17.5), -25.0, Vector3(0.90, 0.90, 0.90), Vector3(4.8, 4.5, 3.8))
-	_add_flicker_light(Vector3(24.0, 5.2, -19.2), Color(1.0, 0.78, 0.40), 3.6, 13.0)
+	# District 10: North-East Two-Tier Priory Courtyard (+1.4m) & Belltower Summit (+2.8m)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/chapel_belltower.glb", Vector3(34.5, 2.8, -35.5), 0.0, Vector3(1.12, 1.12, 1.12), Vector3(5.2, 10.0, 5.2))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(38.0, 1.4, -19.5), -20.0, Vector3(0.92, 0.92, 0.92), Vector3(4.8, 4.5, 3.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(19.5, 1.4, -36.5), 18.0, Vector3(0.88, 0.88, 0.88), Vector3(4.6, 4.4, 3.6))
+	_add_flicker_light(Vector3(34.0, 6.8, -31.5), Color(1.0, 0.78, 0.40), 4.0, 15.0)
 
-	# Street Lanterns (glow warmly at night, off during daylight!)
+	# District 11: North Bank Village Cluster & Deep Northwood Avenue
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(-8.5, 0.0, -6.5), 14.0, Vector3(0.88, 0.88, 0.88), Vector3(4.6, 4.4, 3.6))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(8.5, 0.0, -7.0), -14.0, Vector3(0.88, 0.88, 0.88), Vector3(4.6, 4.4, 3.6))
+
+	# Street Lanterns guiding Sightlines across all 11 Districts
 	var lantern_spots := [
 		Vector3(-4.2, 0.06, 6.2), Vector3(4.2, 0.06, 6.2),
-		Vector3(-4.8, 0.06, 16.5), Vector3(4.8, 0.06, 16.5),
-		Vector3(-14.5, 1.45, 14.5), Vector3(-38.0, 0.06, 7.6),
-		Vector3(14.5, 0.06, 11.5), Vector3(33.5, 0.06, 6.2),
+		Vector3(-4.8, 0.06, 17.5), Vector3(4.8, 0.06, 17.5),
+		Vector3(-4.2, 0.06, 36.0), Vector3(4.2, 0.06, 36.0),
+		Vector3(-14.5, 1.45, 14.5), Vector3(-47.0, 1.45, 15.5),
+		Vector3(-53.0, 0.06, 7.6), Vector3(-66.0, 0.06, 9.2),
+		Vector3(15.5, 0.06, 11.5), Vector3(40.5, 0.06, 7.2),
+		Vector3(62.5, 0.06, 7.2), Vector3(68.0, 0.06, 14.5),
 		Vector3(-3.8, 0.06, -3.5), Vector3(3.8, 0.06, -3.5),
-		Vector3(-19.5, 0.06, -13.5), Vector3(15.5, 1.45, -18.5),
-		Vector3(-4.2, 0.06, -24.0), Vector3(4.2, 0.06, -24.0),
+		Vector3(-21.5, 0.06, -13.5), Vector3(-44.0, 1.45, -26.0),
+		Vector3(18.5, 1.45, -18.5), Vector3(28.5, 2.85, -28.0),
+		Vector3(-4.2, 0.06, -28.0), Vector3(4.2, 0.06, -28.0),
+		Vector3(-4.2, 0.06, -54.0), Vector3(4.2, 0.06, -54.0),
 	]
 	for lp in lantern_spots:
 		HD2DSceneHelper.spawn_glb(self, "res://assets/models/street_lantern.glb", lp, 0.0 if lp.x < 0.0 else 180.0, Vector3.ONE)
-		_add_flicker_light(lp + Vector3(0.0, 2.8, 0.0), Color(1.0, 0.75, 0.36), 2.8, 10.5)
+		_add_flicker_light(lp + Vector3(0.0, 2.8, 0.0), Color(1.0, 0.75, 0.36), 2.8, 11.0)
 
-	# Trees
-	var trees := [
-		["res://assets/models/tree_autumn.glb", Vector3(-11.5, 0.0, 21.0), 15.0, 1.2],
-		["res://assets/models/tree_blossom.glb", Vector3(11.5, 0.0, 21.0), -25.0, 1.15],
-		["res://assets/models/tree_emerald.glb", Vector3(-45.0, 0.0, 14.0), 40.0, 1.25],
-		["res://assets/models/tree_autumn.glb", Vector3(-45.0, 0.0, 25.0), -10.0, 1.2],
-		["res://assets/models/tree_emerald.glb", Vector3(41.0, 0.0, 14.0), 22.0, 1.28],
-		["res://assets/models/tree_autumn.glb", Vector3(40.5, 0.0, 25.0), -30.0, 1.25],
-		["res://assets/models/tree_emerald.glb", Vector3(-8.0, 0.0, -6.5), 25.0, 1.22],
-		["res://assets/models/tree_autumn.glb", Vector3(8.0, 0.0, -6.5), -35.0, 1.22],
-		["res://assets/models/tree_emerald.glb", Vector3(-10.5, 0.0, -18.5), 18.0, 1.3],
-		["res://assets/models/tree_blossom.glb", Vector3(8.5, 0.0, -28.0), -42.0, 1.25],
-		["res://assets/models/tree_autumn.glb", Vector3(-13.5, 0.0, -31.0), 10.0, 1.35],
-		["res://assets/models/tree_emerald.glb", Vector3(-36.0, 0.0, -8.5), 55.0, 1.3],
-		["res://assets/models/tree_emerald.glb", Vector3(40.0, 0.0, -10.0), -20.0, 1.32],
-		["res://assets/models/tree_autumn.glb", Vector3(40.5, 0.0, -28.0), 45.0, 1.35],
-		["res://assets/models/tree_emerald.glb", Vector3(-7.5, 0.0, -36.0), 0.0, 1.2],
-		["res://assets/models/tree_autumn.glb", Vector3(7.5, 0.0, -36.0), 35.0, 1.2],
-	]
-	for t in trees:
-		HD2DSceneHelper.spawn_glb(self, t[0], t[1], t[2], Vector3.ONE * float(t[3]), Vector3(0.9, 3.0, 0.9))
-
+	# Rich Perimeter & Northwood Forest Clusters
+	_scatter_forest_trees()
 	_scatter_grass_tufts()
 
 	# =========================================================================
-	# 4. FAST-TRAVEL WAYPOST, IMPLICIT NOTICE BOARD & TAVERN REST POINT
+	# 5. WAYPOST, NOTICE BOARD, TAVERN REST, BORDER GATES & 6 HIDDEN CHESTS!
 	# =========================================================================
 	_spawn_custom(Vector3(-3.2, 0.08, 7.6), "桤木谷石碑路标", "查看石碑路标", _on_waypost, Color(0.45, 0.88, 1.0))
 	_spawn_custom(Vector3(3.4, 0.08, 9.2), "镇公所木牌布告", "阅读木牌布告", _on_notice_board, Color(0.96, 0.84, 0.48))
 	_spawn_custom(Vector3(-26.8, 1.48, 15.8), "橡木桶酒馆客房", "在酒馆歇息", _on_tavern_rest, Color(1.0, 0.78, 0.42))
-	_spawn_custom(Vector3(-45.2, 0.08, 8.8), "西山矿道界碑", "查看西山矿道", _on_west_border, Color(0.86, 0.80, 0.64))
-	_spawn_custom(Vector3(44.5, 0.08, 11.2), "东境官道界碑", "查看东境官道", _on_east_border, Color(0.86, 0.80, 0.64))
+	_spawn_custom(Vector3(-73.5, 0.08, 11.2), "西山矿道界碑", "查看西山矿道", _on_west_border, Color(0.86, 0.80, 0.64))
+	_spawn_custom(Vector3(75.5, 0.08, 11.5), "东境官道界碑", "查看东境官道", _on_east_border, Color(0.86, 0.80, 0.64))
+
+	# 6 Hidden Exploration Loot Chests rewarding verticality & back-alley exploration!
+	_spawn_loot_chest(Vector3(35.0, 0.05, 42.5), "旧果园石墙后的木箱", _on_chest_orchard, 15.0)
+	_spawn_loot_chest(Vector3(-53.5, 1.45, 19.5), "栈道露台的走私铁箱", _on_chest_skybridge, -20.0)
+	_spawn_loot_chest(Vector3(-64.5, 2.85, -29.5), "瞭望塔顶的守备队箱", _on_chest_watchtower, 40.0)
+	_spawn_loot_chest(Vector3(35.5, 0.05, 18.2), "磨坊后巷的暗藏货箱", _on_chest_mill, -35.0)
+	_spawn_loot_chest(Vector3(56.5, 0.05, 25.5), "草屋药田边的草药匣", _on_chest_herbs, 10.0)
+	_spawn_loot_chest(Vector3(-12.5, 0.05, -52.0), "北林深处的旧行囊箱", _on_chest_northwood, 30.0)
 
 	# =========================================================================
-	# 5. DYNAMIC NPCs (DAY/NIGHT SCHEDULES, QUESTS, RECRUITMENT & CHECKPOINTS)
+	# 6. DYNAMIC NPCs, SURFACE CLUES, BRAZIERS & GRAND NORTHWOOD PORTAL
 	# =========================================================================
 	_spawn_dynamic_npcs()
 
-	# Surface Crime-Scene & Environmental Clues
 	_spawn_clue(Vector3(-1.2, 0.45, 2.2), "bridge_moss", "石桥栏杆的擦痕", [
 		"石桥北端栏杆内侧留着一道拖拽痕迹，砖缝里沾着北岸才有的湿绿苔，还有几点细白石粉。"
 	])
-	_spawn_clue(Vector3(24.5, 1.5, -16.8), "belltower_sightline", "钟楼台阶与值班残页", [
+	_spawn_clue(Vector3(31.5, 2.85, -28.0), "belltower_sightline", "钟楼台阶与值班残页", [
 		"半张被风吹落的修道士值班笔记写着：『地窖后墙这月又裂宽了半指，院长不让请外头泥瓦匠，只找了老奥林半夜拿木楔顶着。』"
 	])
 
-	# 3 Stone Gas Braziers
-	_spawn_brazier(Vector3(-8.4, 0.08, 14.5), "village_west")
-	_spawn_brazier(Vector3(15.0, 0.08, 7.6), "village_dock")
-	_spawn_brazier(Vector3(5.2, 0.08, -22.5), "grove_north")
+	_spawn_brazier(Vector3(-9.4, 0.08, 15.5), "village_west")
+	_spawn_brazier(Vector3(16.0, 0.08, 8.0), "village_dock")
+	_spawn_brazier(Vector3(6.2, 0.08, -32.5), "grove_north")
 
-	# Grand North Moon-Gate Portal into Boss Arena (北林古坛)
 	var portal := WorldInteractable.new()
-	portal.position = Vector3(0.0, 0.05, -36.5)
+	portal.position = Vector3(0.0, 0.05, -65.0)
 	portal.add_to_group("interactables")
 	add_child(portal)
 	portal.setup_portal("sanctum", "北林古坛")
 
 	# =========================================================================
-	# 6. NORTHWOOD PATROLLING ENEMIES & ATMOSPHERE
+	# 7. PATROLLING NORTHWOOD & HIGHLAND ENEMIES + ATMOSPHERE
 	# =========================================================================
 	var enemy_spawns := [
-		[CorruptedEnemy.EnemyType.STALKER, Vector3(-5.8, 0.3, -15.5)],
-		[CorruptedEnemy.EnemyType.SENTINEL, Vector3(4.5, 0.3, -18.5)],
-		[CorruptedEnemy.EnemyType.STALKER, Vector3(35.8, 0.3, -8.5)],
-		[CorruptedEnemy.EnemyType.SENTINEL, Vector3(-2.5, 0.3, -29.0)],
+		[CorruptedEnemy.EnemyType.STALKER, Vector3(-6.0, 0.3, -24.0)],
+		[CorruptedEnemy.EnemyType.SENTINEL, Vector3(5.5, 0.3, -36.0)],
+		[CorruptedEnemy.EnemyType.STALKER, Vector3(65.8, 0.3, -10.5)],
+		[CorruptedEnemy.EnemyType.SENTINEL, Vector3(-3.0, 0.3, -55.0)],
+		[CorruptedEnemy.EnemyType.STALKER, Vector3(-48.0, 1.7, -26.0)],
+		[CorruptedEnemy.EnemyType.SENTINEL, Vector3(24.0, 1.7, -28.0)],
 	]
 	for es in enemy_spawns:
 		var e := CorruptedEnemy.new()
@@ -234,36 +336,40 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 		add_child(e)
 
 	if _is_night:
-		HD2DSceneHelper.add_fireflies(self, Vector3(0.0, 2.2, 6.0), Vector3(36.0, 2.5, 22.0), Color(1.0, 0.88, 0.45), 85)
-		HD2DSceneHelper.add_fireflies(self, Vector3(0.0, 2.5, -20.0), Vector3(32.0, 2.5, 16.0), Color(0.45, 0.94, 1.0), 65)
+		HD2DSceneHelper.add_fireflies(self, Vector3(0.0, 2.4, 10.0), Vector3(62.0, 3.0, 38.0), Color(1.0, 0.88, 0.45), 110)
+		HD2DSceneHelper.add_fireflies(self, Vector3(0.0, 2.8, -32.0), Vector3(56.0, 3.0, 32.0), Color(0.45, 0.94, 1.0), 90)
 	else:
-		HD2DSceneHelper.add_fireflies(self, Vector3(0.0, 2.5, 4.0), Vector3(32.0, 2.2, 20.0), Color(0.95, 0.92, 0.78), 24)
+		HD2DSceneHelper.add_fireflies(self, Vector3(0.0, 2.5, 4.0), Vector3(54.0, 2.5, 32.0), Color(0.95, 0.92, 0.78), 32)
 
 	# =========================================================================
-	# 7. SPAWN PLAYER AT EXACT MATCHING HATCH / WAYPOINT / TAVERN / POV START
+	# 8. SPAWN PLAYER AT EXACT MATCHING HATCH / WAYPOINT / TAVERN / POV START
 	# =========================================================================
-	var spawn_pos := Vector3(0.0, 0.3, 15.2)
+	var spawn_pos := Vector3(0.0, 0.3, 17.2)
 	match spawn_id:
 		"tavern_front":
 			spawn_pos = Vector3(-24.2, 1.7, 17.5)
 		"tavern_cellar":
-			spawn_pos = Vector3(-19.5, 1.7, 17.6)
+			spawn_pos = Vector3(-19.5, 1.7, 17.8)
 		"mill_sluice":
-			spawn_pos = Vector3(21.5, 0.35, 8.2)
+			spawn_pos = Vector3(22.5, 0.35, 8.2)
 		"graveyard_well":
-			spawn_pos = Vector3(-21.2, 0.35, -14.5)
+			spawn_pos = Vector3(-23.0, 0.35, -20.5)
 		"priory_cellar":
-			spawn_pos = Vector3(19.5, 1.7, -23.8)
+			spawn_pos = Vector3(27.5, 3.1, -34.5)
+		"watchtower_dungeon":
+			spawn_pos = Vector3(-55.0, 3.1, -29.5)
 		"from_sanctum":
-			spawn_pos = Vector3(0.0, 0.35, -33.0)
+			spawn_pos = Vector3(0.0, 0.35, -60.0)
 		"west_dock":
-			spawn_pos = Vector3(-39.0, 0.35, 8.6)
+			spawn_pos = Vector3(-53.5, 0.35, 9.2)
 		"bridge_south":
 			spawn_pos = Vector3(0.0, 0.35, 7.6)
-		"graveyard":
-			spawn_pos = Vector3(-24.0, 0.35, -12.0)
+		"watchtower":
+			spawn_pos = Vector3(-57.0, 3.1, -33.0)
 		"priory":
-			spawn_pos = Vector3(22.0, 1.7, -17.0)
+			spawn_pos = Vector3(31.0, 3.1, -29.0)
+		"south_gate":
+			spawn_pos = Vector3(0.0, 0.35, 46.0)
 
 	player.global_position = spawn_pos
 	player.velocity = Vector3.ZERO
@@ -271,19 +377,99 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 	AudioManager.play_bgm("bgm_village")
 
 
+# =============================================================================
+# ONE-WAY EAST DRAWBRIDGE SHORTCUT (Crank winch from North Bank to lower!)
+# =============================================================================
+func _build_east_drawbridge() -> void:
+	var lowered: bool = GameManager.shortcuts_unlocked.has("east_drawbridge")
+	# Bridge deck (lies flat when lowered, tilted up vertically at north bank when raised!)
+	_drawbridge_deck = HD2DSceneHelper.add_ground_slab(self, "EastDrawbridgeDeck", Vector3(3.6, 0.26, 8.4), Vector3(44.0, -0.05, 1.5), "res://assets/textures/wood_planks.png", 0.55, lowered)
+	if not lowered:
+		_drawbridge_deck.position = Vector3(44.0, 3.5, -1.6)
+		_drawbridge_deck.rotation.x = deg_to_rad(72.0)
+		# Invisible blocker across the open river gap until lowered
+		_drawbridge_blocker = StaticBody3D.new()
+		_drawbridge_blocker.position = Vector3(44.0, 1.2, 1.5)
+		var col := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(3.8, 4.0, 7.4)
+		col.shape = box
+		_drawbridge_blocker.add_child(col)
+		add_child(_drawbridge_blocker)
+
+	# Winch mechanism mounted on the NORTH bank (X=44.0, Z=-4.2)
+	var winch := WorldInteractable.new()
+	winch.position = Vector3(44.0, 0.05, -4.2)
+	winch.add_to_group("interactables")
+	add_child(winch)
+	winch.setup_winch("east_drawbridge", "东河湾吊桥绞盘", _on_lower_east_drawbridge, 0.0)
+
+
+func _on_lower_east_drawbridge() -> void:
+	if _drawbridge_blocker and is_instance_valid(_drawbridge_blocker):
+		_drawbridge_blocker.queue_free()
+		_drawbridge_blocker = null
+	if _drawbridge_deck and is_instance_valid(_drawbridge_deck):
+		_drawbridge_deck.queue_free()
+	_drawbridge_deck = HD2DSceneHelper.add_ground_slab(self, "EastDrawbridgeDeck", Vector3(3.6, 0.26, 8.4), Vector3(44.0, -0.05, 1.5), "res://assets/textures/wood_planks.png", 0.55, true)
+	GameManager.toast_requested.emit("绞盘链条松开，东河湾木吊桥轰然放下")
+
+
+# =============================================================================
+# 6 HIDDEN LOOT CHEST CALLBACKS
+# =============================================================================
+func _on_chest_orchard() -> void:
+	GameManager.add_silver(25)
+	GameManager.add_item("herb_salve", 1)
+	GameManager.start_dialogue("旧果园木箱", ["翻开石墙后的旧果箱，底下压着 25 枚银币和一包止血草药膏。"])
+
+
+func _on_chest_skybridge() -> void:
+	GameManager.add_item("wormwood_flask", 2)
+	GameManager.add_silver(15)
+	GameManager.start_dialogue("走私铁箱", ["栈道露台的铁箱里塞着两瓶苦艾提神酒和 15 枚散碎银币。"])
+
+
+func _on_chest_watchtower() -> void:
+	GameManager.add_silver(35)
+	GameManager.add_item("iron_knife", 1)
+	GameManager.record_clue("watchtower_log", "瞭望塔三年前的值班火漆记录")
+	GameManager.start_dialogue("瞭望塔守备队箱", ["箱底放着 35 枚银币、一把北境铁制猎刀，以及一页残缺记录：三年前七名护矿兵是从西山矿道押进河谷的。"])
+
+
+func _on_chest_mill() -> void:
+	GameManager.add_silver(20)
+	GameManager.add_item("lime_tonic", 1)
+	GameManager.start_dialogue("磨坊暗藏货箱", ["磨坊后巷木箱里藏着 20 枚银币和一包阿格尼丝清毒散。"])
+
+
+func _on_chest_herbs() -> void:
+	GameManager.add_item("lime_tonic", 2)
+	GameManager.start_dialogue("草药匣", ["药田边的木匣里放着两包刚晒好的阿格尼丝清毒散。"])
+
+
+func _on_chest_northwood() -> void:
+	GameManager.add_item("leather_bracer", 1)
+	GameManager.add_silver(20)
+	GameManager.start_dialogue("北林旧行囊", ["枯树根下压着一只沾泥的行囊，里面有一副厚皮护腕和 20 枚银币。"])
+
+
+# =============================================================================
+# DYNAMIC NPCs & BRANCHING CHECKPOINTS
+# =============================================================================
 func _spawn_dynamic_npcs() -> void:
 	var pid := GameManager.selected_protagonist_id
 
 	if pid != "orin":
-		var orin_pos := Vector3(17.0, 0.08, 10.6) if _is_night else Vector3(-3.8, 0.08, 13.0)
+		var orin_pos := Vector3(18.5, 0.08, 10.6) if _is_night else Vector3(-3.8, 0.08, 14.0)
 		_spawn_npc(orin_pos, "老奥林", 0, [], "res://assets/sprites/npcs.png", _on_orin_talk)
 
 	if pid != "ada":
-		var ada_pos := Vector3(-9.2, 0.08, 15.0) if _is_night else Vector3(3.8, 0.08, 12.8)
+		var ada_pos := Vector3(-9.2, 0.08, 15.0) if _is_night else Vector3(3.8, 0.08, 13.8)
 		_spawn_npc(ada_pos, "文书艾达", 2, [], "res://assets/sprites/npcs.png", _on_ada_talk)
 
 	if pid != "lyra":
-		var lyra_pos := Vector3(-37.8, 0.08, 7.2) if not _is_night else Vector3(-6.2, 0.08, 14.5)
+		var lyra_pos := Vector3(-52.5, 0.08, 8.2) if not _is_night else Vector3(-6.2, 0.08, 15.5)
 		_spawn_npc(lyra_pos, "学徒莱拉", 0, [], "res://assets/sprites/npcs_town.png", _on_lyra_talk)
 
 	if GameManager.world_flags.get("bridge_knocked_out", false):
@@ -296,34 +482,34 @@ func _spawn_dynamic_npcs() -> void:
 	_spawn_npc(Vector3(-22.5, 1.48, 15.6), "老板娘玛莎", 0, [], "res://assets/sprites/npcs_town.png", _on_martha_talk)
 
 	if _is_night:
-		_spawn_clue(Vector3(17.5, 0.08, 8.8), "mill_charred_note", "磨坊门前的半张焚毁货单", [
+		_spawn_clue(Vector3(19.0, 0.08, 9.8), "mill_charred_note", "磨坊门前的半张焚毁货单", [
 			"水车磨坊门栓锁死了，门前火盆里还有半张没烧透的纸：『西暗码头……三更前搬上平底船……带足银币』。"
 		], Color(1.0, 0.62, 0.28))
-		_spawn_npc(Vector3(-37.2, 0.08, 6.0), "磨坊主格雷格", 2, [], "res://assets/sprites/npcs_church.png", _on_greg_talk)
+		_spawn_npc(Vector3(-52.2, 0.08, 6.2), "磨坊主格雷格", 2, [], "res://assets/sprites/npcs_church.png", _on_greg_talk)
 	else:
-		_spawn_npc(Vector3(17.5, 0.08, 8.8), "磨坊主格雷格", 2, [], "res://assets/sprites/npcs_church.png", _on_greg_talk)
+		_spawn_npc(Vector3(19.0, 0.08, 9.8), "磨坊主格雷格", 2, [], "res://assets/sprites/npcs_church.png", _on_greg_talk)
 
 	var toby_moved: bool = _is_night or GameManager.world_flags.get("toby_hiding", false)
 	if toby_moved:
-		_spawn_clue(Vector3(24.0, 1.48, -17.6), "toby_wall_mark", "钟楼石阶下的歪扭炭笔画", [
+		_spawn_clue(Vector3(31.0, 2.88, -28.0), "toby_wall_mark", "钟楼石阶下的歪扭炭笔画", [
 			"原本常蹲在台阶下的哑童不见了，石阶侧面新画着两笔急促的炭笔印：几根交叉的长矛，旁边一个箭头指向东南河湾的草屋与干草垛。"
 		], Color(0.76, 0.92, 0.98))
-		_spawn_npc(Vector3(33.2, 0.08, 25.5), "哑童托比", 2, [], "res://assets/sprites/npcs_fringe.png", _on_toby_hidden_talk)
+		_spawn_npc(Vector3(54.2, 0.08, 29.5), "哑童托比", 2, [], "res://assets/sprites/npcs_fringe.png", _on_toby_hidden_talk)
 	else:
-		_spawn_npc(Vector3(24.0, 1.48, -17.6), "哑童托比", 2, [], "res://assets/sprites/npcs_fringe.png", _on_toby_day_talk)
+		_spawn_npc(Vector3(31.0, 2.88, -28.0), "哑童托比", 2, [], "res://assets/sprites/npcs_fringe.png", _on_toby_day_talk)
 
-	var keller_pos := Vector3(36.0, 0.08, -5.2) if _is_night else Vector3(9.5, 0.08, -26.5)
+	var keller_pos := Vector3(66.0, 0.08, -5.2) if _is_night else Vector3(11.5, 0.08, -42.5)
 	_spawn_npc(keller_pos, "猎户凯勒", 1, [], "res://assets/sprites/npcs_fringe.png", _on_keller_talk)
 
-	_spawn_npc(Vector3(21.5, 1.48, -20.2), "巴尔多院长", 0, [], "res://assets/sprites/npcs_church.png", _on_baldo_talk)
+	_spawn_npc(Vector3(34.5, 2.88, -30.2), "巴尔多院长", 0, [], "res://assets/sprites/npcs_church.png", _on_baldo_talk)
 	_spawn_npc(Vector3(-28.0, 1.48, 22.0), "副执事马尔科", 1, [], "res://assets/sprites/npcs_church.png", _on_marco_talk)
-	_spawn_npc(Vector3(-26.5, 0.08, -14.8), "掘墓人尤里", 1, [
+	_spawn_npc(Vector3(-28.5, 0.08, -20.8), "掘墓人尤里", 1, [
 		"修道院对外说司铎是醉酒撞死的，我收尸时摸了一眼，后脑勺那道口子几乎没出血，多半是死后补的。",
 		"真正要命的伤口在耳根后头，细三棱针眼那么大，直扎进去了。旁边这口干井里有铁梯通向地下暗渠。"
 	], "res://assets/sprites/npcs_town.png")
-	_spawn_npc(Vector3(31.2, 0.08, 20.5), "产婆阿格尼丝", 2, [], "res://assets/sprites/npcs_town.png", _on_agnes_talk)
-	_spawn_npc(Vector3(-39.2, 0.08, 6.4), "船老大罗德", 0, [], "res://assets/sprites/npcs_fringe.png", _on_roderick_talk)
-	_spawn_npc(Vector3(-24.8, 0.08, 29.8), "塞巴斯蒂安", 1, [
+	_spawn_npc(Vector3(49.2, 0.08, 24.5), "产婆阿格尼丝", 2, [], "res://assets/sprites/npcs_town.png", _on_agnes_talk)
+	_spawn_npc(Vector3(-54.2, 0.08, 6.4), "船老大罗德", 0, [], "res://assets/sprites/npcs_fringe.png", _on_roderick_talk)
+	_spawn_npc(Vector3(-29.8, 0.08, 33.8), "塞巴斯蒂安", 1, [
 		"难民营里不少弟兄吃了磨坊低价黑麦饼后胃里火烧似的疼，手上还起了白硬皮。",
 		"大伙儿饿极了哪管得了那么多，只盼着别真像外头传的那样，冬至一到官兵把全谷烧了。"
 	], "res://assets/sprites/npcs_fringe.png")
@@ -372,10 +558,10 @@ func _on_tavern_rest() -> void:
 func _on_orin_talk() -> void:
 	GameManager.start_quest("sewer_valves", "地下三处地气阀", "main", "老奥林",
 		"桤木谷底下有三条十一年前修好的地气通道，关掉广场、磨坊和北林古坛底下的三处总阀，能切断北林青铜鹿像的蒸汽供能。",
-		"大幅削弱北林古坛青铜鹿像，影响老奥林入队")
+		"大幅削弱北林古坛青铜鹿像")
 	if GameManager.is_member_in_party("orin"):
 		GameManager.start_dialogue("老奥林", [
-			"既然一块儿走，地底下的水闸和暗门交给我。酒馆后院、磨坊水车和北岸枯井都有竖梯能下去。"
+			"既然一块儿走，地底下的水闸和暗门交给我。酒馆后院、磨坊水车、墓园枯井和西北瞭望塔底下都有竖梯能下去。"
 		])
 		return
 	var intro := "大晚上的还跑水车边晃悠？这底下淤的白泥跟西山矿场泵阀里抠出来的一模一样。" if _is_night else "别拿那副打量骗子的眼神看我。地下三处气阀要是再不关，等冬至大审的兵一来，全镇都得陪葬。"
@@ -385,19 +571,17 @@ func _on_orin_talk() -> void:
 	var cb_skip := func():
 		GameManager.start_dialogue("老奥林", ["随你，别把暗渠里的阀门拧反了就行。"])
 	GameManager.start_dialogue_with_choices("老奥林", [intro], [
-		{"label": "邀老奥林入队（同去查暗渠与气阀）", "callback": cb_join},
-		{"label": "各自查各的，暂不同行", "callback": cb_skip}
+		{"label": "邀老奥林入队", "callback": cb_join},
+		{"label": "各自行动", "callback": cb_skip}
 	])
 
 
 func _on_ada_talk() -> void:
 	GameManager.start_quest("mathias_truth", "马提亚司铎的真正死因", "main", "文书艾达",
 		"审计老司铎马提亚死在反锁的修道院酒窖里。须查清酒馆银杯里的药量、墓园掘墓人的验尸口供以及酒窖暗门痕迹。",
-		"核心真相链，决定冬至摊牌能否翻案")
+		"决定冬至摊牌能否翻案")
 	if GameManager.is_member_in_party("ada"):
-		GameManager.start_dialogue("文书艾达", [
-			"按 [0] 可以随时翻看重要任务和支线记录。要是拿到新的证物或口供，我们一起核对。"
-		])
+		GameManager.start_dialogue("文书艾达", ["按 [0] 可以随时翻看卷宗记录。拿到新的证物或口供，我们一起核对。"])
 		return
 	var line := "夜里这镇子比白天诚实多了。听说磨坊主半夜总往西码头跑，你在查这案子？" if _is_night else "我奉圣多马审计署公文来查马提亚司铎失联一案。你要是手里有修道院或酒馆的实情，不妨摊开来说。"
 	var cb_join := func():
@@ -406,8 +590,8 @@ func _on_ada_talk() -> void:
 	var cb_skip := func():
 		GameManager.start_dialogue("文书艾达", ["无妨。你在广场或酒馆附近还能找到我。"])
 	GameManager.start_dialogue_with_choices("文书艾达", [line], [
-		{"label": "邀艾达入队（共享线索与公文）", "callback": cb_join},
-		{"label": "先留个心眼，暂不结伴", "callback": cb_skip}
+		{"label": "邀艾达入队", "callback": cb_join},
+		{"label": "暂不结伴", "callback": cb_skip}
 	])
 
 
@@ -423,7 +607,7 @@ func _on_lyra_talk() -> void:
 	GameManager.start_dialogue_with_choices("学徒莱拉", [
 		"别挡道，我从灰水渡口坐船上来找修道院结清六十枚银币的硝油账，顺便看看三年前调去北境的我哥到底出什么事了。"
 	], [
-		{"label": "邀莱拉入队（互相照应查清修道院底细）", "callback": cb_join},
+		{"label": "邀莱拉入队", "callback": cb_join},
 		{"label": "各走各的路", "callback": cb_skip}
 	])
 
@@ -432,7 +616,7 @@ func _on_vael_talk() -> void:
 	var pid := GameManager.selected_protagonist_id
 	GameManager.start_quest("bridge_crossing", "石桥过河的抉择", "main", "卫兵维尔",
 		"守桥兵维尔在石桥南端盘查过客。可以给钱贿赂、亮公文威吓、直接动手打晕，或走暗渠/渡船/东木桥绕行。",
-		"影响维尔生死招募、格雷格动向与托比是否被搜捕")
+		"影响维尔生死招募与全镇风声")
 	if GameManager.is_member_in_party("vael"):
 		GameManager.start_dialogue("卫兵维尔", ["桥北夜里雾重，那帮穿旧甲的死人只追火光。真要硬闯别举着明火往里扎。"])
 		return
@@ -489,7 +673,7 @@ func _on_vael_talk() -> void:
 func _on_martha_talk() -> void:
 	var pid := GameManager.selected_protagonist_id
 	GameManager.start_quest("martha_cup", "酒馆里的残酒银杯", "main", "老板娘玛莎",
-		"案发夜马提亚在橡木桶酒馆喝过温红酒，玛莎把那只银边酒杯藏了起来。可花钱买、交易、挑拨，或深夜从地下暗窖潜入偷走。",
+		"案发夜马提亚在橡木桶酒馆喝过温红酒，玛莎把那只银边酒杯藏了起来。可花钱买、交易，或深夜从地下暗窖潜入偷走。",
 		"查清马提亚真实死因的关键物证")
 	var next_lbl := "白昼" if _is_night else "深夜"
 	var m_lines: Array[String] = []
@@ -534,9 +718,9 @@ func _on_martha_talk() -> void:
 
 func _on_greg_talk() -> void:
 	if _is_night:
-		GameManager.start_quest("moldy_grain", "发霉的救济麦", "side", "深夜西码头撞见格雷格",
+		GameManager.start_quest("moldy_grain", "发霉的救济麦", "side", "磨坊主格雷格",
 			"格雷格深更半夜躲在西暗码头找罗德雇船跑路，嘴里还提到了磨坊里掺了矿场石膏粉的陈麦。",
-			"可查清毒麦去向、解锁清毒药方或逼供格雷格")
+			"查清毒麦去向或逼供格雷格")
 		GameManager.start_dialogue("磨坊主格雷格", [
 			"你、你怎么大半夜摸到码头来了？！我只是来找罗德结一笔陈年运费，没打算跑路！",
 			"司铎真不是我害死的！我就是怕他查出我往陈麦里掺了矿场收来的便宜石膏粉，才让玛莎加了点苦艾草想偷账本……天晓得他怎么死在修道院里了！"
@@ -544,7 +728,7 @@ func _on_greg_talk() -> void:
 	else:
 		GameManager.start_quest("moldy_grain", "发霉的救济麦", "side", "磨坊主格雷格",
 			"难民营吃了磨坊低价黑麦饼后胃疼牙涩。格雷格矢口否认，得去问问产婆阿格尼丝，或趁深夜盯紧格雷格的行踪。",
-			"解锁阿格尼丝强效清毒散药方与矿渣旁证")
+			"解锁清毒散药方与矿渣旁证")
 		if GameManager.world_flags.get("bridge_bribed", false):
 			GameManager.start_dialogue("磨坊主格雷格", [
 				"（他正手忙脚乱往麻袋里塞账本，抬头一惊）维尔刚才捎话说过桥来了个爱打听事的，就是你吧？",
@@ -560,23 +744,23 @@ func _on_greg_talk() -> void:
 func _on_toby_hidden_talk() -> void:
 	GameManager.start_quest("toby_sketches", "墙角的炭笔画", "side", "哑童托比",
 		"躲在河东草屋后头的哑童托比目击了案发夜的石桥，兜里还攥着马提亚临死前塞给他的一枚染血黄铜审计印戒。",
-		"获得终极微缩底纸铁证（同时揭露恩师马提亚五年前的隐秘）")
+		"获得关键微缩批文铁证")
 	if not GameManager.world_flags.get("toby_ring_got", false):
 		GameManager.world_flags["toby_ring_got"] = true
-		GameManager.record_clue("mathias_ring", "染血的黄铜审计印戒（含微缩批文）")
+		GameManager.record_clue("mathias_ring", "染血的黄铜审计印戒")
 		GameManager.update_quest("toby_sketches", "在河东阿格尼丝草屋后找到了躲藏的托比，他悄悄塞来一枚染血的黄铜审计印戒——拧开底盖竟藏着五年前范伦丁与马提亚双签的矿场批文！", "completed")
-		GameManager.start_dialogue("哑童托比（河东藏身处）", [
+		GameManager.start_dialogue("哑童托比", [
 			"男孩缩在草屋后的干草垛里发抖，认出你不是驿馆私兵后，飞快摊开手掌塞来一枚染着暗红血渍的黄铜审计印戒。",
 			"你拧开戒面暗格，里面卷着半寸微缩羊皮纸：五年前批准白石矿场超采的批文上，范伦丁的名字旁边，赫然副署着『马提亚』。"
 		])
 	else:
-		GameManager.start_dialogue("哑童托比（河东藏身处）", ["男孩把炭条抱在怀里，朝阿格尼丝的草屋点了点头，示意自己在这里很安全。"])
+		GameManager.start_dialogue("哑童托比", ["男孩把炭条抱在怀里，朝阿格尼丝的草屋点了点头，示意自己在这里很安全。"])
 
 
 func _on_toby_day_talk() -> void:
 	GameManager.start_quest("toby_sketches", "墙角的炭笔画", "side", "哑童托比",
 		"修道院钟楼下的哑童用炭条画了案发夜有人拖着司铎走运酒暗门的草图。听说夜深或起风声时，他会躲去河东老产婆草屋那边。",
-		"安抚并保护托比，追查他藏起来的另一件东西")
+		"安抚并保护托比")
 	GameManager.start_dialogue("哑童托比", [
 		"男孩不会说话，蹲在地上用炭条飞快画了一张草图递过来。",
 		"画里是石桥北坡：一个穿黑长袍的人把晕倒的司铎和守桥兵一块儿抬进修道院运酒暗门。男孩画完又死死捂住了自己衣兜，不敢拿给你看。"
@@ -588,7 +772,7 @@ func _on_keller_talk() -> void:
 	if _is_night:
 		GameManager.start_quest("six_graves", "六块无名木牌", "side", "猎户凯勒",
 			"北岸墓园角落有六块没刻字的无名木牌，埋着三年前从上游押下来的护矿兵。凯勒对那六个人的步态熟得反常，左手腕还缠着厚麻布。",
-			"查清六名阵亡护矿兵姓名送回渡口家属，并揭开凯勒的真正身份")
+			"查清六名阵亡护矿兵姓名并揭开凯勒真身")
 		var k_lines: Array[String] = [
 			"（他压低帽檐，粗布围住下半张脸，左手腕紧紧缠着几圈厚麻布，嗓音像砂纸一样哑）夜里别举着明火往北林深处凑，那些穿旧甲的家伙只追热气。"
 		]
@@ -598,24 +782,24 @@ func _on_keller_talk() -> void:
 			if pid == "lyra" or GameManager.is_member_in_party("lyra"):
 				k_lines.append("（他的视线在莱拉腰间那盏旧铜油灯上停了好一会儿，什么也没问，塞过来一包止血草药膏）拿着，林子里湿气重，别咳出病来。")
 			else:
-				k_lines.append("拿着这包草药，东木板桥往北走能绕开石桥守兵，墓园角落那六块无名木牌……没事别去踩着。")
+				k_lines.append("拿着这包草药，最东头旧木板桥能绕开石桥守兵，北岸东坡的绞盘还能把河湾吊桥放下来。")
 		GameManager.start_dialogue("猎户凯勒", k_lines)
 	else:
 		GameManager.start_dialogue("猎户凯勒", [
-			"（他裹着粗布巾靠在树影里，声音极哑）白天别往林子深处晃，东边旧木板桥能绕过石桥。真要打听林子里的事，天黑再来桥头找我。"
+			"（他裹着粗布巾靠在树影里，声音极哑）白天别往林子深处晃，最东边有座旧木板桥能绕过石桥。真要打听林子里的事，天黑再来桥头找我。"
 		])
 
 
 func _on_baldo_talk() -> void:
 	if _is_night:
-		GameManager.start_dialogue("巴尔多院长（深夜）", [
+		GameManager.start_dialogue("巴尔多院长", [
 			"你听见没？地窖砖墙后头又在刮砖头了……老奥林拿木楔顶根本撑不了几天。",
 			"我发誓我没往主教城寄过什么举报信！到底是谁把矿粉塞进我邮袋里的……"
 		])
 	else:
 		GameManager.start_dialogue("巴尔多院长", [
 			"马提亚司铎生前查账查得太细，偏偏死在我院里的酒窖，我真是百口莫辩。",
-			"地窖里又湿又冷，闲人还是少往下钻的好。"
+			"修道院正面铁栅门我让人锁上了，你能绕到后崖上来倒真有本事。"
 		])
 
 
@@ -636,16 +820,16 @@ func _on_agnes_talk() -> void:
 		"低洼处穷人得的那种咳血长白痂的病根本不人传人——喝麦酒、住高台石屋的富户一个个好好的，倒霉的全是生喝河水和吃磨坊掺灰陈麦的穷苦人。"
 	]
 	if _is_night:
-		lines.append("夜里我屋后干草垛偶尔有怕生的小家伙躲进来过夜，你轻点声，别吓着他。屋后往北就是东木板桥。")
+		lines.append("夜里我屋后干草垛偶尔有怕生的小家伙躲进来过夜，你轻点声，别吓着他。往东还有座旧木板桥通去北岸。")
 	else:
-		lines.append("从我屋后往北走有座旧木板桥，能直接绕到修道院后坡。要是去磨坊查到那批发霉救济麦，带一份来给我瞧瞧。")
+		lines.append("从我屋后往东绕有座旧木板桥，过去后能摸到河湾吊桥的北岸绞盘，把吊桥放下来以后来回省脚程得多。")
 	GameManager.start_dialogue("产婆阿格尼丝", lines)
 
 
 func _on_roderick_talk() -> void:
 	if _is_night:
-		GameManager.start_dialogue("船老大罗德（深夜）", [
-			"夜里河雾正好遮眼。站在码头边按 [E]，三篙就能撑你去北岸乱石滩。",
+		GameManager.start_dialogue("船老大罗德", [
+			"夜里河雾正好遮眼。站在码头边按 [E]，三篙就能撑你去北岸乱石滩，顺着石阶还能爬上西北高地那座旧瞭望塔。",
 			"格雷格那家伙今晚出高价想买夜船逃去灰水渡口，你俩要算账自己算，别把血溅我船板上。"
 		])
 	else:
@@ -653,6 +837,35 @@ func _on_roderick_talk() -> void:
 			"要过河？站在码头边上按 [E] 就行。跑船的只认银币，不认人。",
 			"想看镇上谁半夜鬼鬼祟祟想跑路，去酒馆睡到天黑再来码头蹲着准没错。"
 		])
+
+
+func _scatter_forest_trees() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 202612
+	var models := [
+		"res://assets/models/tree_emerald.glb",
+		"res://assets/models/tree_autumn.glb",
+		"res://assets/models/tree_blossom.glb",
+	]
+	var zones := [
+		Rect2(-80.0, -70.0, 34.0, 22.0),  # Far NW highland pine woods
+		Rect2(-38.0, -68.0, 28.0, 30.0),  # North-West deep forest
+		Rect2(10.0, -68.0, 32.0, 20.0),   # North-East deep forest
+		Rect2(50.0, -66.0, 28.0, 48.0),   # Far East cliff forest
+		Rect2(-80.0, 18.0, 28.0, 42.0),   # Far SW Quarry woodland
+		Rect2(58.0, 22.0, 22.0, 38.0),    # Far SE riverbend forest
+		Rect2(-24.0, 46.0, 18.0, 16.0),   # South-west orchard edge
+		Rect2(12.0, 48.0, 36.0, 14.0),    # South-east orchard edge
+	]
+	for rect in zones:
+		for _i in range(9):
+			var tx := rng.randf_range(rect.position.x, rect.end.x)
+			var tz := rng.randf_range(rect.position.y, rect.end.y)
+			if abs(tx) < 5.5 or (abs(tx - 66.0) < 4.5):
+				continue
+			var m_path: String = models[rng.randi_range(0, 2 if rng.randf() < 0.25 else 1)]
+			var sc := rng.randf_range(1.12, 1.42)
+			HD2DSceneHelper.spawn_glb(self, m_path, Vector3(tx, 0.0, tz), rng.randf_range(0.0, 360.0), Vector3.ONE * sc, Vector3(0.9, 3.0, 0.9))
 
 
 func _add_terrace_stairs(glb_pos: Vector3, glb_rot_y: float, ramp_pos: Vector3, ramp_sz: Vector3, ramp_rot: Vector3) -> void:
@@ -714,6 +927,14 @@ func _spawn_custom(pos: Vector3, title_text: String, prompt: String, cb: Callabl
 	c.setup_custom(title_text, prompt, cb, glow_col)
 
 
+func _spawn_loot_chest(pos: Vector3, title_text: String, cb: Callable, rot_y: float = 0.0) -> void:
+	var ch := WorldInteractable.new()
+	ch.position = pos
+	ch.add_to_group("interactables")
+	add_child(ch)
+	ch.setup_loot_chest(title_text, title_text, cb, rot_y)
+
+
 func _spawn_brazier(pos: Vector3, bid: String) -> void:
 	var b := WorldInteractable.new()
 	b.position = pos
@@ -753,17 +974,18 @@ func _scatter_grass_tufts() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4242
 	var zones := [
-		Rect2(-14.0, 18.0, 28.0, 12.0),
-		Rect2(-42.0, 26.0, 26.0, 10.0),
-		Rect2(24.0, 15.0, 18.0, 16.0),
-		Rect2(-40.0, -28.0, 26.0, 22.0),
-		Rect2(-12.0, -34.0, 24.0, 26.0),
+		Rect2(-24.0, 22.0, 48.0, 28.0),
+		Rect2(-74.0, 24.0, 44.0, 32.0),
+		Rect2(28.0, 20.0, 44.0, 34.0),
+		Rect2(-72.0, -62.0, 46.0, 42.0),
+		Rect2(-18.0, -62.0, 36.0, 48.0),
+		Rect2(38.0, -56.0, 34.0, 42.0),
 	]
 	for rect in zones:
-		for _i in range(20):
+		for _i in range(22):
 			var gx := rng.randf_range(rect.position.x, rect.end.x)
 			var gz := rng.randf_range(rect.position.y, rect.end.y)
-			if abs(gx) < 3.6:
+			if abs(gx) < 4.5:
 				continue
 			var sp := Sprite3D.new()
 			sp.texture = tuft_tex

@@ -284,7 +284,7 @@ func draw_map_board(c: Control) -> void:
 		if _tex_map_aldervale:
 			c.draw_texture_rect(_tex_map_aldervale, Rect2(Vector2.ZERO, Vector2(w, h)), false)
 		var to_px := func(wx: float, wz: float) -> Vector2:
-			return Vector2(((wx + 48.0) / 96.0) * w, ((wz + 43.0) / 82.0) * h)
+			return Vector2(clampf(((wx + 84.0) / 168.0) * w, 24.0, w - 24.0), clampf(((wz + 74.0) / 140.0) * h, 24.0, h - 24.0))
 
 		# Full regional & district place names clearly placed over Aldervale cartography
 		var labels := [

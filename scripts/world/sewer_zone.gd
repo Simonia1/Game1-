@@ -50,8 +50,9 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "t
 	_add_torch(Vector3(-34.5, 2.3, 11.0), Color(1.0, 0.68, 0.30))
 	_add_torch(Vector3(-27.0, 2.3, 11.0), Color(1.0, 0.72, 0.34))
 
-	# Underground NPC 1: Black-Market Smuggler Dealer "瘸腿巴克"
+	# Underground NPC 1: Black-Market Smuggler Dealer "瘸腿巴克" + 5th Ladder up to NW Watchtower!
 	_spawn_npc(Vector3(-34.2, 0.08, 14.2), "瘸腿巴克", 0, [], "res://assets/sprites/npcs_fringe.png", _on_buck_talk)
+	_spawn_hatch(Vector3(-40.6, 0.0, 14.2), "village", "watchtower_dungeon", "爬上西北高地瞭望塔", "res://assets/models/wall_ladder.glb", 90.0)
 
 	# =========================================================================
 	# C. Main South East-West Vaulted Sewer Conduit (Z = +6, X = -18..+26)
@@ -189,6 +190,8 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "t
 			spawn_pos = Vector3(16.5, 0.35, -20.5)
 		"plaza_valve":
 			spawn_pos = Vector3(0.0, 0.35, 6.0)
+		"watchtower_dungeon":
+			spawn_pos = Vector3(-38.0, 0.35, 14.2)
 		"cistern":
 			spawn_pos = Vector3(0.0, 0.35, -1.8)
 

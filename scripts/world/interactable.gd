@@ -1,7 +1,7 @@
 extends Node3D
 class_name WorldInteractable
 
-enum Kind { NPC, BRAZIER, PORTAL, HATCH, FERRY, VALVE, CLUE, SHORTCUT_GATE, CUSTOM }
+enum Kind { NPC, BRAZIER, PORTAL, HATCH, FERRY, VALVE, CLUE, SHORTCUT_GATE, CUSTOM, LOOT_CHEST, WINCH }
 
 @export var kind: Kind = Kind.NPC
 @export var interact_id: String = ""
@@ -215,6 +215,9 @@ func set_highlighted(active: bool) -> void:
 	if kind == Kind.SHORTCUT_GATE and _is_lit:
 		_prompt_label.visible = false
 		return
+	if (kind == Kind.LOOT_CHEST or kind == Kind.WINCH) and _is_lit:
+		_prompt_label.visible = false
+		return
 	_prompt_label.visible = active
 
 
@@ -242,6 +245,36 @@ func setup_custom(title_text: String, prompt: String, cb: Callable, glow_col: Co
 	_build_prompt(2.2)
 
 
+func setup_loot_chest(chest_id: String, title_text: String, cb: Callable, rot_y: float = 0.0) -> void:
+	kind = Kind.LOOT_CHEST
+	interact_id = chest_id
+	display_name = title_text
+	prompt_text = "[E] 打开 " + title_text
+	on_interact_cb = cb
+	interact_radius = 2.8
+
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/loot_chest.glb", Vector3.ZERO, rot_y, Vector3.ONE, Vector3(1.2, 0.9, 0.8))
+	_is_lit = bool(GameManager.world_flags.get("chest_" + chest_id, false))
+	if not _is_lit:
+		_brazier_light = HD2DSceneHelper.add_warm_lantern_light(self, Vector3(0.0, 1.15, 0.0), Color(1.0, 0.84, 0.42), 1.8, 5.5)
+	_build_prompt(1.9)
+
+
+func setup_winch(winch_id: String, title_text: String, cb: Callable, rot_y: float = 0.0) -> void:
+	kind = Kind.WINCH
+	interact_id = winch_id
+	display_name = title_text
+	prompt_text = "[E] 扳动 " + title_text
+	on_interact_cb = cb
+	interact_radius = 3.0
+
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/drawbridge_winch.glb", Vector3.ZERO, rot_y, Vector3.ONE, Vector3(1.4, 1.8, 1.2))
+	_is_lit = GameManager.shortcuts_unlocked.has(winch_id)
+	if not _is_lit:
+		_brazier_light = HD2DSceneHelper.add_warm_lantern_light(self, Vector3(0.0, 1.8, 0.0), Color(0.42, 0.92, 1.0), 2.2, 6.5)
+	_build_prompt(2.5)
+
+
 func interact() -> void:
 	match kind:
 		Kind.NPC:
@@ -252,6 +285,30 @@ func interact() -> void:
 				GameManager.start_dialogue(display_name, dialogue_lines)
 		Kind.CUSTOM:
 			AudioManager.play_sfx("ui_blip", -4.0)
+			if on_interact_cb.is_valid():
+				on_interact_cb.call()
+		Kind.LOOT_CHEST:
+			if _is_lit:
+				return
+			_is_lit = true
+			GameManager.world_flags["chest_" + interact_id] = true
+			if _brazier_light:
+				_brazier_light.visible = false
+			if _prompt_label:
+				_prompt_label.visible = false
+			AudioManager.play_sfx("brazier", -3.0)
+			if on_interact_cb.is_valid():
+				on_interact_cb.call()
+		Kind.WINCH:
+			if _is_lit:
+				return
+			_is_lit = true
+			GameManager.shortcuts_unlocked[interact_id] = true
+			if _brazier_light:
+				_brazier_light.visible = false
+			if _prompt_label:
+				_prompt_label.visible = false
+			AudioManager.play_sfx("brazier", -1.5)
 			if on_interact_cb.is_valid():
 				on_interact_cb.call()
 		Kind.BRAZIER:
