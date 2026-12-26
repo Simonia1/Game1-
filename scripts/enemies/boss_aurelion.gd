@@ -1,7 +1,7 @@
 extends CharacterBody3D
 class_name BossAurelion
 
-const BOSS_NAME := "蚀月古卫 · 奥瑞利安"
+const BOSS_NAME := "蚀月古卫 奥瑞利安"
 
 var max_hp: float = 520.0
 var hp: float = 520.0

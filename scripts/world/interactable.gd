@@ -104,16 +104,16 @@ func setup_portal(zone_dest: String, label_text: String) -> void:
 func _build_prompt(height: float) -> void:
 	_prompt_label = Label3D.new()
 	var sys_font := SystemFont.new()
-	sys_font.font_names = PackedStringArray(["PingFang SC", "Hiragino Sans GB", "Heiti SC", "Microsoft YaHei", "Noto Sans CJK SC"])
+	sys_font.font_names = PackedStringArray(["Songti SC", "STSong", "Noto Serif CJK SC", "PingFang SC"])
 	_prompt_label.font = sys_font
 	_prompt_label.text = prompt_text
 	_prompt_label.position = Vector3(0.0, height, 0.0)
 	_prompt_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_prompt_label.font_size = 34
-	_prompt_label.pixel_size = 0.009
-	_prompt_label.modulate = Color(1.0, 0.93, 0.68)
-	_prompt_label.outline_size = 10
-	_prompt_label.outline_modulate = Color(0.08, 0.08, 0.14, 0.95)
+	_prompt_label.font_size = 32
+	_prompt_label.pixel_size = 0.0085
+	_prompt_label.modulate = Color(0.96, 0.90, 0.74)
+	_prompt_label.outline_size = 9
+	_prompt_label.outline_modulate = Color(0.05, 0.04, 0.04, 0.95)
 	_prompt_label.visible = false
 	add_child(_prompt_label)
 

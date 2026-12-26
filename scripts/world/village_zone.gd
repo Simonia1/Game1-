@@ -43,10 +43,14 @@ func build_zone(player: PlayerController, cam: HD2DCamera) -> void:
 	# Stone river embankments (North & South edges of river channel z = -1.5 .. 4.5)
 	HD2DSceneHelper.add_ground_slab(self, "BankSouth", Vector3(46.0, 1.3, 0.9), Vector3(0.0, -0.45, 4.6), "res://assets/textures/stone_brick.png", 0.55, false)
 	HD2DSceneHelper.add_ground_slab(self, "BankNorth", Vector3(46.0, 1.3, 0.9), Vector3(0.0, -0.45, -1.6), "res://assets/textures/stone_brick.png", 0.55, false)
-	# Invisible river barriers outside the bridge so player walks across bridge cleanly (while shallow bank edge triggers water steps!)
+	# Solid river channel barriers flush with embankments & bridge parapets so player can NEVER fall into river!
 	HD2DSceneHelper.add_ground_slab(self, "RiverBed", Vector3(46.0, 0.6, 7.2), Vector3(0.0, -1.25, 1.5), "res://assets/textures/cobblestone.png", 0.4, true)
-	_add_invisible_wall(Vector3(-13.5, 1.2, 1.5), Vector3(18.5, 3.0, 4.6))
-	_add_invisible_wall(Vector3(13.5, 1.2, 1.5), Vector3(18.5, 3.0, 4.6))
+	# Left & Right bank river walls extending from x = ±1.75 out to ±24 and z = -2.2 .. 5.2 (zero gap!)
+	_add_invisible_wall(Vector3(-13.0, 1.2, 1.5), Vector3(22.5, 4.0, 7.4))
+	_add_invisible_wall(Vector3(13.0, 1.2, 1.5), Vector3(22.5, 4.0, 7.4))
+	# Stone Bridge side parapet guardrails along x = ±1.78 spanning the full bridge length
+	_add_invisible_wall(Vector3(-1.82, 1.2, 1.5), Vector3(0.45, 3.0, 10.2))
+	_add_invisible_wall(Vector3(1.82, 1.2, 1.5), Vector3(0.45, 3.0, 10.2))
 	# Outer world bounds
 	_add_invisible_wall(Vector3(0.0, 2.0, 21.0), Vector3(46.0, 4.0, 1.0))
 	_add_invisible_wall(Vector3(0.0, 2.0, -23.0), Vector3(46.0, 4.0, 1.0))
@@ -147,9 +151,9 @@ func build_zone(player: PlayerController, cam: HD2DCamera) -> void:
 		"用 [J / 左键] 打出三段星刃连斩积攒星光，看准红圈预警按 [空格] 瞬步闪避！",
 		"对了，随时按 [Q] 可以切换 3D 视角角度，仔细观察整座河畔小镇。"
 	])
-	_spawn_npc(Vector3(3.6, 0.08, 12.4), "观星学者 · 瑟拉", 2, [
-		"每一座重燃的星火盆不仅能治愈伤势，还能永久削弱圣殿中奥瑞利安的蚀月护甲。",
-		"近战连斩攒够 35 点星光后，按 [K / 右键] 释放「提灯星爆」，可以震晕周围敌人并一举点燃火盆！"
+	_spawn_npc(Vector3(3.6, 0.08, 12.4), "学者瑟拉", 2, [
+		"每一座重燃的星火盆不仅能治愈伤势，还能削弱圣殿中奥瑞利安的护甲。",
+		"攒够 35 点星光后，按 [K] 释放提灯星爆，可以震晕周围敌人并一举点燃火盆。"
 	])
 
 	# 3 Astral Braziers in Aldervale
@@ -162,7 +166,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera) -> void:
 	portal.position = Vector3(0.0, 0.05, -18.2)
 	portal.add_to_group("interactables")
 	add_child(portal)
-	portal.setup_portal("sanctum", "沉渊星殿（Boss 战）")
+	portal.setup_portal("sanctum", "沉渊星殿")
 
 	# --- 5. REAL-TIME PATROLLING ENEMIES IN NORTH GROVE ---
 	var e1 := CorruptedEnemy.new()

@@ -208,9 +208,13 @@ func _apply_gravity_and_move(delta: float) -> void:
 	else:
 		velocity.y = -0.2
 	move_and_slide()
-	# Safety floor rescue
-	if global_position.y < -5.0:
-		global_position = Vector3(0.0, 1.5, 4.0)
+	# Safety rescue: never let player stay trapped below ground or in river channel
+	if global_position.y < -0.35:
+		if GameManager.current_zone == "village":
+			var safe_z := 5.8 if global_position.z >= 1.5 else -2.6
+			global_position = Vector3(clampf(global_position.x, -10.0, 10.0), 0.35, safe_z)
+		else:
+			global_position = Vector3(0.0, 0.35, 6.0)
 		velocity = Vector3.ZERO
 
 

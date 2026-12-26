@@ -26,6 +26,7 @@ func _ready() -> void:
 	_hud = GameHUD.new()
 	_hud.name = "GameHUD"
 	_hud.camera_ref = _camera
+	_hud.set_player_ref(_player)
 	add_child(_hud)
 
 	GameManager.zone_transition_requested.connect(_on_zone_transition)
@@ -59,14 +60,14 @@ func _load_zone(zone_name: String) -> void:
 		_zone_holder.add_child(sanctum)
 		sanctum.build_zone(_player, _camera)
 		if GameManager.game_started:
-			_hud.show_zone_banner("沉渊星殿  ·  蚀月祭坛")
+			_hud.show_zone_banner("沉渊星殿")
 	else:
 		var village := AldervaleVillageZone.new()
 		village.name = "AldervaleVillage"
 		_zone_holder.add_child(village)
 		village.build_zone(_player, _camera)
 		if GameManager.game_started:
-			_hud.show_zone_banner("暮光河畔  ·  桤木谷")
+			_hud.show_zone_banner("桤木谷")
 
 
 func _on_zone_transition(target_zone: String) -> void:
