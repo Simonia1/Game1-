@@ -268,9 +268,11 @@ func _update_map_tabs() -> void:
 
 func _draw_map_label(c: Control, pos: Vector2, text_str: String, sz: int = 12) -> void:
 	var ink := Color(0.16, 0.11, 0.07, 1.0)
-	var halo := Color(0.95, 0.89, 0.74, 0.92)
-	for ox in [-1, 1]:
-		for oy in [-1, 1]:
+	var halo := Color(0.95, 0.89, 0.74, 0.96)
+	for ox in [-1, 0, 1]:
+		for oy in [-1, 0, 1]:
+			if ox == 0 and oy == 0:
+				continue
 			c.draw_string(serif_font, pos + Vector2(ox, oy), text_str, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, halo)
 	c.draw_string(serif_font, pos, text_str, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, ink)
 
@@ -283,36 +285,49 @@ func draw_map_board(c: Control) -> void:
 	if _map_tab == 0:
 		if _tex_map_aldervale:
 			c.draw_texture_rect(_tex_map_aldervale, Rect2(Vector2.ZERO, Vector2(w, h)), false)
+		# Exact 1:1 coordinate parity with our 168m x 140m 3-tier Aldervale!
 		var to_px := func(wx: float, wz: float) -> Vector2:
-			return Vector2(clampf(((wx + 84.0) / 168.0) * w, 24.0, w - 24.0), clampf(((wz + 74.0) / 140.0) * h, 24.0, h - 24.0))
+			return Vector2(
+				clampf(((wx + 84.0) / 168.0) * (w - 24.0) + 12.0, 14.0, w - 14.0),
+				clampf(((wz + 74.0) / 140.0) * (h - 24.0) + 12.0, 14.0, h - 14.0)
+			)
 
-		# Full regional & district place names clearly placed over Aldervale cartography
+		# Full regional & district place names aligned 1:1 with the 168x140 pixel map!
 		var labels := [
-			["北林古坛", Vector2(314, 30)],
-			["北岸老林", Vector2(52, 54)],
-			["北岸墓园", Vector2(150, 74)],
-			["墓园枯井", Vector2(96, 126)],
-			["北岸农田", Vector2(266, 78)],
-			["修道院钟楼", Vector2(492, 152)],
-			["西暗码头", Vector2(46, 152)],
-			["石桥", Vector2(342, 198)],
-			["中央喷泉广场", Vector2(292, 290)],
-			["橡木桶酒馆", Vector2(134, 282)],
-			["巡礼营地", Vector2(194, 360)],
-			["水车磨坊", Vector2(512, 246)],
-			["东河湾草屋", Vector2(458, 356)],
-			["东木板桥", Vector2(582, 174)],
+			["北林古坛", Vector2(0.0, -68.0)],
+			["西北瞭望塔", Vector2(-60.0, -54.0)],
+			["北岸墓园", Vector2(-25.0, -35.0)],
+			["修道院钟楼", Vector2(33.0, -53.0)],
+			["西山矿道", Vector2(-74.0, 17.0)],
+			["西暗码头", Vector2(-56.0, -6.5)],
+			["石桥", Vector2(-3.0, -6.5)],
+			["东河湾吊桥", Vector2(44.0, -6.5)],
+			["东木板桥", Vector2(66.0, -6.5)],
+			["橡木桶酒馆", Vector2(-26.0, 29.0)],
+			["中央广场", Vector2(0.0, 21.5)],
+			["水车磨坊", Vector2(24.0, 20.0)],
+			["东河湾草屋", Vector2(50.0, 34.0)],
+			["东境官道", Vector2(73.0, 17.0)],
+			["巡礼营地", Vector2(-34.0, 46.0)],
+			["南镇门", Vector2(0.0, 48.0)],
+			["旧果园", Vector2(28.0, 56.0)],
 		]
 		for lb in labels:
-			_draw_map_label(c, lb[1], lb[0], 12)
+			var lp: Vector2 = to_px.call(lb[1].x, lb[1].y)
+			_draw_map_label(c, lp + Vector2(-26, 4), lb[0], 11)
 
-		# Underground hatch & ferry markers aligned directly to illustrated wells/piers/terraces
-		for pt in [Vector2(204, 250), Vector2(516, 274), Vector2(124, 134), Vector2(552, 126), Vector2(86, 174)]:
-			c.draw_rect(Rect2(pt - Vector2(5, 5), Vector2(10, 10)), ink, true)
-			c.draw_rect(Rect2(pt - Vector2(3, 3), Vector2(6, 6)), Color(0.18, 0.78, 0.88), true)
+		# 5 Underground Hatches + West Barge Ferry (exact 3D coordinates!)
+		for hp in [
+			Vector2(-20.0, 15.8), Vector2(22.5, 6.0), Vector2(-25.0, -20.5),
+			Vector2(27.5, -37.5), Vector2(-55.0, -32.0), Vector2(-56.0, 4.5),
+		]:
+			var pt: Vector2 = to_px.call(hp.x, hp.y)
+			c.draw_rect(Rect2(pt - Vector2(4.5, 4.5), Vector2(9, 9)), ink, true)
+			c.draw_rect(Rect2(pt - Vector2(2.5, 2.5), Vector2(5, 5)), Color(0.18, 0.78, 0.88), true)
 
-		# Brazier / lantern shrine markers
-		for pt in [Vector2(266, 242), Vector2(416, 146), Vector2(288, 72)]:
+		# 3 Gas Braziers (exact 3D coordinates!)
+		for bp in [Vector2(-9.4, 15.5), Vector2(16.0, 8.0), Vector2(6.2, -32.5)]:
+			var pt: Vector2 = to_px.call(bp.x, bp.y)
 			c.draw_rect(Rect2(pt - Vector2(4.5, 4.5), Vector2(9, 9)), ink, true)
 			c.draw_rect(Rect2(pt - Vector2(2.5, 2.5), Vector2(5, 5)), Color(0.95, 0.56, 0.16), true)
 
@@ -322,26 +337,40 @@ func draw_map_board(c: Control) -> void:
 			c.draw_rect(Rect2(pp - Vector2(4, 4), Vector2(8, 8)), Color(0.88, 0.20, 0.18), true)
 
 	elif _map_tab == 1:
-		# Underground sewer map kept purely visual (no spoiler room names!)
+		# Underground 88m x 76m sewer map kept purely visual (no spoiler room names!)
 		if _tex_map_sewer:
 			c.draw_texture_rect(_tex_map_sewer, Rect2(Vector2.ZERO, Vector2(w, h)), false)
 		var to_px := func(wx: float, wz: float) -> Vector2:
-			return Vector2(clampf(((wx + 44.0) / 88.0) * w, 24.0, w - 24.0), clampf(((wz + 40.0) / 76.0) * h, 24.0, h - 24.0))
+			return Vector2(
+				clampf(((wx + 44.0) / 88.0) * (w - 24.0) + 12.0, 14.0, w - 14.0),
+				clampf(((wz + 40.0) / 76.0) * (h - 24.0) + 12.0, 14.0, h - 14.0)
+			)
 
-		# Portcullis shortcut gate aligned directly on the drawn iron grate
-		var gpos := Vector2(390, 92)
+		# Portcullis shortcut gate at exact 3D coordinate (8.5, -20.0)
+		var gpos: Vector2 = to_px.call(8.5, -20.0)
 		var gcol := Color(0.28, 0.72, 0.36) if GameManager.shortcuts_unlocked.has("sewer_cellar_gate") else Color(0.82, 0.24, 0.20)
-		c.draw_rect(Rect2(gpos - Vector2(4, 14), Vector2(8, 28)), gcol, true)
+		c.draw_rect(Rect2(gpos - Vector2(3, 12), Vector2(6, 24)), gcol, true)
 
-		# Wall ladder exits (cyan squares)
-		for pt in [Vector2(66, 304), Vector2(522, 304), Vector2(192, 92), Vector2(616, 92)]:
-			c.draw_rect(Rect2(pt - Vector2(5, 5), Vector2(10, 10)), ink, true)
-			c.draw_rect(Rect2(pt - Vector2(3, 3), Vector2(6, 6)), Color(0.18, 0.78, 0.88), true)
+		# 5 Wall Ladder Exits (exact 3D coordinates!)
+		for lp in [
+			Vector2(-40.6, 14.2), Vector2(-23.2, 11.2), Vector2(35.6, 6.2),
+			Vector2(-23.4, -15.5), Vector2(23.5, -26.5),
+		]:
+			var pt: Vector2 = to_px.call(lp.x, lp.y)
+			c.draw_rect(Rect2(pt - Vector2(4.5, 4.5), Vector2(9, 9)), ink, true)
+			c.draw_rect(Rect2(pt - Vector2(2.5, 2.5), Vector2(5, 5)), Color(0.18, 0.78, 0.88), true)
 
-		# 3 Gas Valves (orange dots)
-		for pt in [Vector2(280, 306), Vector2(472, 260), Vector2(316, 92)]:
-			c.draw_rect(Rect2(pt - Vector2(5, 5), Vector2(10, 10)), ink, true)
-			c.draw_rect(Rect2(pt - Vector2(3, 3), Vector2(6, 6)), Color(0.95, 0.56, 0.16), true)
+		# 3 Gas Valves (exact 3D coordinates!)
+		for vp in [Vector2(-5.5, 3.6), Vector2(23.5, 3.5), Vector2(-1.0, -22.2)]:
+			var pt: Vector2 = to_px.call(vp.x, vp.y)
+			c.draw_rect(Rect2(pt - Vector2(4.5, 4.5), Vector2(9, 9)), ink, true)
+			c.draw_rect(Rect2(pt - Vector2(2.5, 2.5), Vector2(5, 5)), Color(0.95, 0.56, 0.16), true)
+
+		# 4 Underground NPCs (green dots at exact 3D coordinates!)
+		for np in [Vector2(-34.2, 14.2), Vector2(-6.6, -5.4), Vector2(6.8, -9.8), Vector2(30.5, -7.2)]:
+			var pt: Vector2 = to_px.call(np.x, np.y)
+			c.draw_rect(Rect2(pt - Vector2(4, 4), Vector2(8, 8)), ink, true)
+			c.draw_rect(Rect2(pt - Vector2(2.5, 2.5), Vector2(5, 5)), Color(0.28, 0.78, 0.36), true)
 
 		if GameManager.current_zone == "sewer" and player_ref and is_instance_valid(player_ref):
 			var pp: Vector2 = to_px.call(player_ref.global_position.x, player_ref.global_position.z)
@@ -351,23 +380,22 @@ func draw_map_board(c: Control) -> void:
 	else:
 		if _tex_map_province:
 			c.draw_texture_rect(_tex_map_province, Rect2(Vector2.ZERO, Vector2(w, h)), false)
-		# Natural geographic area names on the basin map
 		var geo_labels := [
-			["西山矿脉", Vector2(96, 66)],
-			["北林山谷", Vector2(246, 134)],
-			["灰水河", Vector2(218, 178)],
-			["沉砂河湾", Vector2(396, 268)],
-			["东境海湾", Vector2(598, 224)],
+			["西山矿脉", Vector2(180, 44)],
+			["北林山谷", Vector2(250, 134)],
+			["灰水河", Vector2(218, 198)],
+			["沉砂河湾", Vector2(396, 254)],
+			["东境海湾", Vector2(618, 224)],
 		]
 		for gl in geo_labels:
 			_draw_map_label(c, gl[1], gl[0], 11)
 
 		var regions := [
-			["白石矿场", Vector2(96, 223), false, false, Vector2(-28, 28)],
-			["桤木谷", Vector2(342, 215), true, GameManager.current_zone == "village", Vector2(-22, 28)],
-			["北林旧修道院", Vector2(378, 88), GameManager.unlocked_waypoints.has("sanctum"), GameManager.current_zone == "sanctum", Vector2(-36, 30)],
-			["灰水渡口", Vector2(506, 246), false, false, Vector2(-26, 28)],
-			["圣多马主教城", Vector2(574, 88), false, false, Vector2(-38, 38)],
+			["白石矿场", Vector2(96, 220), false, false, Vector2(-24, -15)],
+			["桤木谷", Vector2(342, 216), true, GameManager.current_zone == "village", Vector2(-22, 28)],
+			["北林旧修道院", Vector2(372, 98), GameManager.unlocked_waypoints.has("sanctum"), GameManager.current_zone == "sanctum", Vector2(-36, 28)],
+			["灰水渡口", Vector2(504, 228), false, false, Vector2(-26, 30)],
+			["圣多马主教城", Vector2(576, 100), false, false, Vector2(-38, 32)],
 		]
 		for rg in regions:
 			var pt: Vector2 = rg[1]
