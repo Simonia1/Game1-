@@ -1,0 +1,11 @@
+# Godot 4 ignores
+.godot/
+*.translation
+export_presets.cfg
+
+# macOS / Python / Blender temp files
+.DS_Store
+__pycache__/
+*.pyc
+*.blend1
+*.tmp

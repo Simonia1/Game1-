@@ -1,0 +1,106 @@
+extends Camera3D
+class_name HD2DCamera
+
+@export var target_path: NodePath
+@export var base_offset: Vector3 = Vector3(0.0, 8.6, 15.8)
+@export var follow_speed: float = 6.5
+
+var target: Node3D
+var secondary_focus: Node3D = null
+var secondary_weight: float = 0.0
+var _orbit_angles: Array[float] = [0.0, -20.0, 20.0]
+var _orbit_idx: int = 0
+var _current_yaw_deg: float = 0.0
+var _cinematic_yaw_offset: float = 0.0
+var _cinematic_zoom: float = 1.0
+var _focus_override: Vector3 = Vector3.ZERO
+var _focus_weight: float = 0.0
+var _shake_trauma: float = 0.0
+var _cam_attrs: CameraAttributesPractical
+
+
+func _ready() -> void:
+	fov = 33.0  # Telephoto miniature diorama lens (signature Octopath HD-2D feel!)
+	near = 0.2
+	far = 180.0
+
+	# Tilt-shift Depth of Field bokeh blur (turns background lanterns into warm bokeh orbs!)
+	_cam_attrs = CameraAttributesPractical.new()
+	_cam_attrs.dof_blur_far_enabled = true
+	_cam_attrs.dof_blur_far_distance = 22.0
+	_cam_attrs.dof_blur_far_transition = 14.0
+	_cam_attrs.dof_blur_near_enabled = true
+	_cam_attrs.dof_blur_near_distance = 7.5
+	_cam_attrs.dof_blur_near_transition = 4.0
+	_cam_attrs.dof_blur_amount = 0.085
+	attributes = _cam_attrs
+
+	if target_path != NodePath():
+		target = get_node_or_null(target_path)
+
+
+func set_target(node: Node3D, second_target: Node3D = null, second_w: float = 0.0) -> void:
+	target = node
+	secondary_focus = second_target
+	secondary_weight = second_w
+	if target:
+		var fpt := _compute_focus_point()
+		global_position = fpt + base_offset
+		look_at(fpt, Vector3.UP)
+
+
+func _compute_focus_point() -> Vector3:
+	var base_pt := target.global_position + Vector3(0, 1.15, 0)
+	if secondary_focus and is_instance_valid(secondary_focus) and secondary_weight > 0.01:
+		base_pt = base_pt.lerp(secondary_focus.global_position + Vector3(0, 1.6, 0), secondary_weight)
+	return base_pt.lerp(_focus_override, _focus_weight)
+
+
+func add_shake(amount: float) -> void:
+	_shake_trauma = clamp(_shake_trauma + amount, 0.0, 1.0)
+
+
+func cycle_orbit_angle() -> void:
+	_orbit_idx = (_orbit_idx + 1) % _orbit_angles.size()
+
+
+func trigger_cinematic_focus(world_point: Vector3, zoom: float = 0.78, yaw_deg: float = 12.0, duration: float = 0.9) -> void:
+	# Cinematic spell/boss focus sweep (video battle camera technique!)
+	_focus_override = world_point
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(self, "_focus_weight", 0.55, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(self, "_cinematic_zoom", zoom, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(self, "_cinematic_yaw_offset", yaw_deg, 0.28).set_trans(Tween.TRANS_SINE)
+
+	var tw_back := create_tween().set_parallel(true)
+	tw_back.tween_interval(duration)
+	tw_back.chain().tween_property(self, "_focus_weight", 0.0, 0.45).set_trans(Tween.TRANS_CUBIC)
+	tw_back.parallel().tween_property(self, "_cinematic_zoom", 1.0, 0.45).set_trans(Tween.TRANS_CUBIC)
+	tw_back.parallel().tween_property(self, "_cinematic_yaw_offset", 0.0, 0.45).set_trans(Tween.TRANS_SINE)
+
+
+func _process(delta: float) -> void:
+	if target == null:
+		return
+
+	var desired_yaw := _orbit_angles[_orbit_idx] + _cinematic_yaw_offset
+	_current_yaw_deg = lerp(_current_yaw_deg, desired_yaw, delta * 4.5)
+
+	var rotated_offset := base_offset.rotated(Vector3.UP, deg_to_rad(_current_yaw_deg)) * _cinematic_zoom
+	var focus_pt := _compute_focus_point()
+	var desired_pos := focus_pt + rotated_offset
+
+	global_position = global_position.lerp(desired_pos, clamp(delta * follow_speed, 0.0, 1.0))
+
+	# Keep DoF focal distance locked cleanly onto focal plane!
+	var dist := global_position.distance_to(focus_pt)
+	_cam_attrs.dof_blur_far_distance = dist + 7.5
+	_cam_attrs.dof_blur_near_distance = max(3.0, dist - 6.0)
+
+	var shake_vec := Vector3.ZERO
+	if _shake_trauma > 0.001:
+		var s := _shake_trauma * _shake_trauma * 0.35
+		shake_vec = Vector3(randf_range(-s, s), randf_range(-s, s), 0.0)
+		_shake_trauma = max(0.0, _shake_trauma - delta * 2.8)
+
+	look_at(focus_pt + shake_vec, Vector3.UP)

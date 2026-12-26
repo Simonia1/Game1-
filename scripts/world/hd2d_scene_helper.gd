@@ -1,0 +1,201 @@
+extends RefCounted
+class_name HD2DSceneHelper
+
+
+static func enforce_hd2d_materials(node: Node) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		var mesh := mi.mesh
+		if mesh:
+			for s in range(mesh.get_surface_count()):
+				var mat := mi.get_active_material(s)
+				if mat is BaseMaterial3D:
+					var m := mat.duplicate() as BaseMaterial3D
+					m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+					# Keep stone/wood/foliage matte like Octopath HD-2D
+					if m.emission_energy_multiplier <= 0.1 and m.roughness < 0.85:
+						m.roughness = max(m.roughness, 0.88)
+					var mat_name := m.resource_name.to_lower()
+					if "leaf" in mat_name or "bush" in mat_name or "foliage" in mat_name or m.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
+						m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+						m.alpha_scissor_threshold = 0.45
+						m.cull_mode = BaseMaterial3D.CULL_DISABLED
+						m.roughness = 0.94
+					if "fountainwater" in mat_name:
+						m.emission_energy_multiplier = 0.45
+						m.albedo_color = Color(0.16, 0.56, 0.74)
+					mi.set_surface_override_material(s, m)
+	for child in node.get_children():
+		enforce_hd2d_materials(child)
+
+
+static func spawn_glb(parent: Node3D, glb_path: String, pos: Vector3, rot_y_deg: float = 0.0, scale_vec: Vector3 = Vector3.ONE, add_collider_size: Vector3 = Vector3.ZERO) -> Node3D:
+	var packed := load(glb_path) as PackedScene
+	if packed == null:
+		push_warning("Missing GLB: " + glb_path)
+		return Node3D.new()
+	var inst := packed.instantiate() as Node3D
+	inst.position = pos
+	inst.rotation_degrees = Vector3(0.0, rot_y_deg, 0.0)
+	inst.scale = scale_vec
+	parent.add_child(inst)
+	enforce_hd2d_materials(inst)
+
+	if add_collider_size != Vector3.ZERO:
+		var body := StaticBody3D.new()
+		var col := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = add_collider_size
+		col.shape = box
+		col.position = Vector3(0.0, add_collider_size.y * 0.5, 0.0)
+		body.add_child(col)
+		inst.add_child(body)
+	return inst
+
+
+static func make_matte_texture_mat(tex_path: String, uv_scale: Vector3 = Vector3(1, 1, 1), emission_path: String = "", emission_energy: float = 1.6) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = load(tex_path)
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	mat.uv1_scale = uv_scale
+	mat.roughness = 0.95
+	mat.metallic = 0.0
+	mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	if emission_path != "" and ResourceLoader.exists(emission_path):
+		mat.emission_enabled = true
+		mat.emission_texture = load(emission_path)
+		mat.emission_energy_multiplier = emission_energy
+	return mat
+
+
+static func add_ground_slab(parent: Node3D, name_str: String, size: Vector3, pos: Vector3, tex_path: String, tile_density: float = 0.45, with_collision: bool = true, emission_path: String = "", emission_energy: float = 1.6) -> Node3D:
+	var root: Node3D = StaticBody3D.new() if with_collision else Node3D.new()
+	root.name = name_str
+	root.position = pos
+	var mi := MeshInstance3D.new()
+	var box_mesh := BoxMesh.new()
+	box_mesh.size = size
+	mi.mesh = box_mesh
+	var uv_s := Vector3(size.x * tile_density, size.z * tile_density, 1.0)
+	mi.material_override = make_matte_texture_mat(tex_path, uv_s, emission_path, emission_energy)
+	root.add_child(mi)
+	if with_collision:
+		var col := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = size
+		col.shape = shape
+		root.add_child(col)
+	parent.add_child(root)
+	return root
+
+
+static func add_warm_lantern_light(parent: Node3D, pos: Vector3, color: Color = Color(1.0, 0.72, 0.34), energy: float = 2.6, light_range: float = 9.5) -> OmniLight3D:
+	var l := OmniLight3D.new()
+	l.position = pos
+	l.light_color = color
+	l.light_energy = energy
+	l.omni_range = light_range
+	l.omni_attenuation = 1.4
+	l.shadow_enabled = false
+	parent.add_child(l)
+	return l
+
+
+static func add_fireflies(parent: Node3D, center: Vector3, extents: Vector3, color: Color = Color(1.0, 0.88, 0.45), count: int = 48) -> GPUParticles3D:
+	var p := GPUParticles3D.new()
+	p.position = center
+	p.amount = count
+	p.lifetime = 5.5
+	p.preprocess = 3.0
+
+	var pmat := ParticleProcessMaterial.new()
+	pmat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pmat.emission_box_extents = extents
+	pmat.direction = Vector3(0, 1, 0)
+	pmat.spread = 180.0
+	pmat.initial_velocity_min = 0.12
+	pmat.initial_velocity_max = 0.35
+	pmat.gravity = Vector3(0, 0.04, 0)
+	pmat.scale_min = 0.6
+	pmat.scale_max = 1.3
+	p.process_material = pmat
+
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.11, 0.11)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.albedo_color = color
+	m.emission_enabled = true
+	m.emission = color
+	m.emission_energy_multiplier = 3.2
+	quad.material = m
+	p.draw_pass_1 = quad
+
+	parent.add_child(p)
+	return p
+
+
+static func create_hd2d_environment(parent: Node3D, is_sanctum: bool = false) -> WorldEnvironment:
+	var we := WorldEnvironment.new()
+	var env := Environment.new()
+
+	var sky := Sky.new()
+	var sky_mat := ProceduralSkyMaterial.new()
+	if is_sanctum:
+		sky_mat.sky_top_color = Color(0.04, 0.06, 0.14)
+		sky_mat.sky_horizon_color = Color(0.11, 0.19, 0.28)
+		sky_mat.ground_bottom_color = Color(0.03, 0.04, 0.08)
+		sky_mat.ground_horizon_color = Color(0.08, 0.13, 0.20)
+	else:
+		# Warm-twilight indigo sky with subtle sunset/amber horizon (classic HD-2D warmth!)
+		sky_mat.sky_top_color = Color(0.07, 0.09, 0.20)
+		sky_mat.sky_horizon_color = Color(0.28, 0.22, 0.26)
+		sky_mat.ground_bottom_color = Color(0.05, 0.06, 0.10)
+		sky_mat.ground_horizon_color = Color(0.16, 0.14, 0.18)
+	sky.sky_material = sky_mat
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.26, 0.34, 0.50) if is_sanctum else Color(0.32, 0.30, 0.42)
+	env.ambient_light_energy = 0.62 if is_sanctum else 0.72
+
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure = 1.08
+
+	# Soft dreamy HD-2D Glow / Bloom on warm windows, lanterns & magic runes!
+	env.glow_enabled = true
+	env.glow_intensity = 0.65
+	env.glow_strength = 0.85
+	env.glow_bloom = 0.22
+	env.glow_hdr_threshold = 0.85
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
+
+	# Soft atmospheric twilight mist (video tip: 加一点柔和的薄雾!)
+	env.fog_enabled = true
+	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+	env.fog_light_color = Color(0.14, 0.24, 0.34) if is_sanctum else Color(0.22, 0.19, 0.28)
+	env.fog_light_energy = 0.9
+	env.fog_density = 0.015 if is_sanctum else 0.012
+	env.fog_sky_affect = 0.45
+
+	env.adjustment_enabled = true
+	env.adjustment_contrast = 1.07
+	env.adjustment_saturation = 1.12
+
+	we.environment = env
+	parent.add_child(we)
+
+	# Main cool moonlight / twilight sun casting crisp angled 3D shadows across cobblestones & trees
+	var sun := DirectionalLight3D.new()
+	sun.name = "TwilightSun"
+	sun.rotation_degrees = Vector3(-42.0, -32.0, 0.0) if not is_sanctum else Vector3(-48.0, 28.0, 0.0)
+	sun.light_color = Color(0.68, 0.86, 1.0) if is_sanctum else Color(0.88, 0.80, 0.96)
+	sun.light_energy = 0.95 if is_sanctum else 1.15
+	sun.shadow_enabled = true
+	sun.shadow_bias = 0.04
+	sun.directional_shadow_max_distance = 75.0
+	parent.add_child(sun)
+
+	return we

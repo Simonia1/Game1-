@@ -1,0 +1,83 @@
+extends Node
+
+var _bgm_player: AudioStreamPlayer
+var _sfx_pool: Array[AudioStreamPlayer] = []
+var _streams: Dictionary = {}
+var _current_bgm: String = ""
+var _base_bgm_db: float = -8.0
+
+
+func _ready() -> void:
+	_bgm_player = AudioStreamPlayer.new()
+	_bgm_player.volume_db = _base_bgm_db
+	add_child(_bgm_player)
+
+	for i in range(10):
+		var p := AudioStreamPlayer.new()
+		add_child(p)
+		_sfx_pool.append(p)
+
+	var files := {
+		"bgm_village": "res://assets/audio/bgm_village.wav",
+		"bgm_sanctum": "res://assets/audio/bgm_sanctum.wav",
+		"step_stone": "res://assets/audio/step_stone.wav",
+		"step_wood": "res://assets/audio/step_wood.wav",
+		"step_grass": "res://assets/audio/step_grass.wav",
+		"step_water": "res://assets/audio/step_water.wav",
+		"slash1": "res://assets/audio/sfx_slash1.wav",
+		"slash2": "res://assets/audio/sfx_slash2.wav",
+		"slash3": "res://assets/audio/sfx_slash3.wav",
+		"hit": "res://assets/audio/sfx_hit.wav",
+		"dash": "res://assets/audio/sfx_dash.wav",
+		"flare": "res://assets/audio/sfx_flare.wav",
+		"brazier": "res://assets/audio/sfx_brazier.wav",
+		"ui_blip": "res://assets/audio/sfx_ui_blip.wav",
+		"boss_roar": "res://assets/audio/sfx_boss_roar.wav",
+		"victory": "res://assets/audio/sfx_victory.wav",
+	}
+	for k in files.keys():
+		var path: String = files[k]
+		if ResourceLoader.exists(path):
+			var stream = load(path)
+			if stream is AudioStreamWAV and k.begins_with("bgm_"):
+				stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+				stream.loop_end = stream.data.size() / 2
+			_streams[k] = stream
+
+
+func play_bgm(track_name: String) -> void:
+	if _current_bgm == track_name and _bgm_player.playing:
+		return
+	if not _streams.has(track_name):
+		return
+	_current_bgm = track_name
+	_bgm_player.stream = _streams[track_name]
+	_bgm_player.volume_db = _base_bgm_db
+	_bgm_player.play()
+
+
+func duck_bgm(duration: float = 0.8) -> void:
+	# Smoothly lower BGM by -4dB during dramatic skill/boss moments (video audio tip!)
+	var tw := create_tween()
+	tw.tween_property(_bgm_player, "volume_db", _base_bgm_db - 4.5, 0.12)
+	tw.tween_interval(duration)
+	tw.tween_property(_bgm_player, "volume_db", _base_bgm_db, 0.45)
+
+
+func play_sfx(sfx_name: String, volume_db: float = -3.0, pitch_jitter: float = 0.06) -> void:
+	if not _streams.has(sfx_name):
+		return
+	for p in _sfx_pool:
+		if not p.playing:
+			p.stream = _streams[sfx_name]
+			p.volume_db = volume_db
+			p.pitch_scale = randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter)
+			p.play()
+			return
+
+
+func play_footstep(surface: String) -> void:
+	var key := "step_" + surface
+	if not _streams.has(key):
+		key = "step_stone"
+	play_sfx(key, -10.0, 0.10)

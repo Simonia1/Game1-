@@ -1,0 +1,334 @@
+extends CharacterBody3D
+class_name BossAurelion
+
+const BOSS_NAME := "Aurelion, The Eclipse Warden"
+
+var max_hp: float = 520.0
+var hp: float = 520.0
+var phase: int = 1
+var camera_ref: HD2DCamera
+
+var _sprite: Sprite3D
+var _aura_light: OmniLight3D
+var _anim_t: float = 0.0
+var _hit_flash: float = 0.0
+var _state: String = "idle"
+var _state_timer: float = 1.6
+var _pattern_idx: int = 0
+var _charge_dir: Vector3 = Vector3.RIGHT
+var _active_orbs: Array[Node3D] = []
+
+
+func is_boss_unit() -> bool:
+	return true
+
+
+func _ready() -> void:
+	add_to_group("enemies")
+	collision_layer = 4
+	collision_mask = 1
+
+	var col := CollisionShape3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = 1.35
+	cap.height = 3.2
+	col.shape = cap
+	col.position = Vector3(0.0, 1.6, 0.0)
+	add_child(col)
+
+	# Colossal HD-2D Boss Sprite3D (160x160 pixel art, towering ~4.8m tall!)
+	_sprite = Sprite3D.new()
+	_sprite.texture = load("res://assets/sprites/boss_aurelion.png")
+	_sprite.hframes = 4
+	_sprite.vframes = 1
+	_sprite.frame = 0
+	_sprite.pixel_size = 0.032
+	_sprite.centered = false
+	_sprite.offset = Vector2(-80, 0)
+	_sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	_sprite.shaded = true
+	_sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	_sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	add_child(_sprite)
+
+	_aura_light = HD2DSceneHelper.add_warm_lantern_light(self, Vector3(0.0, 2.8, 0.8), Color(0.32, 0.90, 1.0), 4.4, 15.0)
+	HD2DSceneHelper.add_fireflies(self, Vector3(0.0, 2.5, 0.0), Vector3(2.2, 2.0, 2.0), Color(0.45, 0.95, 1.0), 26)
+
+	GameManager.boss_status_changed.emit(true, BOSS_NAME, hp, max_hp, phase)
+
+
+func _physics_process(delta: float) -> void:
+	if not GameManager.game_started or GameManager.game_over or GameManager.boss_defeated:
+		return
+
+	_anim_t += delta * (4.5 if phase == 1 else 7.0)
+	_sprite.frame = int(_anim_t) % 4
+	_aura_light.light_energy = (4.2 if phase == 1 else 6.0) + sin(_anim_t * 1.8) * 0.8
+
+	if _hit_flash > 0.0:
+		_hit_flash -= delta
+		_sprite.modulate = Color(2.0, 1.9, 1.7) if _hit_flash > 0.0 else (Color(1.0, 0.95, 1.0) if phase == 1 else Color(1.05, 0.92, 1.15))
+
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if player == null:
+		return
+
+	var to_p := player.global_position - global_position
+	to_p.y = 0.0
+	if _state != "charging":
+		_sprite.flip_h = to_p.x < 0.0
+
+	_state_timer -= delta
+	match _state:
+		"idle":
+			# Slow menacing stalk toward center/player
+			var dir := to_p.normalized()
+			velocity.x = lerp(velocity.x, dir.x * (2.2 if phase == 1 else 3.1), delta * 4.0)
+			velocity.z = lerp(velocity.z, dir.z * (2.2 if phase == 1 else 3.1), delta * 4.0)
+			if _state_timer <= 0.0:
+				_choose_next_attack(player)
+		"cast_rings":
+			velocity.x = lerp(velocity.x, 0.0, delta * 8.0)
+			velocity.z = lerp(velocity.z, 0.0, delta * 8.0)
+			if _state_timer <= 0.0:
+				_state = "idle"
+				_state_timer = 1.6 if phase == 1 else 1.1
+		"charge_windup":
+			velocity.x = 0.0
+			velocity.z = 0.0
+			_sprite.modulate = Color(0.65, 1.45, 1.6)
+			if _state_timer <= 0.0:
+				_sprite.modulate = Color.WHITE
+				_state = "charging"
+				_state_timer = 0.65
+				AudioManager.play_sfx("boss_roar", -2.5)
+				if camera_ref:
+					camera_ref.add_shake(0.35)
+		"charging":
+			var spd := 13.5 if phase == 1 else 16.5
+			velocity.x = _charge_dir.x * spd
+			velocity.z = _charge_dir.z * spd
+			if to_p.length() < 2.25 and player.has_method("take_damage"):
+				player.take_damage(22, _charge_dir * 9.0)
+			if _state_timer <= 0.0:
+				_state = "recover"
+				_state_timer = 1.35  # Punish window for player combos!
+		"recover":
+			velocity.x = lerp(velocity.x, 0.0, delta * 6.0)
+			velocity.z = lerp(velocity.z, 0.0, delta * 6.0)
+			if _state_timer <= 0.0:
+				_state = "idle"
+				_state_timer = 1.2 if phase == 1 else 0.85
+		"stunned":
+			velocity.x = lerp(velocity.x, 0.0, delta * 8.0)
+			velocity.z = lerp(velocity.z, 0.0, delta * 8.0)
+			if _state_timer <= 0.0:
+				_state = "idle"
+				_state_timer = 1.0
+
+	if not is_on_floor():
+		velocity.y -= 24.0 * delta
+	else:
+		velocity.y = -0.2
+	move_and_slide()
+
+	# Keep inside Sanctum circular arena (radius 13.5m)
+	var flat := Vector2(global_position.x, global_position.z)
+	if flat.length() > 12.2:
+		flat = flat.normalized() * 12.2
+		global_position.x = flat.x
+		global_position.z = flat.y
+
+
+func _choose_next_attack(player: Node3D) -> void:
+	_pattern_idx = (_pattern_idx + 1) % 3
+	match _pattern_idx:
+		0:
+			# Pattern 1: Eclipse Star-Pillar Telegraph Rings at player + surrounding!
+			_state = "cast_rings"
+			_state_timer = 1.35
+			_spawn_star_pillar(player.global_position)
+			var count := 2 if phase == 1 else 4
+			for i in range(count):
+				var ang := randf() * TAU
+				var off := Vector3(cos(ang), 0.0, sin(ang)) * randf_range(3.2, 6.2)
+				_spawn_star_pillar(player.global_position + off)
+		1:
+			# Pattern 2: Radial Astral Star-Orb Barrage!
+			_state = "cast_rings"
+			_state_timer = 1.25
+			_spawn_orb_barrage(8 if phase == 1 else 12)
+		2:
+			# Pattern 3: Warden's Antler Charge!
+			_state = "charge_windup"
+			_state_timer = 0.85 if phase == 1 else 0.65
+			var d := player.global_position - global_position
+			d.y = 0.0
+			_charge_dir = d.normalized() if d.length() > 0.1 else Vector3.RIGHT
+			_spawn_charge_lane(global_position, _charge_dir)
+
+
+func _spawn_star_pillar(target_pos: Vector3) -> void:
+	var p := Vector3(clampf(target_pos.x, -12.0, 12.0), 0.08, clampf(target_pos.z, -12.0, 12.0))
+	var ring := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 2.15
+	cyl.bottom_radius = 2.15
+	cyl.height = 0.06
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(0.32, 0.92, 1.0, 0.45)
+	mat.emission_enabled = true
+	mat.emission = Color(0.28, 0.88, 1.0)
+	mat.emission_energy_multiplier = 2.2
+	cyl.material = mat
+	ring.mesh = cyl
+	ring.global_position = p
+	get_parent().add_child(ring)
+
+	# Telegraph 0.95s, then detonate vertical starlight beam!
+	var tw := ring.create_tween()
+	tw.tween_property(mat, "albedo_color", Color(1.0, 0.35, 0.45, 0.72), 0.92)
+	tw.tween_callback(func():
+		if not is_instance_valid(ring):
+			return
+		var beam := MeshInstance3D.new()
+		var bcyl := CylinderMesh.new()
+		bcyl.top_radius = 1.85
+		bcyl.bottom_radius = 1.95
+		bcyl.height = 9.0
+		var bmat := StandardMaterial3D.new()
+		bmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		bmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		bmat.albedo_color = Color(0.55, 0.98, 1.0, 0.88)
+		bmat.emission_enabled = true
+		bmat.emission = Color(0.45, 0.95, 1.0)
+		bmat.emission_energy_multiplier = 4.5
+		bcyl.material = bmat
+		beam.mesh = bcyl
+		beam.global_position = p + Vector3(0.0, 4.5, 0.0)
+		get_parent().add_child(beam)
+		AudioManager.play_sfx("flare", -6.0, 0.12)
+		if camera_ref:
+			camera_ref.add_shake(0.22)
+
+		var pl := get_tree().get_first_node_in_group("player") as Node3D
+		if pl and Vector2(pl.global_position.x - p.x, pl.global_position.z - p.z).length() <= 2.15:
+			if pl.has_method("take_damage"):
+				pl.take_damage(20, (pl.global_position - p).normalized() * 6.5)
+
+		var btw := beam.create_tween()
+		btw.tween_property(bmat, "albedo_color:a", 0.0, 0.35)
+		btw.tween_callback(beam.queue_free)
+		ring.queue_free()
+	)
+
+
+func _spawn_orb_barrage(count: int) -> void:
+	AudioManager.play_sfx("brazier", -3.0, 0.15)
+	for i in range(count):
+		var ang := (TAU * i) / float(count) + randf_range(-0.08, 0.08)
+		var dir := Vector3(cos(ang), 0.0, sin(ang))
+		var orb := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.32
+		sm.height = 0.64
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_color = Color(0.45, 0.96, 1.0)
+		mat.emission_enabled = true
+		mat.emission = Color(0.42, 0.94, 1.0) if i % 2 == 0 else Color(1.0, 0.82, 0.38)
+		mat.emission_energy_multiplier = 4.2
+		sm.material = mat
+		orb.mesh = sm
+		orb.global_position = global_position + Vector3(0.0, 1.1, 0.0) + dir * 1.4
+		get_parent().add_child(orb)
+		_drive_orb(orb, dir)
+
+
+func _drive_orb(orb: MeshInstance3D, dir: Vector3) -> void:
+	var spd := 6.8 if phase == 1 else 8.8
+	var target := orb.global_position + dir * (spd * 2.4)
+	var tw := orb.create_tween()
+	tw.tween_method(func(t: float):
+		if not is_instance_valid(orb) or GameManager.boss_defeated or GameManager.game_over:
+			return
+		orb.global_position = orb.global_position.lerp(target, 0.05)
+		var pl := get_tree().get_first_node_in_group("player") as Node3D
+		if pl and orb.global_position.distance_to(pl.global_position + Vector3(0, 0.8, 0)) < 0.95:
+			if pl.has_method("take_damage"):
+				pl.take_damage(15, dir * 5.0)
+			orb.queue_free()
+	, 0.0, 1.0, 2.3)
+	tw.tween_callback(func():
+		if is_instance_valid(orb):
+			orb.queue_free()
+	)
+
+
+func _spawn_charge_lane(origin: Vector3, dir: Vector3) -> void:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(2.4, 0.05, 9.5)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(1.0, 0.32, 0.42, 0.42)
+	bm.material = mat
+	mi.mesh = bm
+	mi.global_position = origin + dir * 4.8 + Vector3(0, 0.07, 0)
+	mi.rotation.y = atan2(dir.x, dir.z)
+	get_parent().add_child(mi)
+	var tw := mi.create_tween()
+	tw.tween_interval(0.75)
+	tw.tween_property(mat, "albedo_color:a", 0.0, 0.25)
+	tw.tween_callback(mi.queue_free)
+
+
+func take_damage(amount: int, knockback: Vector3, is_crit: bool = false) -> void:
+	if GameManager.boss_defeated:
+		return
+	# Bonus damage if player rekindled braziers!
+	var bonus := 1.0 + float(GameManager.braziers_lit.size()) * 0.08
+	var final_dmg := int(round(amount * bonus))
+	hp = max(0.0, hp - final_dmg)
+	_hit_flash = 0.14
+	velocity.x += knockback.x * 0.25
+	velocity.z += knockback.z * 0.25
+	GameManager.damage_number_requested.emit(global_position + Vector3(0, 3.2, 0), final_dmg, is_crit, false)
+
+	# Trigger Epic Phase 2 at 50% HP!
+	if phase == 1 and hp <= max_hp * 0.5 and hp > 0.0:
+		phase = 2
+		AudioManager.play_sfx("boss_roar", 0.0)
+		AudioManager.duck_bgm(1.1)
+		_aura_light.light_color = Color(1.0, 0.78, 0.35)
+		GameManager.toast_requested.emit("PHASE II — Aurelion awakens the Astral Crown!")
+		if camera_ref:
+			camera_ref.add_shake(0.65)
+			camera_ref.trigger_cinematic_focus(global_position + Vector3(0, 1.5, 0), 0.75, -18.0, 1.0)
+
+	GameManager.boss_status_changed.emit(true, BOSS_NAME, hp, max_hp, phase)
+
+	if hp <= 0.0:
+		_on_defeated()
+
+
+func apply_stun(duration: float) -> void:
+	_state = "stunned"
+	_state_timer = duration * 0.6
+
+
+func _on_defeated() -> void:
+	AudioManager.play_sfx("victory", -1.0)
+	AudioManager.duck_bgm(1.8)
+	if camera_ref:
+		camera_ref.add_shake(0.7)
+		camera_ref.trigger_cinematic_focus(global_position + Vector3(0, 1.8, 0), 0.72, 22.0, 1.6)
+	GameManager.notify_boss_defeated()
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(_sprite, "modulate:a", 0.0, 1.5)
+	tw.tween_property(_aura_light, "light_energy", 0.0, 1.5)
+	tw.chain().tween_callback(queue_free)

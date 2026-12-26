@@ -1,0 +1,207 @@
+extends Node3D
+class_name AldervaleVillageZone
+
+var _waterwheel: Node3D
+var _lantern_lights: Array[OmniLight3D] = []
+var _time: float = 0.0
+
+
+func build_zone(player: PlayerController, cam: HD2DCamera) -> void:
+	HD2DSceneHelper.create_hd2d_environment(self, false)
+
+	# --- 1. TERRAIN & TWILIGHT RIVER ---
+	# Outer lush twilight meadow grass base (South & North banks)
+	HD2DSceneHelper.add_ground_slab(self, "SouthGrass", Vector3(46.0, 0.8, 17.0), Vector3(0.0, -0.4, 13.0), "res://assets/textures/grass_twilight.png", 0.35, true)
+	HD2DSceneHelper.add_ground_slab(self, "NorthGrass", Vector3(46.0, 0.8, 22.0), Vector3(0.0, -0.4, -12.5), "res://assets/textures/grass_twilight.png", 0.35, true)
+
+	# Cobblestone Town Plaza (South bank) & Path to Moon-Gate (North bank)
+	HD2DSceneHelper.add_ground_slab(self, "TownPlaza", Vector3(17.5, 0.14, 11.5), Vector3(0.0, 0.01, 10.6), "res://assets/textures/cobblestone.png", 0.48, false)
+	HD2DSceneHelper.add_ground_slab(self, "NorthPath", Vector3(6.4, 0.14, 16.5), Vector3(0.0, 0.01, -10.0), "res://assets/textures/cobblestone.png", 0.48, false)
+
+	# Wooden Riverside Deck near the Waterwheel (for wooden footsteps!)
+	HD2DSceneHelper.add_ground_slab(self, "WoodDeck", Vector3(5.6, 0.16, 4.4), Vector3(9.2, 0.02, 6.2), "res://assets/textures/wood_planks.png", 0.55, false)
+
+	# Stone river embankments (North & South edges of river channel z = -1.5 .. 4.5)
+	HD2DSceneHelper.add_ground_slab(self, "BankSouth", Vector3(46.0, 1.3, 0.9), Vector3(0.0, -0.45, 4.6), "res://assets/textures/stone_brick.png", 0.55, false)
+	HD2DSceneHelper.add_ground_slab(self, "BankNorth", Vector3(46.0, 1.3, 0.9), Vector3(0.0, -0.45, -1.6), "res://assets/textures/stone_brick.png", 0.55, false)
+	# Invisible river barriers outside the bridge so player walks across bridge cleanly (while shallow bank edge triggers water steps!)
+	HD2DSceneHelper.add_ground_slab(self, "RiverBed", Vector3(46.0, 0.6, 7.2), Vector3(0.0, -1.25, 1.5), "res://assets/textures/cobblestone.png", 0.4, true)
+	_add_invisible_wall(Vector3(-13.5, 1.2, 1.5), Vector3(18.5, 3.0, 4.6))
+	_add_invisible_wall(Vector3(13.5, 1.2, 1.5), Vector3(18.5, 3.0, 4.6))
+	# Outer world bounds
+	_add_invisible_wall(Vector3(0.0, 2.0, 21.0), Vector3(46.0, 4.0, 1.0))
+	_add_invisible_wall(Vector3(0.0, 2.0, -23.0), Vector3(46.0, 4.0, 1.0))
+	_add_invisible_wall(Vector3(-22.0, 2.0, 0.0), Vector3(1.0, 4.0, 46.0))
+	_add_invisible_wall(Vector3(22.0, 2.0, 0.0), Vector3(1.0, 4.0, 46.0))
+
+	# Animated Pixel-Sparkle Twilight River Water Shader
+	var river := MeshInstance3D.new()
+	var rmesh := PlaneMesh.new()
+	rmesh.size = Vector2(48.0, 6.2)
+	var rmat := ShaderMaterial.new()
+	rmat.shader = load("res://shaders/hd2d_water.gdshader")
+	rmesh.material = rmat
+	river.mesh = rmesh
+	river.position = Vector3(0.0, -0.52, 1.5)
+	add_child(river)
+
+	# --- 2. ICONIC 3D BLENDER ARCHITECTURE & PROPS ---
+	# Arched Stone Bridge spanning the river (rotated 90 deg so span runs along Z!)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stone_bridge.glb", Vector3(0.0, -0.20, 1.5), 90.0, Vector3(1.05, 1.0, 1.1))
+	# Smooth walkable ramp collider across the arched bridge
+	HD2DSceneHelper.add_ground_slab(self, "BridgeDeckCol", Vector3(3.8, 0.35, 9.6), Vector3(0.0, 0.16, 1.5), "res://assets/textures/cobblestone.png", 0.5, true)
+	var bdeck := get_node("BridgeDeckCol")
+	if bdeck and bdeck.get_child_count() > 0:
+		(bdeck.get_child(0) as MeshInstance3D).visible = false  # Keep GLB visual deck!
+
+	# Spinning Wooden Waterwheel by the East Mill Cottage!
+	_waterwheel = HD2DSceneHelper.spawn_glb(self, "res://assets/models/waterwheel.glb", Vector3(7.4, 0.9, 2.1), 90.0, Vector3.ONE)
+
+	# Half-Timbered Fantasy Houses with Dark Eaves & Warm Glowing Windows (tightly framing the twilight plaza!)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(-9.6, 0.0, 6.8), 16.0, Vector3.ONE, Vector3(5.6, 5.0, 4.4))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_tavern.glb", Vector3(10.2, 0.0, 7.2), -18.0, Vector3.ONE, Vector3(6.6, 5.5, 4.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(-10.2, 0.0, -5.8), 20.0, Vector3(0.95, 0.95, 0.95), Vector3(5.4, 5.0, 4.2))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(10.0, 0.0, -5.6), -22.0, Vector3(0.95, 0.95, 0.95), Vector3(5.4, 5.0, 4.2))
+
+	# Warm window spill lights onto the cobblestone plaza!
+	_add_flicker_light(Vector3(-9.2, 2.4, 10.2), Color(1.0, 0.72, 0.34), 3.4, 11.5)
+	_add_flicker_light(Vector3(9.8, 2.5, 11.4), Color(1.0, 0.70, 0.32), 3.6, 12.0)
+	_add_flicker_light(Vector3(-9.5, 2.4, -3.5), Color(1.0, 0.72, 0.34), 2.8, 10.0)
+	_add_flicker_light(Vector3(9.4, 2.4, -3.2), Color(1.0, 0.72, 0.34), 2.8, 10.0)
+
+	# Town Plaza Centerpiece Fountain (warm/cyan water sparkle!)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/fountain.glb", Vector3(0.0, 0.06, 11.0), 0.0, Vector3.ONE, Vector3(3.6, 2.2, 3.6))
+	HD2DSceneHelper.add_warm_lantern_light(self, Vector3(0.0, 2.2, 11.0), Color(0.45, 0.88, 1.0), 2.8, 9.5)
+
+	# True 3D Market Stalls (look great from every orbit angle!)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/market_stall.glb", Vector3(-6.2, 0.06, 11.8), 22.0, Vector3.ONE, Vector3(2.8, 2.5, 1.4))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/market_stall.glb", Vector3(6.2, 0.06, 12.0), -20.0, Vector3.ONE, Vector3(2.8, 2.5, 1.4))
+
+	# Street Lanterns lining the plaza, bridgeheads, and north path
+	var lantern_spots := [
+		Vector3(-4.2, 0.06, 6.2), Vector3(4.2, 0.06, 6.2),
+		Vector3(-4.6, 0.06, 14.5), Vector3(4.6, 0.06, 14.5),
+		Vector3(-3.8, 0.06, -3.2), Vector3(3.8, 0.06, -3.2),
+		Vector3(-4.2, 0.06, -11.5), Vector3(4.2, 0.06, -11.5),
+	]
+	for idx in range(lantern_spots.size()):
+		var lp: Vector3 = lantern_spots[idx]
+		var rot_y := 0.0 if lp.x < 0.0 else 180.0
+		HD2DSceneHelper.spawn_glb(self, "res://assets/models/street_lantern.glb", lp, rot_y, Vector3.ONE)
+		_add_flicker_light(lp + Vector3(0.0, 2.8, 0.0), Color(1.0, 0.76, 0.36), 3.0, 10.5)
+
+	# --- 3. OCTOPATH-STYLE CURVED-LEAF 3D TREES & BUSHES ---
+	var trees := [
+		["res://assets/models/tree_autumn.glb", Vector3(-10.8, 0.0, 12.6), 15.0, 1.15],
+		["res://assets/models/tree_blossom.glb", Vector3(10.8, 0.0, 12.8), -30.0, 1.12],
+		["res://assets/models/tree_emerald.glb", Vector3(-14.2, 0.0, 4.8), 40.0, 1.22],
+		["res://assets/models/tree_autumn.glb", Vector3(14.2, 0.0, 4.2), -12.0, 1.15],
+		["res://assets/models/tree_emerald.glb", Vector3(-6.4, 0.0, -4.6), 25.0, 1.18],
+		["res://assets/models/tree_autumn.glb", Vector3(6.4, 0.0, -4.6), -35.0, 1.18],
+		["res://assets/models/tree_emerald.glb", Vector3(-8.0, 0.0, -10.8), 25.0, 1.25],
+		["res://assets/models/tree_blossom.glb", Vector3(8.2, 0.0, -10.2), -45.0, 1.18],
+		["res://assets/models/tree_autumn.glb", Vector3(-13.2, 0.0, -14.8), 10.0, 1.30],
+		["res://assets/models/tree_emerald.glb", Vector3(13.0, 0.0, -15.2), 60.0, 1.30],
+		["res://assets/models/tree_emerald.glb", Vector3(-6.8, 0.0, -17.8), 0.0, 1.15],
+		["res://assets/models/tree_autumn.glb", Vector3(6.8, 0.0, -17.8), 35.0, 1.15],
+	]
+	for t in trees:
+		HD2DSceneHelper.spawn_glb(self, t[0], t[1], t[2], Vector3.ONE * float(t[3]), Vector3(0.9, 3.0, 0.9))
+
+	var bush_spots := [
+		Vector3(-5.2, 0.0, 7.6), Vector3(5.3, 0.0, 7.8),
+		Vector3(-7.6, 0.0, 14.2), Vector3(7.8, 0.0, 14.0),
+		Vector3(-5.4, 0.0, -6.2), Vector3(5.6, 0.0, -6.4),
+		Vector3(-5.2, 0.0, -14.6), Vector3(5.2, 0.0, -14.6),
+	]
+	for bp in bush_spots:
+		HD2DSceneHelper.spawn_glb(self, "res://assets/models/bush_cluster.glb", bp, randf() * 360.0, Vector3.ONE * 1.1)
+
+	# --- 4. FANTASY NPCs, ASTRAL BRAZIERS & MOON-GATE PORTAL ---
+	_spawn_npc(Vector3(-3.4, 0.08, 12.6), "Elder Orin", 0, [
+		"Ah, Lyra! Your lantern still burns true against the Hollow Eclipse.",
+		"Three Astral Braziers in Aldervale have gone cold. Touch them with [E] or your Lantern Flare [K] to rekindle their warmth!",
+		"When you are ready, cross the stone bridge north and step through the Moon-Gate to confront Aurelion."
+	])
+	_spawn_npc(Vector3(2.8, 0.08, 5.8), "Captain Vael", 1, [
+		"Hold steady, Lantern-Bearer. Shadow Stalkers have crossed into the Whispering Grove north of this bridge.",
+		"Strike them in real time with [J / Left-Click] for a 3-hit blade combo, and blink through lunges with [Space]!",
+		"Remember: press [Q] anytime to shift your vantage angle across the valley."
+	])
+	_spawn_npc(Vector3(3.6, 0.08, 12.4), "Sera the Star-Scholar", 2, [
+		"Each Astral Brazier you rekindle doesn't merely heal your wounds — it weakens Aurelion's Eclipse armor inside the Sanctum.",
+		"Build Starlight with sword strikes, then unleash Lantern Flare [K / Right-Click] to stun foes in radiant starlight!"
+	])
+
+	# 3 Astral Braziers in Aldervale
+	_spawn_brazier(Vector3(-7.8, 0.08, 13.8), "village_west")
+	_spawn_brazier(Vector3(8.0, 0.08, 6.2), "village_dock")
+	_spawn_brazier(Vector3(4.8, 0.08, -14.0), "grove_north")
+
+	# Grand Glowing Moon-Gate Portal at North Grove Clearing!
+	var portal := WorldInteractable.new()
+	portal.position = Vector3(0.0, 0.05, -18.2)
+	portal.add_to_group("interactables")
+	add_child(portal)
+	portal.setup_portal("sanctum", "The Eclipse Sanctum (Boss)")
+
+	# --- 5. REAL-TIME PATROLLING ENEMIES IN NORTH GROVE ---
+	var e1 := CorruptedEnemy.new()
+	e1.setup(CorruptedEnemy.EnemyType.STALKER, Vector3(-3.6, 0.3, -8.5))
+	add_child(e1)
+
+	var e2 := CorruptedEnemy.new()
+	e2.setup(CorruptedEnemy.EnemyType.SENTINEL, Vector3(3.8, 0.3, -12.0))
+	add_child(e2)
+
+	# Floating golden fireflies across the twilight river & village!
+	HD2DSceneHelper.add_fireflies(self, Vector3(0.0, 2.2, 4.0), Vector3(18.0, 2.5, 18.0), Color(1.0, 0.88, 0.45), 65)
+	HD2DSceneHelper.add_fireflies(self, Vector3(0.0, 2.5, -12.0), Vector3(14.0, 2.5, 10.0), Color(0.45, 0.94, 1.0), 42)
+
+	# Place Lyra cleanly in South Aldervale Town Plaza facing the Fountain & Bridge!
+	player.global_position = Vector3(0.0, 0.3, 14.8)
+	player.velocity = Vector3.ZERO
+	cam.set_target(player)
+	AudioManager.play_bgm("bgm_village")
+
+
+func _add_invisible_wall(pos: Vector3, sz: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.position = pos
+	var col := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = sz
+	col.shape = box
+	body.add_child(col)
+	add_child(body)
+
+
+func _add_flicker_light(pos: Vector3, col: Color, energy: float, r: float) -> void:
+	var l := HD2DSceneHelper.add_warm_lantern_light(self, pos, col, energy, r)
+	_lantern_lights.append(l)
+
+
+func _spawn_npc(pos: Vector3, npc_name: String, frame_idx: int, lines: Array[String]) -> void:
+	var n := WorldInteractable.new()
+	n.position = pos
+	n.add_to_group("interactables")
+	add_child(n)
+	n.setup_npc(npc_name, frame_idx, lines)
+
+
+func _spawn_brazier(pos: Vector3, bid: String) -> void:
+	var b := WorldInteractable.new()
+	b.position = pos
+	b.add_to_group("interactables")
+	add_child(b)
+	b.setup_brazier(bid, false)
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	if _waterwheel:
+		_waterwheel.rotation.z -= delta * 0.75
+	for i in range(_lantern_lights.size()):
+		var l := _lantern_lights[i]
+		if is_instance_valid(l):
+			l.light_energy = 3.0 + sin(_time * 4.2 + float(i) * 1.7) * 0.25
