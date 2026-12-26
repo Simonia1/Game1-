@@ -1,7 +1,7 @@
 extends CharacterBody3D
 class_name BossAurelion
 
-const BOSS_NAME := "Aurelion, The Eclipse Warden"
+const BOSS_NAME := "蚀月古卫 · 奥瑞利安"
 
 var max_hp: float = 520.0
 var hp: float = 520.0
@@ -305,7 +305,7 @@ func take_damage(amount: int, knockback: Vector3, is_crit: bool = false) -> void
 		AudioManager.play_sfx("boss_roar", 0.0)
 		AudioManager.duck_bgm(1.1)
 		_aura_light.light_color = Color(1.0, 0.78, 0.35)
-		GameManager.toast_requested.emit("PHASE II — Aurelion awakens the Astral Crown!")
+		GameManager.toast_requested.emit("第二阶段 —— 奥瑞利安唤醒了星穹王冠！")
 		if camera_ref:
 			camera_ref.add_shake(0.65)
 			camera_ref.trigger_cinematic_focus(global_position + Vector3(0, 1.5, 0), 0.75, -18.0, 1.0)

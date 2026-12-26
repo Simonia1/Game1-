@@ -10,13 +10,32 @@ func build_zone(player: PlayerController, cam: HD2DCamera) -> void:
 	HD2DSceneHelper.create_hd2d_environment(self, false)
 
 	# --- 1. TERRAIN & TWILIGHT RIVER ---
-	# Outer lush twilight meadow grass base (South & North banks)
-	HD2DSceneHelper.add_ground_slab(self, "SouthGrass", Vector3(46.0, 0.8, 17.0), Vector3(0.0, -0.4, 13.0), "res://assets/textures/grass_twilight.png", 0.35, true)
-	HD2DSceneHelper.add_ground_slab(self, "NorthGrass", Vector3(46.0, 0.8, 22.0), Vector3(0.0, -0.4, -12.5), "res://assets/textures/grass_twilight.png", 0.35, true)
+	# Outer lush organic twilight meadow grass base (South & North banks)
+	HD2DSceneHelper.add_ground_slab(self, "SouthGrass", Vector3(46.0, 0.8, 17.0), Vector3(0.0, -0.4, 13.0), "res://assets/textures/grass_twilight.png", 0.22, true)
+	HD2DSceneHelper.add_ground_slab(self, "NorthGrass", Vector3(46.0, 0.8, 22.0), Vector3(0.0, -0.4, -12.5), "res://assets/textures/grass_twilight.png", 0.22, true)
 
-	# Cobblestone Town Plaza (South bank) & Path to Moon-Gate (North bank)
-	HD2DSceneHelper.add_ground_slab(self, "TownPlaza", Vector3(17.5, 0.14, 11.5), Vector3(0.0, 0.01, 10.6), "res://assets/textures/cobblestone.png", 0.48, false)
-	HD2DSceneHelper.add_ground_slab(self, "NorthPath", Vector3(6.4, 0.14, 16.5), Vector3(0.0, 0.01, -10.0), "res://assets/textures/cobblestone.png", 0.48, false)
+	# Fine-grained Cobblestone Town Plaza (South bank) & Path to Moon-Gate (North bank)
+	HD2DSceneHelper.add_ground_slab(self, "TownPlaza", Vector3(17.5, 0.14, 11.4), Vector3(0.0, 0.01, 10.5), "res://assets/textures/cobblestone.png", 0.34, false)
+	HD2DSceneHelper.add_ground_slab(self, "NorthPath", Vector3(6.4, 0.14, 16.5), Vector3(0.0, 0.01, -10.0), "res://assets/textures/cobblestone.png", 0.34, false)
+
+	# 3D Carved Stone Curbs, South Entry Steps & Irregular Stepping Stones bridging Plaza -> Meadow!
+	# Left & Right south plaza curbs (framing a welcoming central stone stairway!)
+	HD2DSceneHelper.add_ground_slab(self, "CurbSouthL", Vector3(6.6, 0.24, 0.55), Vector3(-5.6, 0.05, 16.2), "res://assets/textures/stone_brick.png", 0.55, false)
+	HD2DSceneHelper.add_ground_slab(self, "CurbSouthR", Vector3(6.6, 0.24, 0.55), Vector3(5.6, 0.05, 16.2), "res://assets/textures/stone_brick.png", 0.55, false)
+	HD2DSceneHelper.add_ground_slab(self, "CurbWest", Vector3(0.55, 0.24, 11.8), Vector3(-8.85, 0.05, 10.5), "res://assets/textures/stone_brick.png", 0.55, false)
+	HD2DSceneHelper.add_ground_slab(self, "CurbEast", Vector3(0.55, 0.24, 11.8), Vector3(8.85, 0.05, 10.5), "res://assets/textures/stone_brick.png", 0.55, false)
+	# Central south stone entry landing + scattered natural stepping stones into the grass!
+	HD2DSceneHelper.add_ground_slab(self, "SouthStep1", Vector3(4.6, 0.12, 1.0), Vector3(0.0, 0.01, 16.6), "res://assets/textures/cobblestone.png", 0.38, false)
+	var step_stones := [
+		Vector3(-0.9, 0.005, 17.8), Vector3(0.8, 0.005, 18.2),
+		Vector3(-0.3, 0.005, 19.3), Vector3(1.4, 0.005, 19.8),
+		Vector3(-2.6, 0.005, 17.4), Vector3(2.8, 0.005, 17.5),
+	]
+	for si in range(step_stones.size()):
+		HD2DSceneHelper.add_ground_slab(self, "StepStone_%d" % si, Vector3(1.15, 0.08, 0.85), step_stones[si], "res://assets/textures/cobblestone.png", 0.45, false)
+
+	# 3D Pixel-Art Grass & Wildflower Tuft Cards across the meadow foreground & banks (true HD-2D depth!)
+	_scatter_grass_tufts()
 
 	# Wooden Riverside Deck near the Waterwheel (for wooden footsteps!)
 	HD2DSceneHelper.add_ground_slab(self, "WoodDeck", Vector3(5.6, 0.16, 4.4), Vector3(9.2, 0.02, 6.2), "res://assets/textures/wood_planks.png", 0.55, false)
@@ -118,19 +137,19 @@ func build_zone(player: PlayerController, cam: HD2DCamera) -> void:
 		HD2DSceneHelper.spawn_glb(self, "res://assets/models/bush_cluster.glb", bp, randf() * 360.0, Vector3.ONE * 1.1)
 
 	# --- 4. FANTASY NPCs, ASTRAL BRAZIERS & MOON-GATE PORTAL ---
-	_spawn_npc(Vector3(-3.4, 0.08, 12.6), "Elder Orin", 0, [
-		"Ah, Lyra! Your lantern still burns true against the Hollow Eclipse.",
-		"Three Astral Braziers in Aldervale have gone cold. Touch them with [E] or your Lantern Flare [K] to rekindle their warmth!",
-		"When you are ready, cross the stone bridge north and step through the Moon-Gate to confront Aurelion."
+	_spawn_npc(Vector3(-3.4, 0.08, 12.6), "奥林长老", 0, [
+		"莱拉，你的星灯在空蚀的暮色下依然炽亮如初啊。",
+		"桤木谷里有三座星火盆已经熄灭。靠近按 [E] 或释放提灯星爆 [K] 即可将它们重燃！",
+		"准备好后，穿过北面的拱形石桥与密林，踏入月门直面「蚀月古卫·奥瑞利安」吧。"
 	])
-	_spawn_npc(Vector3(2.8, 0.08, 5.8), "Captain Vael", 1, [
-		"Hold steady, Lantern-Bearer. Shadow Stalkers have crossed into the Whispering Grove north of this bridge.",
-		"Strike them in real time with [J / Left-Click] for a 3-hit blade combo, and blink through lunges with [Space]!",
-		"Remember: press [Q] anytime to shift your vantage angle across the valley."
+	_spawn_npc(Vector3(2.8, 0.08, 5.8), "维尔队长", 1, [
+		"小心点，提灯守望者。桥北的幽语林里已经有空蚀潜行者在游荡了。",
+		"用 [J / 左键] 打出三段星刃连斩积攒星光，看准红圈预警按 [空格] 瞬步闪避！",
+		"对了，随时按 [Q] 可以切换 3D 视角角度，仔细观察整座河畔小镇。"
 	])
-	_spawn_npc(Vector3(3.6, 0.08, 12.4), "Sera the Star-Scholar", 2, [
-		"Each Astral Brazier you rekindle doesn't merely heal your wounds — it weakens Aurelion's Eclipse armor inside the Sanctum.",
-		"Build Starlight with sword strikes, then unleash Lantern Flare [K / Right-Click] to stun foes in radiant starlight!"
+	_spawn_npc(Vector3(3.6, 0.08, 12.4), "观星学者 · 瑟拉", 2, [
+		"每一座重燃的星火盆不仅能治愈伤势，还能永久削弱圣殿中奥瑞利安的蚀月护甲。",
+		"近战连斩攒够 35 点星光后，按 [K / 右键] 释放「提灯星爆」，可以震晕周围敌人并一举点燃火盆！"
 	])
 
 	# 3 Astral Braziers in Aldervale
@@ -143,7 +162,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera) -> void:
 	portal.position = Vector3(0.0, 0.05, -18.2)
 	portal.add_to_group("interactables")
 	add_child(portal)
-	portal.setup_portal("sanctum", "The Eclipse Sanctum (Boss)")
+	portal.setup_portal("sanctum", "沉渊星殿（Boss 战）")
 
 	# --- 5. REAL-TIME PATROLLING ENEMIES IN NORTH GROVE ---
 	var e1 := CorruptedEnemy.new()
@@ -195,6 +214,41 @@ func _spawn_brazier(pos: Vector3, bid: String) -> void:
 	b.add_to_group("interactables")
 	add_child(b)
 	b.setup_brazier(bid, false)
+
+
+func _scatter_grass_tufts() -> void:
+	var tuft_tex: Texture2D = load("res://assets/textures/grass_tuft.png")
+	if tuft_tex == null:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4242
+	# Foreground south meadow & plaza edges + north grove edges
+	var zones := [
+		Rect2(-12.5, 16.5, 25.0, 4.2),
+		Rect2(-14.0, 6.0, 4.6, 11.0),
+		Rect2(9.4, 6.0, 4.6, 11.0),
+		Rect2(-12.0, -16.0, 8.2, 13.0),
+		Rect2(3.8, -16.0, 8.2, 13.0),
+	]
+	for rect in zones:
+		var n := 22 if rect.size.x > 15.0 else 12
+		for _i in range(n):
+			var gx := rng.randf_range(rect.position.x, rect.end.x)
+			var gz := rng.randf_range(rect.position.y, rect.end.y)
+			if abs(gx) < 2.6 and gz > 15.8 and gz < 17.4:
+				continue
+			var sp := Sprite3D.new()
+			sp.texture = tuft_tex
+			sp.pixel_size = rng.randf_range(0.024, 0.034)
+			sp.centered = false
+			sp.offset = Vector2(-24, 0)
+			sp.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+			sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+			sp.shaded = true
+			sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+			sp.flip_h = rng.randf() > 0.5
+			sp.position = Vector3(gx, 0.02, gz)
+			add_child(sp)
 
 
 func _process(delta: float) -> void:

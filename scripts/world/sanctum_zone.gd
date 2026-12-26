@@ -12,23 +12,52 @@ func build_zone(player: PlayerController, cam: HD2DCamera) -> void:
 	# Outer dark stone courtyard
 	HD2DSceneHelper.add_ground_slab(self, "OuterStone", Vector3(44.0, 0.8, 44.0), Vector3(0.0, -0.45, 0.0), "res://assets/textures/stone_brick.png", 0.35, true)
 
-	# Center glowing Astral Mosaic Disc (256x256 pixel rune floor!)
+	# Center 1024px Ancient Mossy Temple Flagstone Arena with delicate glowing astral filigree!
 	var disc := MeshInstance3D.new()
 	var cyl := CylinderMesh.new()
 	cyl.top_radius = 13.8
 	cyl.bottom_radius = 14.3
 	cyl.height = 0.28
-	cyl.radial_segments = 32
+	cyl.radial_segments = 48
 	var mat := HD2DSceneHelper.make_matte_texture_mat(
 		"res://assets/textures/sanctum_floor.png",
 		Vector3(1.0, 1.0, 1.0),
 		"res://assets/textures/sanctum_floor_emission.png",
-		0.95
+		0.72
 	)
 	cyl.material = mat
 	disc.mesh = cyl
 	disc.position = Vector3(0.0, 0.01, 0.0)
 	add_child(disc)
+
+	# Stepped outer ancient stone ring curb around the Sanctum arena
+	var outer_step := MeshInstance3D.new()
+	var ocyl := CylinderMesh.new()
+	ocyl.top_radius = 15.2
+	ocyl.bottom_radius = 15.6
+	ocyl.height = 0.16
+	ocyl.radial_segments = 48
+	ocyl.material = HD2DSceneHelper.make_matte_texture_mat("res://assets/textures/stone_brick.png", Vector3(12.0, 12.0, 1.0))
+	outer_step.mesh = ocyl
+	outer_step.position = Vector3(0.0, -0.05, 0.0)
+	add_child(outer_step)
+
+	# Mossy grass tufts & bushes peeking along the ruined outer arena perimeter
+	var tuft_tex: Texture2D = load("res://assets/textures/grass_tuft.png")
+	if tuft_tex:
+		for k in range(28):
+			var ang := k * (TAU / 28.0) + 0.1
+			var sp := Sprite3D.new()
+			sp.texture = tuft_tex
+			sp.pixel_size = 0.032
+			sp.centered = false
+			sp.offset = Vector2(-24, 0)
+			sp.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+			sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+			sp.shaded = true
+			sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+			sp.position = Vector3(cos(ang) * 13.3, 0.14, sin(ang) * 13.3)
+			add_child(sp)
 
 	# Invisible circular arena perimeter bounds
 	for k in range(16):
@@ -75,7 +104,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera) -> void:
 	portal.rotation_degrees = Vector3(0.0, 180.0, 0.0)
 	portal.add_to_group("interactables")
 	add_child(portal)
-	portal.setup_portal("village", "Aldervale Haven")
+	portal.setup_portal("village", "暮光河畔 · 桤木谷")
 
 	# Ambient rising cyan-gold astral sparks across the boss arena!
 	HD2DSceneHelper.add_fireflies(self, Vector3(0.0, 2.5, 0.0), Vector3(13.0, 3.2, 13.0), Color(0.42, 0.94, 1.0), 75)
@@ -87,7 +116,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera) -> void:
 		_boss.position = Vector3(-3.6, 0.2, -1.6)
 		_boss.camera_ref = cam
 		add_child(_boss)
-		GameManager.set_objective("Defeat Aurelion, The Eclipse Warden! Dodge telegraphs with [Space] and strike with [J] / [K].")
+		GameManager.set_objective("击败「蚀月古卫 · 奥瑞利安」！按 [空格] 闪避预警，用 [J] 连斩与 [K] 星爆反击。")
 
 	# Position Lyra facing Aurelion in classic dramatic HD-2D boss composition!
 	player.global_position = Vector3(3.8, 0.3, 2.2)

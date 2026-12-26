@@ -163,7 +163,7 @@ func _physics_process(delta: float) -> void:
 			_perform_lantern_flare()
 			return
 		else:
-			GameManager.toast_requested.emit("Not enough Starlight (Need 35) — Land melee combos or light Braziers!")
+			GameManager.toast_requested.emit("星光值不足（需要 35）—— 用剑击连斩或点燃星火盆充能！")
 
 	# Trigger 3-Hit Arcane Blade Combo
 	if Input.is_action_just_pressed("attack") and _attack_timer <= 0.06:

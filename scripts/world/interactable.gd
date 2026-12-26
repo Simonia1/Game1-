@@ -24,7 +24,7 @@ var _time: float = 0.0
 func setup_npc(npc_name: String, frame_index: int, lines: Array[String]) -> void:
 	kind = Kind.NPC
 	display_name = npc_name
-	prompt_text = "[E] Speak to " + npc_name
+	prompt_text = "[E] 与 " + npc_name + " 对话"
 	dialogue_lines = lines
 
 	_sprite = Sprite3D.new()
@@ -47,8 +47,8 @@ func setup_npc(npc_name: String, frame_index: int, lines: Array[String]) -> void
 func setup_brazier(brazier_id: String, start_lit: bool = false) -> void:
 	kind = Kind.BRAZIER
 	interact_id = brazier_id
-	display_name = "Astral Brazier"
-	prompt_text = "[E] Rekindle Astral Brazier"
+	display_name = "星火盆"
+	prompt_text = "[E] 重燃星火盆"
 	interact_radius = 2.8
 
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/astral_brazier.glb", Vector3.ZERO, 0.0, Vector3.ONE, Vector3(1.0, 1.4, 1.0))
@@ -80,7 +80,7 @@ func setup_portal(zone_dest: String, label_text: String) -> void:
 	kind = Kind.PORTAL
 	target_zone = zone_dest
 	display_name = label_text
-	prompt_text = "[E] Enter " + label_text
+	prompt_text = "[E] 前往 " + label_text
 	interact_radius = 3.4
 
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/moon_gate.glb", Vector3.ZERO, 0.0, Vector3.ONE)
@@ -103,6 +103,9 @@ func setup_portal(zone_dest: String, label_text: String) -> void:
 
 func _build_prompt(height: float) -> void:
 	_prompt_label = Label3D.new()
+	var sys_font := SystemFont.new()
+	sys_font.font_names = PackedStringArray(["PingFang SC", "Hiragino Sans GB", "Heiti SC", "Microsoft YaHei", "Noto Sans CJK SC"])
+	_prompt_label.font = sys_font
 	_prompt_label.text = prompt_text
 	_prompt_label.position = Vector3(0.0, height, 0.0)
 	_prompt_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED

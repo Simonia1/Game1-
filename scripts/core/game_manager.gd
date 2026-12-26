@@ -21,7 +21,7 @@ var boss_defeated: bool = false
 var dialogue_active: bool = false
 var game_started: bool = false
 var game_over: bool = false
-var current_objective: String = "Explore Aldervale Haven, speak with the townsfolk, and rekindle the Astral Braziers."
+var current_objective: String = "探索暮光河畔小镇「桤木谷」，与镇民交谈并重燃熄灭的星火盆。"
 
 
 func reset_run() -> void:
@@ -31,7 +31,7 @@ func reset_run() -> void:
 	boss_defeated = false
 	dialogue_active = false
 	game_over = false
-	current_objective = "Explore Aldervale Haven, speak with Elder Orin, and light the Astral Braziers."
+	current_objective = "探索暮光河畔小镇「桤木谷」，与奥林长老交谈并重燃星火盆。"
 	emit_stats()
 	objective_changed.emit(current_objective)
 	game_state_changed.emit("playing")
@@ -77,9 +77,9 @@ func light_brazier(brazier_id: String, world_pos: Vector3) -> bool:
 	braziers_lit[brazier_id] = true
 	heal_player(30, world_pos)
 	add_starlight(35.0)
-	toast_requested.emit("Astral Brazier Rekindled! (%d/%d)" % [braziers_lit.size(), total_braziers])
+	toast_requested.emit("星火盆已重燃！（%d/%d）生命与星光已恢复" % [braziers_lit.size(), total_braziers])
 	if braziers_lit.size() >= 2 and current_zone == "village":
-		set_objective("Enter the glowing Moon-Gate in North Aldervale to face Aurelion in the Eclipse Sanctum.")
+		set_objective("穿过北面石桥与密林，踏入发光的「月门」迎战蚀月古卫·奥瑞利安。")
 	emit_stats()
 	return true
 
@@ -101,7 +101,7 @@ func end_dialogue() -> void:
 
 func notify_boss_defeated() -> void:
 	boss_defeated = true
-	set_objective("The Hollow Eclipse is broken! Dawn returns to Aldervale.")
+	set_objective("空蚀已被击碎！晨曦重新照亮了桤木谷。")
 	boss_status_changed.emit(false, "", 0.0, 1.0, 2)
 	game_state_changed.emit("victory")
 
