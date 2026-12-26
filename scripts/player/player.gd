@@ -269,8 +269,8 @@ func _spawn_dash_ghost() -> void:
 	g.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	g.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	g.modulate = Color(0.45, 0.92, 1.0, 0.65)
-	g.global_position = global_position + Vector3(0.0, 0.02, 0.0)
 	get_parent().add_child(g)
+	g.global_position = global_position + Vector3(0.0, 0.02, 0.0)
 
 	var tw := g.create_tween()
 	tw.tween_property(g, "modulate:a", 0.0, 0.28)
@@ -330,10 +330,10 @@ func _spawn_slash_arc(pos: Vector3, step: int) -> void:
 	mat.emission_energy_multiplier = 3.5
 	torus.material = mat
 	mi.mesh = torus
-	mi.global_position = pos
 	mi.scale = Vector3(1.0, 0.15, 1.0)
 	mi.rotation.y = atan2(facing_dir.x, facing_dir.z)
 	get_parent().add_child(mi)
+	mi.global_position = pos
 
 	var tw := mi.create_tween().set_parallel(true)
 	tw.tween_property(mi, "scale", Vector3(1.45, 0.08, 1.45), 0.18)
@@ -364,8 +364,8 @@ func _perform_lantern_flare() -> void:
 	rmat.emission_energy_multiplier = 4.5
 	tmesh.material = rmat
 	ring.mesh = tmesh
-	ring.global_position = global_position + Vector3(0.0, 0.7, 0.0)
 	get_parent().add_child(ring)
+	ring.global_position = global_position + Vector3(0.0, 0.7, 0.0)
 
 	var flash_light := HD2DSceneHelper.add_warm_lantern_light(get_parent(), global_position + Vector3(0, 1.8, 0), Color(0.65, 0.95, 1.0), 8.0, 18.0)
 
@@ -411,7 +411,7 @@ func _update_interactables() -> void:
 	var best: WorldInteractable = null
 	var best_d := 999.0
 	for node in get_tree().get_nodes_in_group("interactables"):
-		if not (node is WorldInteractable):
+		if not (node is WorldInteractable) or not node.is_inside_tree():
 			continue
 		var wi := node as WorldInteractable
 		wi.set_highlighted(false)

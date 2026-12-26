@@ -68,13 +68,13 @@ func _draw() -> void:
 			_draw_px_rect(pt - Vector2(1, 1), Vector2(2, 2), Color(0.24, 0.44, 0.48, 0.85))
 
 	# Plot nearby world markers relative to player (pixel-snapped!)
-	if player_ref and is_instance_valid(player_ref):
+	if player_ref and is_instance_valid(player_ref) and player_ref.is_inside_tree():
 		var ppos := player_ref.global_position
 		var radar_range := 42.0 if GameManager.current_zone == "village" else 28.0
 		var map_scale := (inner_r - 6.0) / radar_range
 
 		for node in get_tree().get_nodes_in_group("interactables"):
-			if not (node is WorldInteractable) or not is_instance_valid(node):
+			if not (node is WorldInteractable) or not is_instance_valid(node) or not node.is_inside_tree():
 				continue
 			var wi := node as WorldInteractable
 			var rel := Vector2(wi.global_position.x - ppos.x, wi.global_position.z - ppos.z) * map_scale
@@ -91,7 +91,7 @@ func _draw() -> void:
 				_draw_px_marker(pt, Color(0.28, 0.56, 0.34, 1.0), Color(0.12, 0.18, 0.10, 1.0), false)
 
 		for node in get_tree().get_nodes_in_group("enemies"):
-			if not (node is Node3D) or not is_instance_valid(node):
+			if not (node is Node3D) or not is_instance_valid(node) or not node.is_inside_tree():
 				continue
 			var rel := Vector2((node as Node3D).global_position.x - ppos.x, (node as Node3D).global_position.z - ppos.z) * map_scale
 			if rel.length() > inner_r - 6.0:

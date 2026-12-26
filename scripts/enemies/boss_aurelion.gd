@@ -324,8 +324,8 @@ func _spawn_star_pillar(target_pos: Vector3) -> void:
 	mat.emission_energy_multiplier = 2.2
 	cyl.material = mat
 	ring.mesh = cyl
-	ring.global_position = p
 	get_parent().add_child(ring)
+	ring.global_position = p
 
 	var tw := ring.create_tween()
 	tw.tween_property(mat, "albedo_color", Color(1.0, 0.35, 0.45, 0.72), 0.92)
@@ -346,8 +346,8 @@ func _spawn_star_pillar(target_pos: Vector3) -> void:
 		bmat.emission_energy_multiplier = 4.5
 		bcyl.material = bmat
 		beam.mesh = bcyl
-		beam.global_position = p + Vector3(0.0, 4.5, 0.0)
 		get_parent().add_child(beam)
+		beam.global_position = p + Vector3(0.0, 4.5, 0.0)
 		AudioManager.play_sfx("flare", -6.0, 0.12)
 		if camera_ref:
 			camera_ref.add_shake(0.22)
@@ -381,8 +381,8 @@ func _spawn_orb_barrage(count: int) -> void:
 		mat.emission_energy_multiplier = 4.2
 		sm.material = mat
 		orb.mesh = sm
-		orb.global_position = global_position + Vector3(0.0, 1.1, 0.0) + dir * 1.4
 		get_parent().add_child(orb)
+		orb.global_position = global_position + Vector3(0.0, 1.1, 0.0) + dir * 1.4
 		_drive_orb(orb, dir)
 
 
@@ -416,9 +416,9 @@ func _spawn_charge_lane(origin: Vector3, dir: Vector3) -> void:
 	mat.albedo_color = Color(1.0, 0.32, 0.42, 0.42)
 	bm.material = mat
 	mi.mesh = bm
-	mi.global_position = origin + dir * 4.8 + Vector3(0, 0.07, 0)
 	mi.rotation.y = atan2(dir.x, dir.z)
 	get_parent().add_child(mi)
+	mi.global_position = origin + dir * 4.8 + Vector3(0, 0.07, 0)
 	var tw := mi.create_tween()
 	tw.tween_interval(0.75)
 	tw.tween_property(mat, "albedo_color:a", 0.0, 0.25)
