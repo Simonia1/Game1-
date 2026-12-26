@@ -78,7 +78,7 @@ func _init_party_and_bag() -> void:
 		},
 		{
 			"id": "sera",
-			"name": "瑟拉",
+			"name": "艾达",
 			"role": "教区档案文书",
 			"portrait": "res://assets/sprites/sera_portrait.png",
 			"in_party": true,

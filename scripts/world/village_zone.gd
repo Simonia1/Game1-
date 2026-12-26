@@ -205,7 +205,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 		"桥北这两天闹事，那几副穿旧甲的死人见谁砍谁。真要硬闯，按 [J] 拔剑，看地上出红圈就按 [Shift] 冲开。",
 		"嫌我这儿麻烦，西边码头找独眼罗德出钱坐船，东边顺着阿格尼丝草屋后面也有座旧木桥能绕过去。"
 	], "res://assets/sprites/npcs.png")
-	_spawn_npc(Vector3(3.8, 0.08, 12.8), "文书瑟拉", 2, [
+	_spawn_npc(Vector3(3.8, 0.08, 12.8), "文书艾达", 2, [
 		"马提亚死在反锁的修道院酒窖里，再过四天主教城的裁判官卡西乌斯就要带人进镇。",
 		"按 [M] 可以打开舆图看地表和地下暗渠的位置。如果能先去地底下关掉三处地气阀，北林古坛里的动静会小很多。"
 	], "res://assets/sprites/npcs.png")
