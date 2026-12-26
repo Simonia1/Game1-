@@ -1,119 +1,101 @@
 extends Control
 class_name OctopathCompass
 
-## Classic Octopath Traveler circular antique-brass compass minimap (bottom-right).
-## Displays live player heading, river/arena silhouette, unlit braziers, Moon-Gate, and enemies.
+## 100% OPAQUE pixel-art aged parchment & hammered brass compass minimap.
+## All markers are snapped to a crisp 2px pixel grid to match the HD-2D art style!
 
 var player_ref: Node3D
 var serif_font: Font
+var _dial_tex: Texture2D
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(118, 118)
+	custom_minimum_size = Vector2(128, 128)
+	size = Vector2(128, 128)
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dial_tex = load("res://assets/ui/compass_dial.png")
 
 
 func _process(_delta: float) -> void:
 	queue_redraw()
 
 
-func _draw() -> void:
-	var center := size * 0.5
-	var radius := minf(size.x, size.y) * 0.5 - 6.0
+func _snap2(v: Vector2) -> Vector2:
+	return Vector2(floor(v.x / 2.0) * 2.0, floor(v.y / 2.0) * 2.0)
 
-	var brass := Color(0.74, 0.62, 0.40, 0.92)
-	var brass_dim := Color(0.56, 0.47, 0.30, 0.52)
-	var dial_bg := Color(0.08, 0.075, 0.065, 0.80)
-	var dial_inner := Color(0.12, 0.11, 0.095, 0.55)
 
-	# Soft dark outer rim shadow
-	draw_circle(center, radius + 3.0, Color(0.02, 0.02, 0.02, 0.55))
-	# Antique parchment-charcoal dial
-	draw_circle(center, radius, dial_bg)
-	draw_circle(center, radius - 7.0, dial_inner)
+func _draw_px_rect(pos: Vector2, sz: Vector2, col: Color) -> void:
+	draw_rect(Rect2(_snap2(pos), sz), col, true)
 
-	# Stylized subtle map silhouette inside the compass
-	if GameManager.current_zone == "village":
-		# River band & bridge hint
-		draw_rect(Rect2(center.x - radius + 12.0, center.y - 6.0, (radius - 12.0) * 2.0, 9.0), Color(0.14, 0.28, 0.36, 0.45), true)
-		draw_rect(Rect2(center.x - 4.0, center.y - 10.0, 8.0, 17.0), Color(0.55, 0.48, 0.38, 0.55), true)
+
+func _draw_px_marker(center_pt: Vector2, col: Color, outline: Color = Color(0.10, 0.08, 0.06, 1.0), big: bool = false) -> void:
+	var p := _snap2(center_pt)
+	if big:
+		draw_rect(Rect2(p + Vector2(-4, -4), Vector2(8, 8)), outline, true)
+		draw_rect(Rect2(p + Vector2(-2, -2), Vector2(4, 4)), col, true)
 	else:
-		# Sanctum circular arena ring
-		draw_arc(center, radius * 0.62, 0.0, TAU, 36, Color(0.36, 0.66, 0.72, 0.40), 1.5)
+		draw_rect(Rect2(p + Vector2(-3, -3), Vector2(6, 6)), outline, true)
+		draw_rect(Rect2(p + Vector2(-2, -2), Vector2(4, 4)), col, true)
 
-	# Outer & inner antique brass rings
-	draw_arc(center, radius, 0.0, TAU, 48, brass, 1.8)
-	draw_arc(center, radius - 5.0, 0.0, TAU, 48, brass_dim, 1.0)
 
-	# 16 compass degree ticks around bezel
-	for i in range(16):
-		var a := i * (TAU / 16.0)
-		var is_cardinal := (i % 4 == 0)
-		var r0 := radius - (7.5 if is_cardinal else 4.5)
-		var r1 := radius - 0.5
-		draw_line(
-			center + Vector2(cos(a), sin(a)) * r0,
-			center + Vector2(cos(a), sin(a)) * r1,
-			brass if is_cardinal else brass_dim,
-			1.6 if is_cardinal else 1.0
-		)
+func _draw() -> void:
+	if _dial_tex:
+		draw_texture_rect(_dial_tex, Rect2(Vector2.ZERO, Vector2(128, 128)), false)
 
-	# North gold triangle pointer at top of brass bezel
-	var top_pt := center + Vector2(0.0, -radius - 3.5)
-	draw_colored_polygon(PackedVector2Array([
-		top_pt + Vector2(0.0, -3.5),
-		top_pt + Vector2(4.0, 3.0),
-		top_pt + Vector2(-4.0, 3.0),
-	]), Color(0.92, 0.78, 0.46, 0.95))
+	var center := Vector2(64.0, 64.0)
+	var inner_r := 44.0
 
-	# Plot nearby world markers relative to player (radar range = 26m)
+	# Hand-drawn sepia-ink cartography terrain silhouette on the opaque parchment
+	if GameManager.current_zone == "village":
+		# Ink-washed blue-slate river band across parchment + wooden stone bridge
+		_draw_px_rect(Vector2(20, 56), Vector2(88, 12), Color(0.32, 0.48, 0.56, 0.72))
+		_draw_px_rect(Vector2(20, 56), Vector2(88, 2), Color(0.22, 0.32, 0.38, 0.85))
+		_draw_px_rect(Vector2(20, 66), Vector2(88, 2), Color(0.22, 0.32, 0.38, 0.85))
+		# Stone bridge crossing
+		_draw_px_rect(Vector2(58, 52), Vector2(12, 20), Color(0.50, 0.42, 0.32, 1.0))
+		_draw_px_rect(Vector2(60, 54), Vector2(8, 16), Color(0.68, 0.60, 0.46, 1.0))
+	else:
+		# Sanctum carved rune circle in sepia-teal ink
+		for i in range(24):
+			var a := i * (TAU / 24.0)
+			var pt := center + Vector2(cos(a), sin(a)) * 28.0
+			_draw_px_rect(pt - Vector2(1, 1), Vector2(2, 2), Color(0.24, 0.44, 0.48, 0.85))
+
+	# Plot nearby world markers relative to player (pixel-snapped!)
 	if player_ref and is_instance_valid(player_ref):
 		var ppos := player_ref.global_position
-		var map_scale := (radius - 10.0) / 24.0
+		var map_scale := (inner_r - 6.0) / 24.0
 
-		# Interactables (Braziers & Moon-Gate)
 		for node in get_tree().get_nodes_in_group("interactables"):
 			if not (node is WorldInteractable) or not is_instance_valid(node):
 				continue
 			var wi := node as WorldInteractable
 			var rel := Vector2(wi.global_position.x - ppos.x, wi.global_position.z - ppos.z) * map_scale
-			if rel.length() > radius - 11.0:
-				rel = rel.normalized() * (radius - 11.0)
+			if rel.length() > inner_r - 6.0:
+				rel = rel.normalized() * (inner_r - 6.0)
 			var pt := center + rel
 			if wi.kind == WorldInteractable.Kind.PORTAL:
-				_draw_diamond(pt, 4.2, Color(0.48, 0.88, 0.94, 0.95))
+				_draw_px_marker(pt, Color(0.18, 0.78, 0.86, 1.0), Color(0.10, 0.16, 0.22, 1.0), true)
 			elif wi.kind == WorldInteractable.Kind.BRAZIER and not GameManager.braziers_lit.has(wi.interact_id):
-				_draw_diamond(pt, 3.2, Color(0.96, 0.78, 0.36, 0.92))
+				_draw_px_marker(pt, Color(0.95, 0.62, 0.12, 1.0), Color(0.24, 0.12, 0.04, 1.0), false)
 			elif wi.kind == WorldInteractable.Kind.NPC:
-				draw_circle(pt, 2.0, Color(0.84, 0.82, 0.72, 0.75))
+				_draw_px_marker(pt, Color(0.28, 0.56, 0.34, 1.0), Color(0.12, 0.18, 0.10, 1.0), false)
 
-		# Enemies / Boss
 		for node in get_tree().get_nodes_in_group("enemies"):
 			if not (node is Node3D) or not is_instance_valid(node):
 				continue
 			var rel := Vector2((node as Node3D).global_position.x - ppos.x, (node as Node3D).global_position.z - ppos.z) * map_scale
-			if rel.length() > radius - 11.0:
-				rel = rel.normalized() * (radius - 11.0)
+			if rel.length() > inner_r - 6.0:
+				rel = rel.normalized() * (inner_r - 6.0)
 			var is_boss := node.has_method("is_boss_unit")
-			draw_circle(center + rel, 4.2 if is_boss else 2.4, Color(0.88, 0.32, 0.32, 0.95))
+			_draw_px_marker(center + rel, Color(0.84, 0.20, 0.20, 1.0), Color(0.18, 0.04, 0.04, 1.0), is_boss)
 
-		# Player center directional arrow
+		# Player crisp dark-outlined ivory pixel marker + facing dot
 		var fdir := Vector2(0.0, 1.0)
 		if "facing_dir" in player_ref:
 			var fd: Vector3 = player_ref.facing_dir
 			if Vector2(fd.x, fd.z).length() > 0.05:
 				fdir = Vector2(fd.x, fd.z).normalized()
-		var ang := atan2(fdir.y, fdir.x)
-		var tip := center + Vector2(cos(ang), sin(ang)) * 6.0
-		var left := center + Vector2(cos(ang + 2.35), sin(ang + 2.35)) * 4.5
-		var right := center + Vector2(cos(ang - 2.35), sin(ang - 2.35)) * 4.5
-		draw_colored_polygon(PackedVector2Array([tip, left, center, right]), Color(0.98, 0.94, 0.82, 1.0))
-
-
-func _draw_diamond(pt: Vector2, sz: float, col: Color) -> void:
-	draw_colored_polygon(PackedVector2Array([
-		pt + Vector2(0, -sz),
-		pt + Vector2(sz, 0),
-		pt + Vector2(0, sz),
-		pt + Vector2(-sz, 0),
-	]), col)
+		_draw_px_rect(center + fdir * 6.0 - Vector2(2, 2), Vector2(4, 4), Color(0.14, 0.10, 0.08, 1.0))
+		_draw_px_marker(center, Color(0.98, 0.96, 0.88, 1.0), Color(0.14, 0.10, 0.08, 1.0), true)

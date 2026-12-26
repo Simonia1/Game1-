@@ -32,9 +32,9 @@ func setup_npc(npc_name: String, frame_index: int, lines: Array[String]) -> void
 	_sprite.hframes = 3
 	_sprite.vframes = 1
 	_sprite.frame = clampi(frame_index, 0, 2)
-	_sprite.pixel_size = 0.042
+	_sprite.pixel_size = 0.044
 	_sprite.centered = false
-	_sprite.offset = Vector2(-24, 0)
+	_sprite.offset = Vector2(-28, 0)
 	_sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	_sprite.shaded = true

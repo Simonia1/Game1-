@@ -52,8 +52,8 @@ func _ready() -> void:
 	_sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	add_child(_sprite)
 
-	_aura_light = HD2DSceneHelper.add_warm_lantern_light(self, Vector3(0.0, 2.8, 0.8), Color(0.32, 0.90, 1.0), 4.4, 15.0)
-	HD2DSceneHelper.add_fireflies(self, Vector3(0.0, 2.5, 0.0), Vector3(2.2, 2.0, 2.0), Color(0.45, 0.95, 1.0), 26)
+	_aura_light = HD2DSceneHelper.add_warm_lantern_light(self, Vector3(0.0, 3.6, -0.7), Color(0.45, 0.90, 1.0), 2.5, 14.0)
+	HD2DSceneHelper.add_fireflies(self, Vector3(0.0, 2.5, 0.0), Vector3(2.2, 2.0, 2.0), Color(0.45, 0.95, 1.0), 22)
 
 	GameManager.boss_status_changed.emit(true, BOSS_NAME, hp, max_hp, phase)
 
@@ -64,7 +64,7 @@ func _physics_process(delta: float) -> void:
 
 	_anim_t += delta * (4.5 if phase == 1 else 7.0)
 	_sprite.frame = int(_anim_t) % 4
-	_aura_light.light_energy = (4.2 if phase == 1 else 6.0) + sin(_anim_t * 1.8) * 0.8
+	_aura_light.light_energy = (2.4 if phase == 1 else 3.8) + sin(_anim_t * 1.8) * 0.45
 
 	if _hit_flash > 0.0:
 		_hit_flash -= delta
