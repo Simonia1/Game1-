@@ -174,28 +174,28 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 	]:
 		HD2DSceneHelper.spawn_glb(self, "res://assets/models/stone_wall_seg.glb", wdef[0], wdef[1], Vector3.ONE, Vector3(6.0, 2.4, 0.8) if wdef[1] == 0.0 else Vector3(0.8, 2.4, 6.0))
 
-	# District 1: South Gate & Old Orchard Cottages
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(28.0, 0.0, 49.0), -18.0, Vector3(0.92, 0.92, 0.92), Vector3(5.0, 4.5, 4.0))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(-11.0, 0.0, 48.0), 15.0, Vector3(0.88, 0.88, 0.88), Vector3(4.8, 4.5, 3.8))
+	# District 1: South Gate & Old Orchard Cottages (Thatched Rural Cottages!)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_herbalist.glb", Vector3(28.0, 0.0, 49.0), -18.0, Vector3(0.95, 0.95, 0.95), Vector3(5.0, 4.5, 4.0))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(-11.0, 0.0, 48.0), 15.0, Vector3(0.92, 0.92, 0.92), Vector3(4.8, 4.5, 3.8))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/wine_barrel_rack.glb", Vector3(22.5, 0.05, 47.0), 25.0, Vector3.ONE)
 
-	# District 2: Dense Central Fountain Plaza & Market Stalls
+	# District 2: Dense Central Fountain Plaza & 3 Distinct Specialty Market Stalls!
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/fountain.glb", Vector3(0.0, 0.06, 12.2), 0.0, Vector3.ONE, Vector3(3.6, 2.2, 3.6))
 	if _is_night:
 		HD2DSceneHelper.add_warm_lantern_light(self, Vector3(0.0, 2.2, 12.2), Color(0.45, 0.88, 1.0), 2.8, 10.5)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/market_stall.glb", Vector3(-6.8, 0.06, 13.0), 18.0, Vector3.ONE, Vector3(2.8, 2.5, 1.4))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/market_stall.glb", Vector3(6.8, 0.06, 13.0), -18.0, Vector3.ONE, Vector3(2.8, 2.5, 1.4))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/market_stall.glb", Vector3(-7.4, 0.06, 18.5), 40.0, Vector3.ONE, Vector3(2.8, 2.5, 1.4))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(-8.2, 0.0, 6.8), 10.0, Vector3(0.90, 0.90, 0.90), Vector3(4.8, 4.5, 3.8))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(8.5, 0.0, 6.8), -12.0, Vector3(0.90, 0.90, 0.90), Vector3(4.8, 4.5, 3.8))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(11.5, 0.0, 22.0), -30.0, Vector3(0.90, 0.90, 0.90), Vector3(4.8, 4.5, 3.8))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(-11.0, 0.0, 26.5), 25.0, Vector3(0.86, 0.86, 0.86), Vector3(4.6, 4.4, 3.6))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stall_herb_relic.glb", Vector3(6.8, 0.06, 13.0), -18.0, Vector3.ONE, Vector3(2.8, 2.5, 1.4))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stall_fish_port.glb", Vector3(-7.4, 0.06, 18.5), 40.0, Vector3.ONE, Vector3(2.8, 2.5, 1.4))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(-8.2, 0.0, 6.8), 10.0, Vector3(0.92, 0.92, 0.92), Vector3(4.8, 4.5, 3.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_lamp_shop.glb", Vector3(8.5, 0.0, 6.8), -12.0, Vector3(0.92, 0.92, 0.92), Vector3(4.8, 4.5, 3.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_herbalist.glb", Vector3(11.5, 0.0, 22.0), -30.0, Vector3(0.92, 0.92, 0.92), Vector3(4.8, 4.5, 3.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(-11.0, 0.0, 26.5), 25.0, Vector3(0.90, 0.90, 0.90), Vector3(4.6, 4.4, 3.6))
 
-	# District 3: West Terrace Tavern, Parish Hall & Skybridge Warehouse Balcony
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_tavern.glb", Vector3(-25.5, 1.4, 12.2), 6.0, Vector3(1.08, 1.08, 1.08), Vector3(6.8, 5.5, 5.0))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(-32.8, 1.4, 21.0), 28.0, Vector3(0.96, 0.96, 0.96), Vector3(5.2, 4.8, 4.2))
+	# District 3: West Terrace Oak Barrel Tavern, Gothic Parish Hall & Smuggler Timber Workshop
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_tavern.glb", Vector3(-25.5, 1.4, 12.2), 6.0, Vector3(1.04, 1.04, 1.04), Vector3(6.8, 5.5, 5.0))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_priory_hall.glb", Vector3(-32.8, 1.4, 21.0), 28.0, Vector3(0.86, 0.86, 0.86), Vector3(5.2, 4.8, 4.2))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/wine_barrel_rack.glb", Vector3(-19.0, 1.4, 12.0), -15.0, Vector3.ONE)
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(-51.5, 1.4, 12.5), 15.0, Vector3(0.85, 0.85, 0.85), Vector3(4.6, 4.4, 3.6))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_quarry_cabin.glb", Vector3(-51.5, 1.4, 12.5), 15.0, Vector3(0.95, 0.95, 0.95), Vector3(4.6, 4.4, 3.6))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/wine_barrel_rack.glb", Vector3(-47.5, 1.4, 18.8), 90.0, Vector3.ONE)
 	_add_flicker_light(Vector3(-25.0, 4.2, 16.2), Color(1.0, 0.72, 0.34), 3.8, 13.0)
 
@@ -214,14 +214,14 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 	_add_flicker_light(Vector3(-31.0, 1.8, 36.0), Color(1.0, 0.62, 0.26), 3.4, 12.0)
 
 	# District 6: Dense East Waterwheel Mill Yard & Granary Alley
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_tavern.glb", Vector3(20.0, 0.0, 14.2), -12.0, Vector3(1.05, 1.05, 1.05), Vector3(6.4, 5.4, 4.8))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(31.5, 0.0, 14.5), 14.0, Vector3(0.90, 0.90, 0.90), Vector3(4.8, 4.5, 3.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_watermill.glb", Vector3(20.0, 0.0, 14.2), -12.0, Vector3(1.05, 1.05, 1.05), Vector3(6.4, 5.4, 4.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_quarry_cabin.glb", Vector3(31.5, 0.0, 14.5), 14.0, Vector3(0.96, 0.96, 0.96), Vector3(4.8, 4.5, 3.8))
 	_waterwheel = HD2DSceneHelper.spawn_glb(self, "res://assets/models/waterwheel.glb", Vector3(16.2, 0.95, 4.8), 90.0, Vector3(1.18, 1.18, 1.18))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/wine_barrel_rack.glb", Vector3(26.2, 0.05, 9.8), 20.0, Vector3.ONE)
 	_add_flicker_light(Vector3(20.0, 2.8, 9.2), Color(1.0, 0.74, 0.36), 3.4, 12.0)
 
-	# District 7: East Riverbend Herbalist Agnes Cottage & Garden
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(50.0, 0.0, 28.0), -25.0, Vector3(0.95, 0.95, 0.95), Vector3(5.0, 4.5, 4.0))
+	# District 7: East Riverbend Herbalist Agnes Thatched Cottage & Herb Drying Porch!
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_herbalist.glb", Vector3(50.0, 0.0, 28.0), -25.0, Vector3(1.0, 1.0, 1.0), Vector3(5.0, 4.5, 4.0))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/pilgrim_tent.glb", Vector3(57.5, 0.0, 31.5), -50.0, Vector3(0.85, 0.85, 0.85), Vector3(2.4, 1.8, 2.0))
 	_add_flicker_light(Vector3(49.5, 2.2, 24.6), Color(0.86, 0.94, 0.56), 2.8, 10.5)
 
@@ -230,8 +230,8 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/pilgrim_tent.glb", Vector3(-52.0, 1.4, -22.5), -20.0, Vector3.ONE, Vector3(3.0, 2.0, 2.4))
 	_add_flicker_light(Vector3(-60.0, 6.2, -33.0), Color(1.0, 0.76, 0.36), 4.0, 15.0)
 
-	# District 9: Walled North-West Graveyard & Yuri's Shack
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(-31.5, 0.0, -25.5), 24.0, Vector3(0.78, 0.80, 0.78), Vector3(4.2, 3.8, 3.5))
+	# District 9: Walled North-West Graveyard & Yuri's Timber Gravedigger Shack
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_quarry_cabin.glb", Vector3(-31.5, 0.0, -25.5), 24.0, Vector3(0.88, 0.88, 0.88), Vector3(4.2, 3.8, 3.5))
 	for gp in [
 		Vector3(-20.0, 0.0, -17.5), Vector3(-28.0, 0.0, -17.0),
 		Vector3(-29.0, 0.0, -28.0), Vector3(-20.5, 0.0, -26.5),
@@ -241,13 +241,13 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 
 	# District 10: North-East Two-Tier Priory Courtyard (+1.4m) & Belltower Summit (+2.8m)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/chapel_belltower.glb", Vector3(34.5, 2.8, -35.5), 0.0, Vector3(1.12, 1.12, 1.12), Vector3(5.2, 10.0, 5.2))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(38.0, 1.4, -19.5), -20.0, Vector3(0.92, 0.92, 0.92), Vector3(4.8, 4.5, 3.8))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(19.5, 1.4, -36.5), 18.0, Vector3(0.88, 0.88, 0.88), Vector3(4.6, 4.4, 3.6))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_priory_hall.glb", Vector3(38.0, 1.4, -19.5), -20.0, Vector3(0.88, 0.88, 0.88), Vector3(4.8, 4.5, 3.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_priory_hall.glb", Vector3(19.5, 1.4, -36.5), 18.0, Vector3(0.84, 0.84, 0.84), Vector3(4.6, 4.4, 3.6))
 	_add_flicker_light(Vector3(34.0, 6.8, -31.5), Color(1.0, 0.78, 0.40), 4.0, 15.0)
 
 	# District 11: North Bank Village Cluster & Deep Northwood Avenue
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(-8.5, 0.0, -6.5), 14.0, Vector3(0.88, 0.88, 0.88), Vector3(4.6, 4.4, 3.6))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(8.5, 0.0, -7.0), -14.0, Vector3(0.88, 0.88, 0.88), Vector3(4.6, 4.4, 3.6))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_herbalist.glb", Vector3(-8.5, 0.0, -6.5), 14.0, Vector3(0.92, 0.92, 0.92), Vector3(4.6, 4.4, 3.6))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(8.5, 0.0, -7.0), -14.0, Vector3(0.92, 0.92, 0.92), Vector3(4.6, 4.4, 3.6))
 
 	# Street Lanterns guiding Sightlines across all 11 Districts
 	var lantern_spots := [
@@ -268,13 +268,13 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 		HD2DSceneHelper.spawn_glb(self, "res://assets/models/street_lantern.glb", lp, 0.0 if lp.x < 0.0 else 180.0, Vector3.ONE)
 		_add_flicker_light(lp + Vector3(0.0, 2.8, 0.0), Color(1.0, 0.75, 0.36), 2.8, 11.0)
 
-	# West Quarry Outpost & East Sluice Dam Watch-Hut (Expanded 216m x 180m Fringes!)
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(-86.5, 0.0, 21.8), 22.0, Vector3(0.88, 0.88, 0.88), Vector3(4.6, 4.4, 3.6))
+	# West Quarry Outpost & East Sluice Dam Watch-Hut (Rugged Timber Guard Cabins!)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_quarry_cabin.glb", Vector3(-86.5, 0.0, 21.8), 22.0, Vector3(0.94, 0.94, 0.94), Vector3(4.6, 4.4, 3.6))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/wine_barrel_rack.glb", Vector3(-79.5, 0.05, 16.5), 10.0, Vector3.ONE)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/timber_road_gate.glb", Vector3(-96.0, 0.0, 11.2), 90.0, Vector3.ONE, Vector3(1.2, 4.0, 7.2))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/timber_road_gate.glb", Vector3(96.0, 0.0, 11.5), 90.0, Vector3.ONE, Vector3(1.2, 4.0, 7.2))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/timber_road_gate.glb", Vector3(0.0, 0.0, 75.0), 0.0, Vector3.ONE, Vector3(7.2, 4.0, 1.2))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(82.5, 0.0, -7.2), -20.0, Vector3(0.84, 0.84, 0.84), Vector3(4.5, 4.2, 3.5))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_quarry_cabin.glb", Vector3(82.5, 0.0, -7.2), -20.0, Vector3(0.90, 0.90, 0.90), Vector3(4.5, 4.2, 3.5))
 
 	# Rich Natural Perimeter (Dense Multi-Row Forest Belts, Rocky Cliffs & Organic Boulders — ZERO Floating Edges!)
 	_build_natural_perimeter()

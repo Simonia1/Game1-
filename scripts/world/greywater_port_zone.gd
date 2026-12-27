@@ -69,11 +69,11 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "w
 		HD2DSceneHelper.add_ground_slab(self, "TimberPier_%d" % int(px), Vector3(5.2, 0.26, 11.5), Vector3(px, 0.02, -0.5), "res://assets/textures/wood_planks.png", 0.50, true)
 		HD2DSceneHelper.spawn_glb(self, "res://assets/models/cargo_crates.glb", Vector3(px - 1.4, 0.14, -4.2), px * 5.0, Vector3.ONE)
 		HD2DSceneHelper.spawn_glb(self, "res://assets/models/wine_barrel_rack.glb", Vector3(px + 2.8, 0.04, -10.2), -15.0, Vector3.ONE)
-	# Waterfront merchant stalls, harbor taverns & greenery right behind the quay so piers feel bustling & lived-in!
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/market_stall.glb", Vector3(11.0, 0.04, -16.5), 8.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/market_stall.glb", Vector3(20.5, 0.04, -16.5), -10.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(16.0, 0.0, -24.5), 4.0, Vector3(0.95, 0.95, 0.95), Vector3(4.8, 4.5, 3.8))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_tavern.glb", Vector3(34.0, 0.0, -20.5), -14.0, Vector3(0.96, 0.96, 0.96), Vector3(6.2, 5.2, 4.6))
+	# Waterfront fish & spice stalls, red-brick harbor merchant shops & tavern right behind the quay!
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stall_fish_port.glb", Vector3(11.0, 0.04, -16.5), 8.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stall_herb_relic.glb", Vector3(20.5, 0.04, -16.5), -10.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_lamp_shop.glb", Vector3(16.0, 0.0, -24.5), 4.0, Vector3(0.95, 0.95, 0.95), Vector3(4.8, 4.5, 3.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_watermill.glb", Vector3(34.0, 0.0, -20.5), -14.0, Vector3(0.96, 0.96, 0.96), Vector3(6.2, 5.2, 4.6))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/bush_cluster.glb", Vector3(5.2, 0.04, -12.5), 15.0, Vector3.ONE * 1.1)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/bush_cluster.glb", Vector3(27.5, 0.04, -13.0), -25.0, Vector3.ONE * 1.1)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/tree_emerald.glb", Vector3(6.5, 0.0, -22.5), 20.0, Vector3.ONE * 1.15)
@@ -110,16 +110,16 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "w
 
 	# District 4: Harbor Market Square, Fountain & Seafarer's Inn
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/fountain.glb", Vector3(-6.0, 0.05, -28.0), 0.0, Vector3.ONE, Vector3(3.4, 2.2, 3.4))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_tavern.glb", Vector3(-16.0, 0.0, -40.0), 12.0, Vector3(1.06, 1.06, 1.06), Vector3(6.6, 5.4, 4.8))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/market_stall.glb", Vector3(-12.5, 0.05, -26.5), 20.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_tavern.glb", Vector3(-16.0, 0.0, -40.0), 12.0, Vector3(1.04, 1.04, 1.04), Vector3(6.6, 5.4, 4.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stall_fish_port.glb", Vector3(-12.5, 0.05, -26.5), 20.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/market_stall.glb", Vector3(1.5, 0.05, -26.5), -20.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/market_stall.glb", Vector3(-5.5, 0.05, -35.5), 0.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stall_herb_relic.glb", Vector3(-5.5, 0.05, -35.5), 0.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
 
-	# District 5: Lampmaker's Alley & Colin's Nitre Lamp Shop
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(24.0, 0.0, -40.5), -8.0, Vector3(1.02, 1.02, 1.02), Vector3(5.2, 4.6, 4.2))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(12.5, 0.0, -42.0), 10.0, Vector3(0.92, 0.92, 0.92), Vector3(4.8, 4.4, 3.8))
+	# District 5: Lampmaker's Alley & Colin's Red-Brick Copper-Turret Nitre Lamp Shop!
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_lamp_shop.glb", Vector3(24.0, 0.0, -40.5), -8.0, Vector3(1.04, 1.04, 1.04), Vector3(5.2, 4.6, 4.2))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_city_manor.glb", Vector3(12.5, 0.0, -42.0), 10.0, Vector3(0.90, 0.90, 0.90), Vector3(4.8, 4.4, 3.8))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(36.0, 0.0, -34.0), -25.0, Vector3(0.94, 0.94, 0.94), Vector3(4.8, 4.4, 3.8))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(48.0, 0.0, -24.0), -18.0, Vector3(0.90, 0.90, 0.90), Vector3(4.6, 4.4, 3.6))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_quarry_cabin.glb", Vector3(48.0, 0.0, -24.0), -18.0, Vector3(0.95, 0.95, 0.95), Vector3(4.6, 4.4, 3.6))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/wine_barrel_rack.glb", Vector3(29.8, 0.05, -37.2), 12.0, Vector3.ONE)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/cargo_crates.glb", Vector3(18.5, 0.05, -36.8), 35.0, Vector3.ONE)
 

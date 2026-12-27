@@ -91,15 +91,15 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "w
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/cargo_crates.glb", Vector3(-79.0, 0.04, 11.5), 25.0, Vector3.ONE)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/timber_road_gate.glb", Vector3(-106.0, 0.0, 18.0), 90.0, Vector3.ONE)
 
-	# District 2: Lower Merchant Quarter & West-Quarter Orphanage (Tier 0)
+	# District 2: Lower Merchant Quarter (3-Story Noble Townhouses & Specialty Stalls!) & West-Quarter Orphanage
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/fountain.glb", Vector3(-30.0, 0.05, 20.0), 0.0, Vector3.ONE, Vector3(3.4, 2.2, 3.4))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/market_stall.glb", Vector3(-36.5, 0.05, 22.0), 18.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stall_herb_relic.glb", Vector3(-36.5, 0.05, 22.0), 18.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/market_stall.glb", Vector3(-23.5, 0.05, 22.0), -18.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(-42.0, 0.0, 32.0), 15.0, Vector3(0.96, 0.96, 0.96), Vector3(5.0, 4.6, 4.0))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(-18.0, 0.0, 32.0), -14.0, Vector3(0.96, 0.96, 0.96), Vector3(5.0, 4.6, 4.0))
-	# West-Quarter Orphanage Hall (North of Lower Market)
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_tavern.glb", Vector3(-32.0, 0.0, -18.0), 4.0, Vector3(1.02, 1.02, 1.02), Vector3(6.4, 5.2, 4.8))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(-44.0, 0.0, -14.0), 22.0, Vector3(0.88, 0.88, 0.88), Vector3(4.6, 4.4, 3.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_city_manor.glb", Vector3(-42.0, 0.0, 32.0), 15.0, Vector3(0.96, 0.96, 0.96), Vector3(5.0, 4.6, 4.0))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_lamp_shop.glb", Vector3(-18.0, 0.0, 32.0), -14.0, Vector3(0.96, 0.96, 0.96), Vector3(5.0, 4.6, 4.0))
+	# West-Quarter Gothic Limestone Orphanage Hall & Cloister Wing (North of Lower Market)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_priory_hall.glb", Vector3(-32.0, 0.0, -18.0), 4.0, Vector3(1.02, 1.02, 1.02), Vector3(6.4, 5.2, 4.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_city_manor.glb", Vector3(-44.0, 0.0, -14.0), 22.0, Vector3(0.88, 0.88, 0.88), Vector3(4.6, 4.4, 3.8))
 	# Sea-Cliff Watergate Archway on South Cliff Edge (Secret Bypass!)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stone_archway.glb", Vector3(24.0, 0.0, 46.0), 0.0, Vector3.ONE)
 
@@ -146,7 +146,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "w
 	# Extra trees, market stalls & stone colonnades framing the Cathedral Acropolis & Middle Civic Square!
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/tree_emerald.glb", Vector3(44.0, 2.8, -2.0), 30.0, Vector3.ONE * 1.1)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/tree_autumn.glb", Vector3(62.0, 2.8, 4.0), -20.0, Vector3.ONE * 1.15)
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/market_stall.glb", Vector3(18.0, 1.44, -2.0), -12.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stall_herb_relic.glb", Vector3(18.0, 1.44, -2.0), -12.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/cargo_crates.glb", Vector3(46.0, 2.84, 8.0), 15.0, Vector3.ONE)
 	_build_city_perimeter()
 
