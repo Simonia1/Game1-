@@ -28,6 +28,8 @@ func _ready() -> void:
 		"bgm_city": "res://assets/audio/bgm_city.wav",
 		"bgm_sewer": "res://assets/audio/bgm_sewer.wav",
 		"bgm_prologue": "res://assets/audio/bgm_prologue.wav",
+		"bgm_boss_p1": "res://assets/audio/bgm_boss_p1.wav",
+		"bgm_boss_p2": "res://assets/audio/bgm_boss_p2.wav",
 		"step_stone": "res://assets/audio/step_stone.wav",
 		"step_wood": "res://assets/audio/step_wood.wav",
 		"step_grass": "res://assets/audio/step_grass.wav",
@@ -49,7 +51,8 @@ func _ready() -> void:
 			var stream = load(path)
 			if stream is AudioStreamWAV and k.begins_with("bgm_"):
 				stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-				stream.loop_end = stream.data.size() / 2
+				var bytes_per_frame := 4 if stream.stereo else 2
+				stream.loop_end = stream.data.size() / bytes_per_frame
 			_streams[k] = stream
 
 

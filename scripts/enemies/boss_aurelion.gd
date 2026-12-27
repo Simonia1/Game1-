@@ -439,7 +439,7 @@ func take_damage(amount: int, knockback: Vector3, is_crit: bool = false) -> void
 	if phase == 1 and hp <= max_hp * 0.5 and hp > 0.0:
 		phase = 2
 		AudioManager.play_sfx("boss_roar", 0.0)
-		AudioManager.duck_bgm(1.1)
+		AudioManager.play_bgm("bgm_boss_p2")
 		_aura_light.light_color = Color(1.0, 0.78, 0.35)
 		GameManager.toast_requested.emit("青铜鹿像蒸汽过载，攻势骤然加快！")
 		if camera_ref:
@@ -458,7 +458,7 @@ func apply_stun(duration: float) -> void:
 
 func _on_defeated() -> void:
 	AudioManager.play_sfx("victory", -1.0)
-	AudioManager.duck_bgm(1.8)
+	AudioManager.play_bgm("bgm_sanctum")
 	if camera_ref:
 		camera_ref.add_shake(0.7)
 		camera_ref.trigger_cinematic_focus(global_position + Vector3(0, 1.8, 0), 0.72, 22.0, 1.6)

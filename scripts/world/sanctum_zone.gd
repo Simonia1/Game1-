@@ -138,7 +138,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera) -> void:
 	player.facing_dir = Vector3(-1.0, 0.0, 0.0)
 	player.velocity = Vector3.ZERO
 	cam.set_target(player, _boss, 0.48 if _boss else 0.0)
-	AudioManager.play_bgm("bgm_sanctum")
+	AudioManager.play_bgm("bgm_boss_p1" if _boss != null else "bgm_sanctum")
 
 	if not GameManager.game_state_changed.is_connected(_on_game_state):
 		GameManager.game_state_changed.connect(_on_game_state)
