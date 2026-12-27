@@ -169,7 +169,7 @@ func _style_btn(btn: Button, sz: int = 16, pad_v: int = 8) -> void:
 
 
 func _style_pixel_label(ctrl: Control, size_px: int, col: Color, shadow_col: Color = Color(0.06, 0.04, 0.03, 1.0)) -> void:
-	ctrl.add_theme_font_size_override("font_size", size_px)
+	ctrl.add_theme_font_size_override("font_size", size_px + 2)
 	ctrl.add_theme_color_override("font_color", col)
 	ctrl.add_theme_color_override("font_shadow_color", shadow_col)
 	ctrl.add_theme_constant_override("shadow_offset_x", 2)
@@ -711,10 +711,10 @@ func _build_title_and_pov_selector(root: Control) -> void:
 	var t_main := Label.new()
 	t_main.text = "桤 木 谷"
 	t_main.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t_main.add_theme_font_size_override("font_size", 56)
+	t_main.add_theme_font_size_override("font_size", 64)
 	t_main.add_theme_color_override("font_color", Color(0.98, 0.94, 0.82))
 	t_main.add_theme_color_override("font_outline_color", Color(0.07, 0.05, 0.04, 1.0))
-	t_main.add_theme_constant_override("outline_size", 11)
+	t_main.add_theme_constant_override("outline_size", 12)
 	header_box.add_child(t_main)
 
 	var crest := TextureRect.new()
@@ -728,7 +728,7 @@ func _build_title_and_pov_selector(root: Control) -> void:
 	var t_sub := Label.new()
 	t_sub.text = "A L D E R V A L E"
 	t_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t_sub.add_theme_font_size_override("font_size", 18)
+	t_sub.add_theme_font_size_override("font_size", 21)
 	t_sub.add_theme_color_override("font_color", Color(0.96, 0.86, 0.58))
 	t_sub.add_theme_color_override("font_outline_color", Color(0.07, 0.05, 0.04, 1.0))
 	t_sub.add_theme_constant_override("outline_size", 6)

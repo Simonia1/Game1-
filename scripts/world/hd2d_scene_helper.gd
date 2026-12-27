@@ -218,25 +218,14 @@ static func create_hd2d_environment(parent: Node3D, is_sanctum: bool = false, is
 	var env := Environment.new()
 
 	var sky := Sky.new()
-	var sky_mat := ProceduralSkyMaterial.new()
+	var sky_mat := ShaderMaterial.new()
+	sky_mat.shader = load("res://shaders/hd2d_sky.gdshader")
 	if is_sanctum:
-		sky_mat.sky_top_color = Color(0.03, 0.05, 0.12)
-		sky_mat.sky_horizon_color = Color(0.10, 0.18, 0.28)
-		sky_mat.ground_bottom_color = Color(0.02, 0.03, 0.07)
-		sky_mat.ground_horizon_color = Color(0.07, 0.12, 0.19)
+		sky_mat.set_shader_parameter("sky_mode", 2)
 	elif not is_night:
-		# Classic Octopath Traveler II crisp highland afternoon sky (clear cerulean zenith + airy sunlit horizon!)
-		sky_mat.sky_top_color = Color(0.18, 0.44, 0.78)
-		sky_mat.sky_horizon_color = Color(0.84, 0.86, 0.88)
-		sky_mat.sky_curve = 0.22
-		sky_mat.ground_bottom_color = Color(0.16, 0.20, 0.18)
-		sky_mat.ground_horizon_color = Color(0.58, 0.64, 0.68)
+		sky_mat.set_shader_parameter("sky_mode", 0)
 	else:
-		# Deep midnight-indigo twilight sky contrasting against warm lantern pools
-		sky_mat.sky_top_color = Color(0.04, 0.06, 0.16)
-		sky_mat.sky_horizon_color = Color(0.18, 0.16, 0.26)
-		sky_mat.ground_bottom_color = Color(0.03, 0.04, 0.08)
-		sky_mat.ground_horizon_color = Color(0.11, 0.11, 0.17)
+		sky_mat.set_shader_parameter("sky_mode", 1)
 	sky.sky_material = sky_mat
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
@@ -304,14 +293,14 @@ static func create_hd2d_environment(parent: Node3D, is_sanctum: bool = false, is
 		env.fog_light_color = Color(0.11, 0.20, 0.30)
 		env.fog_density = 0.014
 	elif not is_night:
-		# Classic painterly aerial perspective: cool sky-blue distance mist makes warm sunlit roofs & limestone POP!
-		env.fog_light_color = Color(0.68, 0.78, 0.88)
-		env.fog_density = 0.0032
+		# Crisp airy mountain aerial perspective so the blue sky & fluffy clouds NEVER wash out!
+		env.fog_light_color = Color(0.62, 0.78, 0.94)
+		env.fog_density = 0.0024
 	else:
 		env.fog_light_color = Color(0.14, 0.15, 0.25)
 		env.fog_density = 0.012
 	env.fog_light_energy = 0.95
-	env.fog_sky_affect = 0.22 if not is_night else 0.48
+	env.fog_sky_affect = 0.05 if not is_night else 0.48
 
 	env.adjustment_enabled = true
 	env.adjustment_brightness = 1.06

@@ -40,6 +40,18 @@ float value_noise(vec2 p) {
 	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
 
+float fbm2(vec2 p) {
+	float v = 0.0;
+	v += 0.55 * value_noise(p);
+	v += 0.30 * value_noise(p * 2.13 + vec2(17.3, 9.1));
+	v += 0.15 * value_noise(p * 4.41 + vec2(-11.4, 23.7));
+	return v;
+}
+
+vec2 rot37(vec2 p) {
+	return vec2(p.x * 0.7986 - p.y * 0.6018, p.x * 0.6018 + p.y * 0.7986);
+}
+
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
@@ -51,43 +63,56 @@ void fragment() {
 	float edge_n = (value_noise(wp * 0.55) - 0.5) * 0.011 + (value_noise(wp * 1.8) - 0.5) * 0.004;
 	vec4 m = texture(terrain_mask, clamp(mask_uv + vec2(edge_n, -edge_n * 0.8), vec2(0.001), vec2(0.999)));
 
-	// Crisp 16-bit world-space tiled textures
-	vec2 uv_grass = wp * 0.22;
-	vec2 uv_dirt = wp * 0.25;
-	vec2 uv_cobble = wp * 0.28;
-	vec3 c_grass = texture(tex_grass, uv_grass).rgb;
-	vec3 c_dirt = texture(tex_dirt, uv_dirt).rgb;
-	vec3 c_cobble = texture(tex_cobble, uv_cobble).rgb;
-	vec3 c_moss = texture(tex_moss, wp * 0.20).rgb;
+	// Dual-scale rotated stochastic anti-tiling eliminates ALL repeating grid artifacts on wide meadows!
+	float tile_blend = smoothstep(0.25, 0.75, fbm2(wp * 0.11));
+	vec2 uv_grass_a = wp * 0.16;
+	vec2 uv_grass_b = rot37(wp) * 0.095 + vec2(3.17, 7.41);
+	vec3 c_grass = mix(texture(tex_grass, uv_grass_a).rgb, texture(tex_grass, uv_grass_b).rgb, tile_blend * 0.55);
 
-	vec3 n_grass = texture(norm_grass, uv_grass).rgb;
-	vec3 n_dirt = texture(norm_dirt, uv_dirt).rgb;
+	vec2 uv_dirt_a = wp * 0.20;
+	vec2 uv_dirt_b = rot37(wp) * 0.11 + vec2(5.2, 2.9);
+	vec3 c_dirt = mix(texture(tex_dirt, uv_dirt_a).rgb, texture(tex_dirt, uv_dirt_b).rgb, tile_blend * 0.5);
+
+	vec2 uv_cobble = wp * 0.27;
+	vec3 c_cobble = texture(tex_cobble, uv_cobble).rgb;
+	vec3 c_moss = mix(texture(tex_moss, wp * 0.15).rgb, texture(tex_moss, rot37(wp) * 0.085).rgb, tile_blend * 0.5);
+
+	vec3 n_grass = mix(texture(norm_grass, uv_grass_a).rgb, texture(norm_grass, uv_grass_b).rgb, tile_blend * 0.5);
+	vec3 n_dirt = texture(norm_dirt, uv_dirt_a).rgb;
 	vec3 n_cobble = texture(norm_cobble, uv_cobble).rgb;
 
+	// Painterly Octopath macro-meadow color variation (sun-dappled dry sage, lush clover & rich moss pockets!)
+	float meadow_warm = smoothstep(0.32, 0.72, fbm2(wp * 0.055 + vec2(11.0, -4.0)));
+	float meadow_lush = smoothstep(0.35, 0.75, fbm2(wp * 0.085 + vec2(-19.0, 14.0)));
+	vec3 grass_toned = mix(c_grass * vec3(0.92, 0.98, 0.90), c_grass * vec3(1.12, 1.05, 0.84), meadow_warm * 0.65);
+	grass_toned = mix(grass_toned, grass_toned * vec3(0.84, 0.92, 0.80), meadow_lush * 0.42);
+	// Soft natural earthy transition fringe where grass meets cobblestone roads!
+	float road_fringe = smoothstep(0.06, 0.34, m.r) * (1.0 - smoothstep(0.34, 0.56, m.r));
+	grass_toned = mix(grass_toned, c_dirt * vec3(0.88, 0.86, 0.80), road_fringe * 0.55);
+
 	float cobble_luma = dot(c_cobble, vec3(0.3, 0.5, 0.2));
-	float grass_luma = dot(c_grass, vec3(0.3, 0.5, 0.2));
-	float micro = value_noise(wp * 2.6);
+	float micro = value_noise(wp * 2.4);
 
 	float w_moss = smoothstep(0.18, 0.72, m.b + (micro - 0.5) * 0.22);
 	float w_dirt = smoothstep(0.22, 0.68, m.g + (micro - 0.5) * 0.26);
 	float w_cobble = smoothstep(0.30, 0.64, m.r + (cobble_luma - 0.48) * 0.40 + (micro - 0.5) * 0.18);
 	float w_silt = smoothstep(0.24, 0.76, m.a + (micro - 0.5) * 0.18);
 
-	float macro = value_noise(wp * 0.05) * 0.16 - 0.08;
-	vec3 col = mix(c_grass, c_moss * vec3(0.76, 0.84, 0.72), w_moss);
+	float macro = (fbm2(wp * 0.045) - 0.5) * 0.14;
+	vec3 col = mix(grass_toned, c_moss * vec3(0.76, 0.84, 0.72), w_moss);
 	col = mix(col, c_dirt, w_dirt * 0.94);
 	col = mix(col, c_cobble, w_cobble);
 	vec3 wet_bank = mix(c_dirt * 0.64, vec3(0.24, 0.28, 0.27), 0.36);
 	col = mix(col, wet_bank, w_silt * 0.82);
-	col *= (1.0 + macro + (grass_luma - 0.5) * 0.06);
+	col *= (1.0 + macro);
 
 	vec3 nrm = mix(n_grass, n_dirt, w_dirt * 0.9);
 	nrm = mix(nrm, n_cobble, w_cobble);
 
 	ALBEDO = clamp(col, vec3(0.0), vec3(1.0));
 	NORMAL_MAP = nrm;
-	NORMAL_MAP_DEPTH = 0.36;
-	ROUGHNESS = mix(0.90, 0.56, w_silt * 0.6);
-	SPECULAR = 0.12;
+	NORMAL_MAP_DEPTH = 0.34;
+	ROUGHNESS = mix(0.92, 0.56, w_silt * 0.6);
+	SPECULAR = 0.10;
 	METALLIC = 0.0;
 }

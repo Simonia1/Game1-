@@ -25,7 +25,7 @@ var _cam_attrs: CameraAttributesPractical
 func _ready() -> void:
 	fov = 34.0
 	near = 0.2
-	far = 180.0
+	far = 360.0
 
 	_cam_attrs = CameraAttributesPractical.new()
 	_cam_attrs.dof_blur_far_enabled = true
@@ -61,17 +61,17 @@ func set_title_showcase(enabled: bool) -> void:
 	title_showcase_mode = enabled
 	_showcase_t = 0.0
 	if enabled:
-		# Sweeping wide-angle panoramic orbit over the entire Aldervale valley, Stone Bridge & River!
+		# Sweeping wide-angle panoramic orbit over the entire Aldervale valley, Stone Bridge & 360-deg Mountain Basin!
 		fov = 56.0
-		far = 280.0
+		far = 420.0
 		_cam_attrs.dof_blur_near_enabled = false
 		_cam_attrs.dof_blur_far_enabled = true
-		_cam_attrs.dof_blur_far_distance = 72.0
-		_cam_attrs.dof_blur_far_transition = 28.0
-		_cam_attrs.dof_blur_amount = 0.055
+		_cam_attrs.dof_blur_far_distance = 125.0
+		_cam_attrs.dof_blur_far_transition = 65.0
+		_cam_attrs.dof_blur_amount = 0.042
 		_update_title_orbit(0.0)
 	else:
-		far = 180.0
+		far = 360.0
 		_cam_attrs.dof_blur_near_enabled = true
 		_cam_attrs.dof_blur_far_transition = 12.0
 		_cam_attrs.dof_blur_amount = 0.135
@@ -79,19 +79,19 @@ func set_title_showcase(enabled: bool) -> void:
 
 
 func _update_title_orbit(t: float) -> void:
-	# Continuous majestic 360-degree wide-angle rotation framing Aldervale below & the illuminated North-Cliff Rose Abbey cleanly to the upper-right of the Title!
+	# Continuous majestic 360-degree wide-angle rotation framing Aldervale, the Rose Abbey spires piercing the blue clouded sky, & distant mountains!
 	var center := Vector3(1.5, 5.8, -6.5)
 	var angle := deg_to_rad(-14.0) + t * 0.11
 	var radius := 50.0 + sin(t * 0.16) * 4.2
-	var height := 17.5 + cos(t * 0.21) * 2.0
+	var height := 15.2 + cos(t * 0.21) * 1.8
 	global_position = Vector3(
 		center.x + sin(angle) * radius,
 		height,
 		center.z + cos(angle) * radius
 	)
-	var look_pt := center + Vector3(sin(t * 0.14) * 2.4, 3.6, cos(t * 0.14) * 1.8)
+	var look_pt := center + Vector3(sin(t * 0.14) * 2.4, 5.8, cos(t * 0.14) * 1.8)
 	look_at(look_pt, Vector3.UP)
-	_cam_attrs.dof_blur_far_distance = global_position.distance_to(look_pt) + 56.0
+	_cam_attrs.dof_blur_far_distance = global_position.distance_to(look_pt) + 110.0
 
 
 func _get_landmark_vista_weight() -> float:

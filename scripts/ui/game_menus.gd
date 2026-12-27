@@ -109,7 +109,7 @@ func _make_btn_style(tex_path: String) -> StyleBoxTexture:
 
 func _style_btn(btn: Button, sz: int = 13) -> void:
 	btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	btn.add_theme_font_size_override("font_size", sz)
+	btn.add_theme_font_size_override("font_size", sz + 2)
 	btn.add_theme_color_override("font_color", Color(0.97, 0.93, 0.82))
 	btn.add_theme_stylebox_override("normal", _make_btn_style("res://assets/ui/btn_normal.png"))
 	btn.add_theme_stylebox_override("hover", _make_btn_style("res://assets/ui/btn_hover.png"))
@@ -117,7 +117,7 @@ func _style_btn(btn: Button, sz: int = 13) -> void:
 
 
 func _style_lbl(lbl: Label, sz: int, col: Color, shadow: Color = Color(0.06, 0.04, 0.03, 1.0)) -> void:
-	lbl.add_theme_font_size_override("font_size", sz)
+	lbl.add_theme_font_size_override("font_size", sz + 2)
 	lbl.add_theme_color_override("font_color", col)
 	lbl.add_theme_color_override("font_shadow_color", shadow)
 	lbl.add_theme_constant_override("shadow_offset_x", 2)

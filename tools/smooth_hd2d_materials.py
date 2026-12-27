@@ -18,23 +18,39 @@ TEX_DIR = "/Users/li/Desktop/Game1-/assets/textures"
 os.makedirs(TEX_DIR, exist_ok=True)
 
 
-def fbm_seamless(n: int, seed: int, freqs=(2, 4, 8, 16, 32)) -> np.ndarray:
+def _periodic_value_noise(n: int, freq: int, rng: np.random.Generator) -> np.ndarray:
+    """True 2D periodic tileable value noise with quintic C2 interpolation — ZERO diagonal stripes!"""
+    grid = rng.uniform(0.0, 1.0, (freq, freq)).astype(np.float32)
+    coords = np.linspace(0.0, float(freq), n, endpoint=False, dtype=np.float32)
+    ix = np.floor(coords).astype(np.int32)
+    fx = coords - ix
+    ux = fx * fx * fx * (fx * (fx * 6.0 - 15.0) + 10.0)
+    ix0 = ix % freq
+    ix1 = (ix0 + 1) % freq
+
+    c00 = grid[np.ix_(ix0, ix0)]
+    c10 = grid[np.ix_(ix0, ix1)]
+    c01 = grid[np.ix_(ix1, ix0)]
+    c11 = grid[np.ix_(ix1, ix1)]
+
+    top = c00 * (1.0 - ux[None, :]) + c10 * ux[None, :]
+    bot = c01 * (1.0 - ux[None, :]) + c11 * ux[None, :]
+    return top * (1.0 - ux[:, None]) + bot * ux[:, None]
+
+
+def fbm_seamless(n: int, seed: int, freqs=(4, 8, 16, 32)) -> np.ndarray:
+    """True multi-octave isotropic periodic FBM noise (100% tileable, zero plaid/directional banding!)."""
     rng = np.random.default_rng(seed)
-    y, x = np.mgrid[0:n, 0:n] / float(n)
     acc = np.zeros((n, n), dtype=np.float32)
-    amp = 0.5
+    amp = 1.0
+    total_amp = 0.0
     for f in freqs:
-        p1 = rng.uniform(0, math.tau)
-        p2 = rng.uniform(0, math.tau)
-        p3 = rng.uniform(0, math.tau)
-        p4 = rng.uniform(0, math.tau)
-        acc += amp * (
-            np.sin(x * math.tau * f + p1) * np.cos(y * math.tau * f + p2)
-            + 0.6 * np.sin((x + y) * math.tau * f + p3)
-            + 0.4 * np.cos((x - y) * math.tau * f + p4)
-        )
-        amp *= 0.52
-    return (acc - acc.min()) / max(1e-5, acc.max() - acc.min())
+        acc += amp * _periodic_value_noise(n, max(2, int(f)), rng)
+        total_amp += amp
+        amp *= 0.50
+    acc /= max(1e-5, total_amp)
+    lo, hi = np.percentile(acc, 2), np.percentile(acc, 98)
+    return np.clip((acc - lo) / max(1e-5, hi - lo), 0.0, 1.0)
 
 
 def seamless_blur(arr: np.ndarray, radius: float) -> np.ndarray:
@@ -83,39 +99,56 @@ def save_smooth_pbr(name: str, rgb: np.ndarray, hmap: np.ndarray, normal_strengt
 
 def gen_grass_suite():
     n = 512
-    f1 = fbm_seamless(n, 101, (2, 4, 8, 16))
-    f2 = fbm_seamless(n, 102, (6, 12, 24))
-    mix_v = f1 * 0.65 + f2 * 0.35
+    # Organic multi-scale highland meadow: warm olive-sage, clover pockets & soft sunlit earth dapples!
+    f_macro = fbm_seamless(n, 101, (3, 6, 12, 24))
+    f_med = fbm_seamless(n, 102, (8, 16, 32, 64))
+    f_warm = fbm_seamless(n, 103, (4, 9, 18))
+    mix_v = f_macro * 0.52 + f_med * 0.48
 
     rgb = np.zeros((n, n, 3), dtype=np.float32)
-    rgb[..., 0] = 52 + mix_v * 46
-    rgb[..., 1] = 74 + mix_v * 52
-    rgb[..., 2] = 38 + mix_v * 24
+    warm_w = np.clip((f_warm - 0.52) * 2.2, 0.0, 1.0)
+    rgb[..., 0] = (64.0 + mix_v * 34.0) * (1.0 - warm_w * 0.35) + (112.0 + mix_v * 26.0) * (warm_w * 0.35)
+    rgb[..., 1] = (86.0 + mix_v * 38.0) * (1.0 - warm_w * 0.25) + (108.0 + mix_v * 24.0) * (warm_w * 0.25)
+    rgb[..., 2] = (46.0 + mix_v * 18.0) * (1.0 - warm_w * 0.35) + (56.0 + mix_v * 14.0) * (warm_w * 0.35)
 
-    # Soft painterly grass brushstrokes (smooth, not noisy dots!)
-    rng = np.random.default_rng(101)
-    hmap = mix_v * 0.55 + 0.25
-    for _ in range(900):
+    # Organic painterly multi-directional grass tufts, clover & subtle wildflower specks!
+    rng = np.random.default_rng(109)
+    hmap = mix_v * 0.50 + 0.30
+    for _ in range(3000):
         px, py = int(rng.integers(0, n)), int(rng.integers(0, n))
-        ln = int(rng.integers(6, 14))
-        lean = float(rng.uniform(-0.35, 0.35))
-        bright = float(rng.uniform(0.92, 1.18))
+        ln = int(rng.integers(4, 10))
+        ang = float(rng.uniform(-0.85, 0.85))
+        shade = float(rng.uniform(0.84, 1.18))
+        is_warm = rng.random() < 0.24
+        col = np.array(
+            [118.0 * shade, 114.0 * shade, 60.0 * shade] if is_warm else [76.0 * shade, 108.0 * shade, 52.0 * shade],
+            dtype=np.float32,
+        )
         for k in range(ln):
-            yy = (py - k) % n
-            xx = int(px + k * lean) % n
             t = k / float(ln)
-            col = np.array([62 + t * 28, 92 + t * 34, 44 + t * 18]) * bright
-            rgb[yy, xx] = rgb[yy, xx] * 0.45 + col * 0.55
-            rgb[yy, (xx + 1) % n] = rgb[yy, (xx + 1) % n] * 0.65 + col * 0.35
-            hmap[yy, xx] = min(1.0, hmap[yy, xx] + 0.14 * t)
+            xx = int(round(px + math.sin(ang) * k * 0.7)) % n
+            yy = int(round(py - math.cos(ang) * k)) % n
+            blend = 0.42 * (1.0 - t * 0.45)
+            rgb[yy, xx] = rgb[yy, xx] * (1.0 - blend) + col * blend
+            hmap[yy, xx] = min(1.0, hmap[yy, xx] + 0.12 * (1.0 - t * 0.5))
 
-    save_smooth_pbr("grass_natural", rgb, hmap, normal_strength=0.95, blur_h=2.4)
+    # Tiny delicate cream/pale-gold clover & wildflower specks scattered organically
+    for _ in range(110):
+        fx, fy = int(rng.integers(0, n)), int(rng.integers(0, n))
+        fcol = np.array([196.0, 188.0, 146.0] if rng.random() < 0.68 else [182.0, 152.0, 104.0], dtype=np.float32)
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                if abs(dx) + abs(dy) <= 1:
+                    w = 0.45 if (dx == 0 and dy == 0) else 0.18
+                    rgb[(fy + dy) % n, (fx + dx) % n] = rgb[(fy + dy) % n, (fx + dx) % n] * (1.0 - w) + fcol * w
+
+    save_smooth_pbr("grass_natural", rgb, hmap, normal_strength=0.85, blur_h=2.0)
 
     rgb_tw = rgb.copy()
-    rgb_tw[..., 0] *= 0.74
-    rgb_tw[..., 1] *= 0.86
-    rgb_tw[..., 2] *= 1.06
-    save_smooth_pbr("grass_twilight", rgb_tw, hmap, normal_strength=0.95, blur_h=2.4)
+    rgb_tw[..., 0] *= 0.88
+    rgb_tw[..., 1] *= 0.94
+    rgb_tw[..., 2] *= 1.02
+    save_smooth_pbr("grass_twilight", rgb_tw, hmap, normal_strength=0.85, blur_h=2.0)
 
 
 def gen_earth_and_sand():

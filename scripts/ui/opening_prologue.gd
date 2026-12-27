@@ -49,7 +49,7 @@ func setup(theme_ref: Theme, font_ref: Font) -> void:
 	add_child(stage_clip)
 
 	_bg_rect = TextureRect.new()
-	_bg_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_bg_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_bg_rect.modulate = Color(0.96, 0.94, 0.90, 1.0)
 	_bg_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_bg_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
@@ -59,35 +59,35 @@ func setup(theme_ref: Theme, font_ref: Font) -> void:
 	# Dark subtle bottom edge gradient for readable top header
 	var top_bar := ColorRect.new()
 	top_bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	top_bar.offset_bottom = 42
+	top_bar.offset_bottom = 44
 	top_bar.color = Color(0.04, 0.04, 0.05, 1.0)
 	add_child(top_bar)
 
 	_chapter_lbl = Label.new()
 	_chapter_lbl.position = Vector2(28, 10)
-	_chapter_lbl.add_theme_font_size_override("font_size", 14)
+	_chapter_lbl.add_theme_font_size_override("font_size", 16)
 	_chapter_lbl.add_theme_color_override("font_color", Color(0.88, 0.78, 0.56))
 	add_child(_chapter_lbl)
 
 	_title_lbl = Label.new()
 	_title_lbl.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_title_lbl.offset_left = -240
-	_title_lbl.offset_right = 240
-	_title_lbl.offset_top = 8
-	_title_lbl.offset_bottom = 36
+	_title_lbl.offset_left = -260
+	_title_lbl.offset_right = 260
+	_title_lbl.offset_top = 6
+	_title_lbl.offset_bottom = 38
 	_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title_lbl.add_theme_font_size_override("font_size", 18)
+	_title_lbl.add_theme_font_size_override("font_size", 22)
 	_title_lbl.add_theme_color_override("font_color", Color(0.98, 0.92, 0.76))
 	add_child(_title_lbl)
 
 	_skip_btn = Button.new()
 	_skip_btn.text = "跳过序幕 [Esc]"
 	_skip_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_skip_btn.offset_left = -168
+	_skip_btn.offset_left = -182
 	_skip_btn.offset_right = -20
 	_skip_btn.offset_top = 6
-	_skip_btn.offset_bottom = 36
-	_skip_btn.add_theme_font_size_override("font_size", 13)
+	_skip_btn.offset_bottom = 38
+	_skip_btn.add_theme_font_size_override("font_size", 15)
 	_skip_btn.add_theme_color_override("font_color", Color(0.92, 0.86, 0.72))
 	_skip_btn.flat = true
 	_skip_btn.pressed.connect(_finish_prologue)
@@ -125,10 +125,10 @@ func setup(theme_ref: Theme, font_ref: Font) -> void:
 	_portrait_frame.add_child(_portrait_rect)
 
 	_caption_lbl = Label.new()
-	_caption_lbl.position = Vector2(30, 20)
-	_caption_lbl.size = Vector2(860, 82)
+	_caption_lbl.position = Vector2(30, 16)
+	_caption_lbl.size = Vector2(860, 88)
 	_caption_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_caption_lbl.add_theme_font_size_override("font_size", 17)
+	_caption_lbl.add_theme_font_size_override("font_size", 20)
 	_caption_lbl.add_theme_color_override("font_color", Color(0.97, 0.94, 0.86))
 	_caption_lbl.add_theme_color_override("font_shadow_color", Color(0.05, 0.04, 0.03, 1.0))
 	_caption_lbl.add_theme_constant_override("shadow_offset_x", 2)
@@ -136,10 +136,10 @@ func setup(theme_ref: Theme, font_ref: Font) -> void:
 	_caption_frame.add_child(_caption_lbl)
 
 	_hint_lbl = Label.new()
-	_hint_lbl.position = Vector2(680, 104)
-	_hint_lbl.size = Vector2(214, 22)
+	_hint_lbl.position = Vector2(640, 106)
+	_hint_lbl.size = Vector2(254, 24)
 	_hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_hint_lbl.add_theme_font_size_override("font_size", 12)
+	_hint_lbl.add_theme_font_size_override("font_size", 14)
 	_hint_lbl.add_theme_color_override("font_color", Color(0.88, 0.78, 0.56))
 	_caption_frame.add_child(_hint_lbl)
 
@@ -239,19 +239,15 @@ func _show_slide(i: int) -> void:
 	var ipath: String = str(s["image"])
 	if ResourceLoader.exists(ipath):
 		_bg_rect.texture = load(ipath)
-		# Crisp Ken Burns subtle slow zoom & pan
+		# Rock-steady gallery framing (no sub-pixel pan/zoom jitter on fine charcoal hatching!)
 		if _pan_tween and _pan_tween.is_valid():
 			_pan_tween.kill()
-		_bg_rect.pivot_offset = Vector2(640, 250)
-		_bg_rect.scale = Vector2(1.02, 1.02)
-		_bg_rect.position = Vector2(0, 0)
-		_pan_tween = create_tween().set_parallel(true)
-		_pan_tween.tween_property(_bg_rect, "scale", Vector2(1.10, 1.10), 9.0).set_trans(Tween.TRANS_SINE)
-		_pan_tween.tween_property(_bg_rect, "position", Vector2(-18 if i % 2 == 0 else 18, -8), 9.0).set_trans(Tween.TRANS_SINE)
+		_bg_rect.scale = Vector2.ONE
+		_bg_rect.position = Vector2.ZERO
 
-	_fade_veil.color.a = 0.75
+	_fade_veil.color.a = 0.72
 	var ftw := create_tween()
-	ftw.tween_property(_fade_veil, "color:a", 0.0, 0.35)
+	ftw.tween_property(_fade_veil, "color:a", 0.0, 0.42).set_trans(Tween.TRANS_SINE)
 
 
 func _advance() -> void:

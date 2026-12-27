@@ -287,6 +287,9 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/timber_road_gate.glb", Vector3(0.0, 0.0, 75.0), 0.0, Vector3.ONE, Vector3(7.2, 4.0, 1.2))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_quarry_cabin.glb", Vector3(82.5, 0.0, -7.2), -20.0, Vector3(0.90, 0.90, 0.90), Vector3(4.5, 4.2, 3.5))
 
+	# Full 360-Degree Distant Alpine Mountain Range, Forested Foothills & Regional Horizon Landmarks!
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/distant_valley_panorama.glb", Vector3.ZERO, 0.0, Vector3.ONE)
+
 	# Rich Natural Perimeter (Dense Multi-Row Forest Belts, Rocky Cliffs & Organic Boulders — ZERO Floating Edges!)
 	_build_natural_perimeter()
 	_scatter_forest_trees()
