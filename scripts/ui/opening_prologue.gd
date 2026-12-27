@@ -49,7 +49,8 @@ func setup(theme_ref: Theme, font_ref: Font) -> void:
 	add_child(stage_clip)
 
 	_bg_rect = TextureRect.new()
-	_bg_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_bg_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_bg_rect.modulate = Color(0.96, 0.94, 0.90, 1.0)
 	_bg_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_bg_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_bg_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -154,7 +155,7 @@ func play_for_protagonist(pid: String) -> void:
 		{
 			"chapter": "序幕  一 / 四",
 			"title": "灰 水 流 域",
-			"image": "res://assets/ui/map_province.png",
+			"image": "res://assets/ui/cg_basin_overview.png",
 			"portrait": "",
 			"text": "灰水河从西山白石矿场奔涌而下，在中游桤木谷的百年石闸前滞留回湾，再经灰水渡口注入东境海湾。三年前起，河谷低洼处的穷人陆续咳血起白痂，主教城传言那是修道院假神迹招来的天谴。"
 		},
@@ -179,7 +180,7 @@ func play_for_protagonist(pid: String) -> void:
 			_slides.append({
 				"chapter": "序幕  四 / 四  莱拉篇",
 				"title": "灰水渡口  修灯巷",
-				"image": "res://assets/ui/map_greywater_port.png",
+				"image": "res://assets/ui/cg_basin_overview.png",
 				"portrait": "res://assets/portraits/lyra.png",
 				"text": "灰水渡口雾气未散。师父科林卧病在床，师兄加文又企图出卖铺子。二十岁的修灯学徒莱拉提上旧铜油灯：趁官兵封谷之前，她必须保住师父的铺子、北上讨回那笔六十枚银币的硝油欠账。"
 			})
@@ -203,7 +204,7 @@ func play_for_protagonist(pid: String) -> void:
 			_slides.append({
 				"chapter": "序幕  四 / 四  老奥林篇",
 				"title": "白石矿场  外围工棚",
-				"image": "res://assets/ui/map_white_stone_quarry.png",
+				"image": "res://assets/ui/cg_solstice_dusk.png",
 				"portrait": "res://assets/portraits/orin.png",
 				"text": "西山寒风卷着细白石粉掠过矿坑。老水利机械匠奥林被矿监哈尔收走了腰牌，袖口还沾着从抽水泵叶轮里抠出的灰白矿泥——那玩意儿，跟桤木谷暗渠底下淤了三年的毒泥一模一样。"
 			})

@@ -169,8 +169,8 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 		[Vector3(-31.0, 0.0, -32.0), 0.0], [Vector3(-25.0, 0.0, -32.0), 0.0], [Vector3(-19.0, 0.0, -32.0), 0.0],
 		[Vector3(-36.0, 0.0, -26.0), 90.0], [Vector3(-36.0, 0.0, -20.0), 90.0],
 		[Vector3(-14.0, 0.0, -26.0), 90.0], [Vector3(-14.0, 0.0, -20.0), 90.0],
-		# Priory back cliff parapet walls
-		[Vector3(22.0, 1.4, -43.5), 0.0], [Vector3(28.0, 2.8, -42.0), 0.0], [Vector3(34.0, 2.8, -42.0), 0.0], [Vector3(40.0, 2.8, -42.0), 0.0],
+		# Priory west cliff parapet wall (center-front open to the monumental North Cliff Bastion arches!)
+		[Vector3(21.5, 1.4, -43.5), 0.0],
 	]:
 		HD2DSceneHelper.spawn_glb(self, "res://assets/models/stone_wall_seg.glb", wdef[0], wdef[1], Vector3.ONE, Vector3(6.0, 2.4, 0.8) if wdef[1] == 0.0 else Vector3(0.8, 2.4, 6.0))
 
@@ -239,14 +239,22 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 	]:
 		HD2DSceneHelper.spawn_glb(self, "res://assets/models/grave_cluster.glb", gp, randf_range(-18.0, 18.0), Vector3.ONE)
 
-	# District 10: North-East Two-Tier Priory Courtyard (+1.4m) & Monumental Rose-Window Abbey Summit (+2.8m!)
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/priory_rose_abbey.glb", Vector3(33.5, 2.8, -38.2), -10.0, Vector3(1.12, 1.12, 1.12), Vector3(11.0, 14.0, 10.0))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/bush_cluster.glb", Vector3(26.5, 2.82, -33.2), 20.0, Vector3.ONE * 1.15)
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/bush_cluster.glb", Vector3(40.2, 2.82, -33.6), -35.0, Vector3.ONE * 1.15)
+	# District 10: North-East Priory Courtyard (+1.4m/+2.8m) beneath the TOWERING SHEER NORTH CLIFF & ROSE ABBEY!
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/north_cliff_crag.glb", Vector3(33.5, 2.55, -50.8), -12.0, Vector3(1.18, 1.12, 1.18), Vector3(18.0, 8.0, 14.0))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/priory_rose_abbey.glb", Vector3(33.5, 9.45, -50.8), -12.0, Vector3(1.18, 1.18, 1.18))
+	# Wind-swept pines & boulders clinging dramatically to the sheer North Cliff ledges!
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/tree_autumn.glb", Vector3(20.0, 6.2, -47.2), 25.0, Vector3.ONE * 1.15)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/tree_emerald.glb", Vector3(47.2, 6.0, -46.8), -30.0, Vector3.ONE * 1.20)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/bush_cluster.glb", Vector3(24.5, 2.82, -37.2), 20.0, Vector3.ONE * 1.15)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/bush_cluster.glb", Vector3(41.5, 2.82, -37.4), -35.0, Vector3.ONE * 1.15)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_priory_hall.glb", Vector3(38.0, 1.4, -19.5), -20.0, Vector3(0.84, 0.84, 0.84), Vector3(4.8, 4.5, 3.8))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_priory_hall.glb", Vector3(19.5, 1.4, -36.5), 18.0, Vector3(0.82, 0.82, 0.82), Vector3(4.6, 4.4, 3.6))
-	_add_flicker_light(Vector3(32.5, 9.6, -29.5), Color(1.0, 0.76, 0.42), 5.2, 22.0)
-	_add_flicker_light(Vector3(36.0, 14.8, -32.0), Color(0.95, 0.74, 0.44), 4.2, 20.0)
+	# Dramatic Architectural Uplighting bathing the sheer North Cliff bastion, Rose Window & Twin Gothic Spires!
+	_add_flicker_light(Vector3(31.8, 14.8, -41.2), Color(1.0, 0.80, 0.48), 10.5, 36.0)
+	_add_flicker_light(Vector3(35.5, 24.5, -43.0), Color(0.96, 0.82, 0.56), 9.2, 38.0)
+	_add_flicker_light(Vector3(24.0, 11.2, -42.2), Color(1.0, 0.68, 0.30), 6.2, 22.0)
+	_add_flicker_light(Vector3(42.5, 11.2, -43.5), Color(1.0, 0.68, 0.30), 6.2, 22.0)
+	_add_flicker_light(Vector3(32.5, 6.2, -39.5), Color(1.0, 0.76, 0.42), 5.6, 22.0)
 
 	# District 11: North Bank Village Cluster & Deep Northwood Avenue
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_herbalist.glb", Vector3(-8.5, 0.0, -6.5), 14.0, Vector3(0.92, 0.92, 0.92), Vector3(4.6, 4.4, 3.6))
