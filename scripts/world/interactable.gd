@@ -20,60 +20,50 @@ var _brazier_light: OmniLight3D
 var _brazier_flame: MeshInstance3D
 var _brazier_particles: GPUParticles3D
 var _sprite: Sprite3D
-var _npc_model: Node3D
 var _prompt_label: Label3D
 var _gate_body: Node3D
 var _gate_unlock_min_x: float = 0.0
 var _time: float = 0.0
 
 
-static func _resolve_npc_glb(npc_name: String) -> String:
-	if "莱拉" in npc_name:
-		return "res://assets/models/npc_lyra.glb"
-	if "艾达" in npc_name:
-		return "res://assets/models/npc_ada.glb"
-	if "维尔" in npc_name:
-		return "res://assets/models/npc_vael.glb"
-	if "奥林" in npc_name:
-		return "res://assets/models/npc_orin.glb"
-	if "玛莎" in npc_name:
-		return "res://assets/models/npc_martha.glb"
-	if "格雷格" in npc_name:
-		return "res://assets/models/npc_greg.glb"
-	if "巴尔多" in npc_name:
-		return "res://assets/models/npc_baldo.glb"
-	if "马尔科" in npc_name:
-		return "res://assets/models/npc_marco.glb"
-	if "阿格尼丝" in npc_name:
-		return "res://assets/models/npc_agnes.glb"
-	if "罗德" in npc_name:
-		return "res://assets/models/npc_roderick.glb"
-	if "托比" in npc_name:
-		return "res://assets/models/npc_toby.glb"
-	if "凯勒" in npc_name or "罗兰" in npc_name:
-		return "res://assets/models/npc_keller.glb"
-	if "尤里" in npc_name:
-		return "res://assets/models/npc_yuri.glb"
-	if "巴克" in npc_name:
-		return "res://assets/models/npc_buck.glb"
-	if "霍克" in npc_name:
-		return "res://assets/models/npc_hawk.glb"
-	if "小雀" in npc_name:
-		return "res://assets/models/npc_sparrow.glb"
-	if "皮特" in npc_name:
-		return "res://assets/models/npc_pete.glb"
-	return "res://assets/models/npc_sebastian.glb"
-
-
-func setup_npc(npc_name: String, _frame_index: int, lines: Array[String], _sheet_path: String = "res://assets/sprites/npcs.png", cb: Callable = Callable()) -> void:
+func setup_npc(npc_name: String, frame_index: int, lines: Array[String], sheet_path: String = "res://assets/sprites/npcs.png", cb: Callable = Callable()) -> void:
 	kind = Kind.NPC
 	display_name = npc_name
 	prompt_text = "[E] 与 " + npc_name + " 对话"
 	dialogue_lines = lines
 	on_interact_cb = cb
 
-	var glb_path := _resolve_npc_glb(npc_name)
-	_npc_model = HD2DSceneHelper.spawn_glb(self, glb_path, Vector3.ZERO, 0.0, Vector3.ONE, Vector3(0.7, 1.7, 0.7))
+	_sprite = Sprite3D.new()
+	_sprite.texture = load(sheet_path)
+	_sprite.hframes = 3
+	_sprite.vframes = 1
+	_sprite.frame = clampi(frame_index, 0, 2)
+	_sprite.pixel_size = 0.044
+	_sprite.centered = false
+	_sprite.offset = Vector2(-28, 0)
+	_sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	_sprite.shaded = true
+	_sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	_sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	add_child(_sprite)
+
+	# Soft grounded contact shadow disc so HD-2D sprites feel firmly planted on 3D ground
+	var sh := MeshInstance3D.new()
+	var sm := CylinderMesh.new()
+	sm.top_radius = 0.44
+	sm.bottom_radius = 0.44
+	sm.height = 0.02
+	sm.radial_segments = 14
+	var smat := StandardMaterial3D.new()
+	smat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	smat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	smat.albedo_color = Color(0.05, 0.04, 0.04, 0.34)
+	sm.material = smat
+	sh.mesh = sm
+	sh.position = Vector3(0.0, 0.02, 0.0)
+	add_child(sh)
+
 	_build_prompt(2.35)
 
 
@@ -414,16 +404,6 @@ func _process(delta: float) -> void:
 	_time += delta
 	if _sprite:
 		_sprite.position.y = sin(_time * 2.4 + global_position.x) * 0.03
-	if _npc_model and is_instance_valid(_npc_model):
-		var breath := 1.0 + sin(_time * 2.2 + global_position.x) * 0.015
-		_npc_model.scale = Vector3(1.0, breath, 1.0)
-		var pl := get_tree().get_first_node_in_group("player") as Node3D
-		if pl and pl.is_inside_tree() and is_inside_tree():
-			var d := pl.global_position - global_position
-			d.y = 0.0
-			if d.length() < 6.5 and d.length() > 0.2:
-				var target_yaw := atan2(d.x, d.z)
-				_npc_model.rotation.y = lerp_angle(_npc_model.rotation.y, target_yaw, clampf(delta * 5.0, 0.0, 1.0))
 	if kind == Kind.BRAZIER and _brazier_flame and _is_lit:
 		_brazier_flame.scale = Vector3.ONE * (1.0 + sin(_time * 8.0) * 0.12)
 		_brazier_light.light_energy = 3.5 + sin(_time * 6.5) * 0.45
