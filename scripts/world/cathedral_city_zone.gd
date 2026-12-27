@@ -15,9 +15,14 @@ var _is_night: bool = false
 var _time: float = 0.0
 var _lantern_lights: Array[OmniLight3D] = []
 var _west_gate_blocker: StaticBody3D
+var _cam: HD2DCamera
+var _valentin_npc: WorldInteractable
+var _marco_boss_active: bool = false
+var _valentin_boss_active: bool = false
 
 
 func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "west_gate") -> void:
+	_cam = cam
 	_is_night = GameManager.is_night
 	GameManager.unlock_waypoint("city", "圣多马西门车马驿路标")
 	HD2DSceneHelper.create_hd2d_environment(self, false, _is_night)
@@ -174,7 +179,8 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "w
 	_spawn_npc(Vector3(24.0, 1.48, -28.0), "圣堂裁判官卡西乌斯", 1, [], "res://assets/sprites/npcs_cathedral.png", _on_cassius_talk)
 
 	# Tier 2: Financial Wing Valentin, Sealed Purge Order Desk (M7), & Winter Solstice Tribunal Lectern (M8!)
-	_spawn_npc(Vector3(60.5, 2.88, 14.0), "财务大司铎范伦丁", 0, [], "res://assets/sprites/npcs_cathedral.png", _on_valentin_talk)
+	if not GameManager.world_flags.get("boss_valentin_defeated", false):
+		_valentin_npc = _spawn_npc(Vector3(60.5, 2.88, 14.0), "财务大司铎范伦丁", 0, [], "res://assets/sprites/npcs_cathedral.png", _on_valentin_talk)
 	_spawn_clue(Vector3(64.0, 2.88, 20.5), "valentin_desk", "财务官邸加密公文匣", [], Color(0.98, 0.45, 0.42), _on_valentin_desk)
 	_spawn_custom(Vector3(52.0, 2.88, -10.0), "冬至教区公审高台", "开启冬至摊牌与终局抉择", _on_solstice_tribunal, Color(1.0, 0.88, 0.42))
 
@@ -322,14 +328,42 @@ func _on_valentin_desk() -> void:
 		GameManager.record_clue("valentin_sealed_order", "范伦丁亲笔封谷灭口密令")
 		GameManager.update_quest("city_valentin_order", "撬开财务侧翼加密公文匣，截获范伦丁写给副执事马尔科的亲笔密令：『冬至前清掉哑童与知情者，若审讯生变即炸东侧石闸淹谷毁证。』", "completed")
 		GameManager.advance_world_stage(4)
-		GameManager.start_dialogue("财务官邸加密公文匣", [
-			"你拨开暗铜锁扣，抽出底格压着的一封火漆副本——正是范伦丁亲笔发给马尔科的密令！",
-			"『马提亚已除，余下哑童与矿场逃工务必在冬至前清净。若卡西乌斯起疑，即刻引爆桤木谷东侧百年石闸，以冬汛溃堤结案。』"
-		])
+		if not GameManager.world_flags.get("boss_marco_defeated", false) and not _marco_boss_active:
+			_marco_boss_active = true
+			var cb_ambush := func():
+				var boss := HumanoidBoss.new()
+				boss.setup(HumanoidBoss.BossKind.MARCO, Vector3(58.0, 3.15, 16.0), _cam, 18.0)
+				boss.defeated.connect(_on_marco_boss_defeated)
+				add_child(boss)
+				GameManager.toast_requested.emit("主教城区域 Boss 战：副执事马尔科拔出三棱细银锥截杀灭口！")
+			GameManager.start_dialogue_with_choices("财务官邸加密公文匣", [
+				"你拨开暗铜锁扣，抽出底格压着的一封火漆副本——正是范伦丁亲笔发给马尔科的密令！",
+				"『马提亚已除，余下哑童与矿场逃工务必在冬至前清净。若卡西乌斯起疑，即刻引爆桤木谷东侧百年石闸，以冬汛溃堤结案。』",
+				"（走廊石柱后忽地闪出黑袍身影，寒光直逼后颈——正是杀害马提亚的副执事马尔科！）『翻到这封信的人，没一个活着走出东崖。』"
+			], [
+				{"label": "迎战副执事马尔科（主教城小 Boss）", "callback": cb_ambush}
+			])
+		else:
+			GameManager.start_dialogue("财务官邸加密公文匣", [
+				"你拨开暗铜锁扣，抽出底格压着的一封火漆副本——正是范伦丁亲笔发给马尔科的密令！",
+				"『马提亚已除，余下哑童与矿场逃工务必在冬至前清净。若卡西乌斯起疑，即刻引爆桤木谷东侧百年石闸，以冬汛溃堤结案。』"
+			])
 	else:
 		GameManager.start_dialogue("财务官邸加密公文匣", [
 			"大白天财务官邸人来人往，匣子也上了暗锁。等天黑趁夜潜入、带艾达查验或拿暗渠撬棍再来开吧。"
 		])
+
+
+func _on_marco_boss_defeated(_boss_kind: int) -> void:
+	_marco_boss_active = false
+	GameManager.world_flags["boss_marco_defeated"] = true
+	GameManager.record_clue("marco_stiletto", "副执事的三棱细银锥凶器")
+	GameManager.add_item("silver_stiletto", 1)
+	GameManager.add_silver(50)
+	AudioManager.play_bgm("bgm_city")
+	GameManager.start_dialogue("副执事马尔科", [
+		"（染血的三棱细银锥当啷落地，马尔科跪倒在石阶旁冷笑）……你以为抓了我，范伦丁大人就会束手就擒？他袍子底下藏着从白石晶窟采回来的原初圣晶……冬至高台上，你们谁都压不住他！"
+	])
 
 
 func _on_valentin_talk() -> void:
@@ -382,6 +416,9 @@ func _on_cassius_talk() -> void:
 
 
 func _on_solstice_tribunal() -> void:
+	if _valentin_boss_active:
+		GameManager.toast_requested.emit("范伦丁已在教堂广场发狂，必须先将他彻底击倒！")
+		return
 	var ev := GameManager.get_core_evidence_list().size()
 	var wits := GameManager.get_surviving_witnesses()
 	var req := 3 if GameManager.world_flags.get("cassius_trust_high", false) else 4
@@ -389,14 +426,62 @@ func _on_solstice_tribunal() -> void:
 		ev, req, wits.size(), GameManager.valves_closed.size(),
 		"已击倒" if GameManager.boss_defeated else "未击倒"
 	]
+	var cb_trial := func():
+		if GameManager.can_win_public_trial() and not GameManager.world_flags.get("boss_valentin_defeated", false):
+			_trigger_valentin_final_boss_intro()
+		else:
+			GameManager.evaluate_and_trigger_ending("trial")
 	GameManager.start_dialogue_with_choices("冬至教区公审高台", [
 		"圣多马大教堂的冬至钟声已经敲响，卡西乌斯与范伦丁分列石阶两侧，全城百姓与灰水流域代表正盯着你手中的卷宗。",
 		status_line
 	], [
-		{"label": "登台公审：摊开铁证与证人，当众揭发范伦丁与马尔科", "callback": func(): GameManager.evaluate_and_trigger_ending("trial")},
+		{"label": "登台公审：摊开铁证与证人，当众揭发范伦丁与马尔科", "callback": cb_trial},
 		{"label": "孤勇破局：趁乱毁掉北林古坛青铜像，连夜护送河谷活口撤离", "callback": func(): GameManager.evaluate_and_trigger_ending("burn_sanctum")},
 		{"label": "暗中妥协：收下范伦丁的黑金与免究文书保命", "callback": func(): GameManager.evaluate_and_trigger_ending("deal")},
 		{"label": "各走各路：只顾自身脱身，任由大审草草结案", "callback": func(): GameManager.evaluate_and_trigger_ending("walk_away")},
+	])
+
+
+func _trigger_valentin_final_boss_intro() -> void:
+	var cb_fight := func():
+		_spawn_valentin_final_boss(false)
+	GameManager.start_dialogue_with_choices("冬至公审大逆转", [
+		"你当众摊开染毒矿渣、十一年硝油底账、矿场真名录与封谷灭口密令，活口证人依次指证——大教堂前哗然沸腾！",
+		"卡西乌斯铁青着脸拍案起身：『证据确凿！剥夺范伦丁财务大司铎印绶，圣堂卫队立刻拿人！』",
+		"（退无可退的范伦丁突然放声狂笑，撕开红袍露出胸口嵌着苍白毒晶的黄金圣匣，举起镶晶权杖）『靠几张破纸就想审判我？既然你们想看白石矿窟里的神迹——我就让整座圣多马广场亲眼见识一下！』"
+	], [
+		{"label": "拔刃迎击！最终 Boss 战：财务大司铎范伦丁", "callback": cb_fight}
+	])
+
+
+func _spawn_valentin_final_boss(start_in_abomination_p2: bool = false) -> HumanoidBoss:
+	_valentin_boss_active = true
+	if _valentin_npc and is_instance_valid(_valentin_npc):
+		_valentin_npc.queue_free()
+		_valentin_npc = null
+	var boss := HumanoidBoss.new()
+	boss.setup(HumanoidBoss.BossKind.VALENTIN, Vector3(54.0, 3.15, -15.0), _cam, 20.0)
+	boss.defeated.connect(_on_valentin_final_boss_defeated)
+	add_child(boss)
+	if start_in_abomination_p2:
+		boss.hp = boss.max_hp * 0.48
+		boss.trigger_abomination_mutation()
+	else:
+		GameManager.toast_requested.emit("最终决战：财务大司铎范伦丁（半血后将触发白蚀异形变异！）")
+	return boss
+
+
+func _on_valentin_final_boss_defeated(_boss_kind: int) -> void:
+	_valentin_boss_active = false
+	GameManager.world_flags["boss_valentin_defeated"] = true
+	AudioManager.play_bgm("bgm_city")
+	var cb_ending_a := func():
+		GameManager.evaluate_and_trigger_ending("trial")
+	GameManager.start_dialogue_with_choices("圣堂裁判官卡西乌斯", [
+		"（随着最后一声裂响，苍白的晶体圣骸崩解为漫天灰白尘埃，大教堂广场陷入片刻死寂，随即爆发出震天的欢呼）",
+		"『连他自己都被白石晶毒吞噬成了这副怪物模样……全城百姓亲眼所见，再无人能替财务司掩盖半句。灰水河谷的公道，你亲手赢回来了！』"
+	], [
+		{"label": "迎接结局 A：灰水公审", "callback": cb_ending_a}
 	])
 
 
@@ -457,12 +542,13 @@ func _build_city_perimeter() -> void:
 		HD2DSceneHelper.spawn_glb(self, "res://assets/models/boulder_cluster.glb", bp, rng.randf_range(0.0, 360.0), Vector3.ONE * rng.randf_range(0.85, 1.3))
 
 
-func _spawn_npc(pos: Vector3, npc_name: String, frame_idx: int, lines: Array[String], sheet_path: String, cb: Callable = Callable()) -> void:
+func _spawn_npc(pos: Vector3, npc_name: String, frame_idx: int, lines: Array[String], sheet_path: String, cb: Callable = Callable()) -> WorldInteractable:
 	var n := WorldInteractable.new()
 	n.position = pos
 	n.add_to_group("interactables")
 	add_child(n)
 	n.setup_npc(npc_name, frame_idx, lines, sheet_path, cb)
+	return n
 
 
 func _spawn_custom(pos: Vector3, title_text: String, prompt: String, cb: Callable, glow_col: Color) -> void:

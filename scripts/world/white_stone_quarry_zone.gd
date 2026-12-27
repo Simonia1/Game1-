@@ -13,9 +13,13 @@ var _is_night: bool = false
 var _time: float = 0.0
 var _lantern_lights: Array[OmniLight3D] = []
 var _gate_blocker: StaticBody3D
+var _cam: HD2DCamera
+var _hal_npc: WorldInteractable
+var _hal_boss_active: bool = false
 
 
 func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "east_gate") -> void:
+	_cam = cam
 	_is_night = GameManager.is_night
 	GameManager.unlock_waypoint("quarry", "白石矿场骡车坪路标")
 	HD2DSceneHelper.create_hd2d_environment(self, false, _is_night)
@@ -162,7 +166,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "e
 	_spawn_custom(Vector3(48.0, 0.08, 12.5), "排泥暗沟石板", "检查排泥暗沟（可绕过铁链关）", _on_drainage_bypass, Color(0.42, 0.88, 0.96))
 
 	# Foreman Hal (M6)
-	_spawn_npc(Vector3(4.5, 0.08, 40.5), "老监工哈尔", 2, [], "res://assets/sprites/npcs_port_quarry.png", _on_hal_talk)
+	_hal_npc = _spawn_npc(Vector3(4.5, 0.08, 40.5), "老监工哈尔", 2, [], "res://assets/sprites/npcs_port_quarry.png", _on_hal_talk)
 	# Locked Tool Kiln Survivor (S8)
 	_spawn_npc(Vector3(-27.0, 0.08, 35.5), "被关押的塌方矿工", 1, [], "res://assets/sprites/npcs_fringe.png", _on_trapped_miner_talk)
 
@@ -315,13 +319,17 @@ func _on_hal_talk() -> void:
 		return
 	var has_leverage: bool = bool(GameManager.world_flags.get("quarry_survivor_freed", false)) or GameManager.clues_found.has("settling_pond_proof") or GameManager.selected_protagonist_id == "ada" or GameManager.is_member_in_party("ada")
 	var cb_press := func():
-		GameManager.record_clue("hal_secret_roster", "白石矿场真死伤名录与七人护矿队调令存根")
-		GameManager.update_quest("quarry_archive", "拿山后沉降池与塌方活口当面逼问，老监工哈尔被迫交出私藏保命的真死伤名录与七名护矿兵调令存根。", "completed")
-		GameManager.advance_world_stage(3)
-		GameManager.start_dialogue("老监工哈尔", [
-			"（他脸色刷地白了，手里的铁镐滑落在地）连山后沉降池和工具窑都被你翻出来了……",
-			"行，我不替范伦丁背这个死罪！这本真死伤名录和三年前七名护矿兵调令存根是我留着保命的底牌，全给你！你扳得倒范伦丁，我才能活！"
-		])
+		if _hal_boss_active:
+			return
+		_hal_boss_active = true
+		if _hal_npc and is_instance_valid(_hal_npc):
+			_hal_npc.queue_free()
+			_hal_npc = null
+		var boss := HumanoidBoss.new()
+		boss.setup(HumanoidBoss.BossKind.HAL, Vector3(4.5, 0.35, 39.0), _cam, 18.0)
+		boss.defeated.connect(_on_hal_boss_defeated)
+		add_child(boss)
+		GameManager.toast_requested.emit("矿场区域 Boss 战：矿监哈尔抄起沉铁矿镐企图杀人灭口！")
 	var cb_buy := func():
 		if GameManager.spend_silver(50):
 			GameManager.record_clue("hal_secret_roster", "白石矿场真死伤名录与七人护矿队调令存根")
@@ -331,9 +339,25 @@ func _on_hal_talk() -> void:
 	GameManager.start_dialogue_with_choices("老监工哈尔", [
 		"闲杂人等少在矿场哨所转悠！老奥林那老家伙前几天修泵多看了一眼，我都收了他腰牌。你又想打听什么？"
 	], [
-		{"label": "摊出沉降池 / 塌方活口或审计公文逼交真账", "disabled": not has_leverage, "callback": cb_press},
+		{"label": "摊出沉降池 / 塌方活口或审计公文逼交真账（开战：小 Boss 矿监哈尔）", "disabled": not has_leverage, "callback": cb_press},
 		{"label": "出 50 银币私下买下他的保命底账", "disabled": GameManager.silver_coins < 50, "callback": cb_buy},
 		{"label": "先去北崖沉降池或工具窑摸底", "callback": Callable()}
+	])
+
+
+func _on_hal_boss_defeated(_boss_kind: int) -> void:
+	_hal_boss_active = false
+	GameManager.world_flags["boss_hal_defeated"] = true
+	GameManager.record_clue("hal_secret_roster", "白石矿场真死伤名录与七人护矿队调令存根")
+	GameManager.add_silver(40)
+	GameManager.add_item("lime_tonic", 2)
+	GameManager.update_quest("quarry_archive", "在矿场哨所前击溃企图灭口的矿监哈尔，缴获他私藏保命的真死伤名录与七名护矿兵调令存根。", "completed")
+	GameManager.advance_world_stage(3)
+	AudioManager.play_bgm("bgm_quarry")
+	_hal_npc = _spawn_npc(Vector3(4.5, 0.08, 40.5), "老监工哈尔", 2, [], "res://assets/sprites/npcs_port_quarry.png", _on_hal_talk)
+	GameManager.start_dialogue("老监工哈尔", [
+		"（沉铁矿镐脱手砸在碎石地上，哈尔喘着粗气举起双手）别打了……我不替范伦丁背这个死罪！",
+		"这本真死伤名录和三年前七名护矿兵调令存根全给你！你扳得倒圣多马大教堂那位大司铎，我才能活！"
 	])
 
 
@@ -423,12 +447,13 @@ func _scatter_quarry_details() -> void:
 			add_child(sp)
 
 
-func _spawn_npc(pos: Vector3, npc_name: String, frame_idx: int, lines: Array[String], sheet_path: String, cb: Callable = Callable()) -> void:
+func _spawn_npc(pos: Vector3, npc_name: String, frame_idx: int, lines: Array[String], sheet_path: String, cb: Callable = Callable()) -> WorldInteractable:
 	var n := WorldInteractable.new()
 	n.position = pos
 	n.add_to_group("interactables")
 	add_child(n)
 	n.setup_npc(npc_name, frame_idx, lines, sheet_path, cb)
+	return n
 
 
 func _spawn_custom(pos: Vector3, title_text: String, prompt: String, cb: Callable, glow_col: Color) -> void:

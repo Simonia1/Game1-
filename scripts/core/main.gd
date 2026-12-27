@@ -43,6 +43,7 @@ func _ready() -> void:
 	var start_time := ""
 	var start_pov := "lyra"
 	var start_ending := ""
+	var boss_qa := ""
 	var screenshot_path := ""
 	var run_regression := false
 	for arg in OS.get_cmdline_user_args():
@@ -60,6 +61,8 @@ func _ready() -> void:
 			start_pov = arg.trim_prefix("--pov=")
 		elif arg.begins_with("--ending="):
 			start_ending = arg.trim_prefix("--ending=")
+		elif arg.begins_with("--boss-qa="):
+			boss_qa = arg.trim_prefix("--boss-qa=")
 		elif arg.begins_with("--screenshot="):
 			screenshot_path = arg.trim_prefix("--screenshot=")
 
@@ -86,6 +89,11 @@ func _ready() -> void:
 		_camera.set_title_showcase(false)
 		_load_zone(start_zone, start_spawn)
 		_hud.hide_title_immediately()
+		if boss_qa == "valentin_p2" and start_zone == "city":
+			var city_node := _zone_holder.get_node_or_null("CathedralCity") as CathedralCityZone
+			if city_node:
+				_player.global_position = Vector3(50.0, 3.15, -7.5)
+				city_node._spawn_valentin_final_boss(true)
 		if start_ending != "":
 			GameManager.trigger_ending(start_ending)
 		elif start_menu == "prologue":

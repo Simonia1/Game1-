@@ -18,9 +18,13 @@ var _time: float = 0.0
 var _ships: Array[Node3D] = []
 var _lantern_lights: Array[OmniLight3D] = []
 var _beacon_light: OmniLight3D
+var _cam: HD2DCamera
+var _gavin_npc: WorldInteractable
+var _gavin_boss_active: bool = false
 
 
 func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "west_road") -> void:
+	_cam = cam
 	_is_night = GameManager.is_night
 	GameManager.unlock_waypoint("port", "灰水渡口码头路标")
 	HD2DSceneHelper.create_hd2d_environment(self, false, _is_night)
@@ -173,7 +177,8 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "w
 
 	# Canonical Port NPCs!
 	_spawn_npc(Vector3(24.0, 0.08, -35.8), "修灯老板科林", 0, [], "res://assets/sprites/npcs_port_quarry.png", _on_colin_talk)
-	_spawn_npc(Vector3(31.5, 0.08, -33.2), "断指师兄加文", 1, [], "res://assets/sprites/npcs_port_quarry.png", _on_gavin_talk)
+	if not GameManager.world_flags.get("boss_gavin_defeated", false):
+		_gavin_npc = _spawn_npc(Vector3(31.5, 0.08, -33.2), "断指师兄加文", 1, [], "res://assets/sprites/npcs_port_quarry.png", _on_gavin_talk)
 	_spawn_npc(Vector3(12.2, 0.08, -7.2), "船老大罗德", 0, [], "res://assets/sprites/npcs_fringe.png", _on_roderick_port_talk)
 	_spawn_npc(Vector3(-3.2, 0.08, -24.5), "渡口商贩", 2, [], "res://assets/sprites/npcs_town.png", _on_port_merchant_talk)
 	_spawn_npc(Vector3(-21.5, 0.08, 41.2), "护矿兵遗属", 0, [], "res://assets/sprites/npcs_town.png", _on_family_talk)
@@ -268,17 +273,37 @@ func _on_gavin_talk() -> void:
 			GameManager.update_quest("gavin_betrayal", "替加文还清 35 银币赌债，他交还了偷抄的硝油配方并打消了举报念头，还留了两颗火油弹。", "completed")
 			GameManager.start_dialogue("断指师兄加文", ["……算你够意思。配方还你，这两颗配好的火油弹也留给你防身。我这就离开渡口，不会再害师父。"])
 	var cb_drive := func():
-		GameManager.world_flags["gavin_resolved"] = true
+		if _gavin_boss_active:
+			return
+		_gavin_boss_active = true
 		GameManager.world_flags["gavin_hostile"] = true
-		GameManager.add_item("oil_bomb", 1)
-		GameManager.update_quest("gavin_betrayal", "强硬把加文赶出了修灯巷，但他在海关留了风声。", "completed")
-		GameManager.start_dialogue("断指师兄加文", ["好，你们师徒俩联手欺负我是吧！走着瞧，海关那边可不是吃素的！"])
+		if _gavin_npc and is_instance_valid(_gavin_npc):
+			_gavin_npc.queue_free()
+			_gavin_npc = null
+		var boss := HumanoidBoss.new()
+		boss.setup(HumanoidBoss.BossKind.GAVIN, Vector3(31.5, 0.35, -31.5), _cam, 16.0)
+		boss.defeated.connect(_on_gavin_boss_defeated)
+		add_child(boss)
+		GameManager.toast_requested.emit("渡口区域 Boss 战：断指师兄加文亮出了炼金火油瓶！")
 	GameManager.start_dialogue_with_choices("断指师兄加文", [
 		"少拿师父压我！我在铺子里干了八年，手指头都烧断半截，欠赌场三十五枚银币他一分不肯借！把配方卖给海关税官又怎么了？"
 	], [
 		{"label": "替他还 35 银币赌债，买回配方息事宁人", "disabled": GameManager.silver_coins < 35, "callback": cb_pay},
-		{"label": "强硬夺回配方赶他滚蛋", "callback": cb_drive},
+		{"label": "强硬夺回配方（开战：小 Boss 断指加文）", "callback": cb_drive},
 		{"label": "暂不动手（可趁深夜潜去西头海关烧掉举报信）", "callback": Callable()}
+	])
+
+
+func _on_gavin_boss_defeated(_boss_kind: int) -> void:
+	_gavin_boss_active = false
+	GameManager.world_flags["gavin_resolved"] = true
+	GameManager.world_flags["boss_gavin_defeated"] = true
+	GameManager.add_item("oil_bomb", 2)
+	GameManager.add_silver(25)
+	GameManager.update_quest("gavin_betrayal", "在修灯巷正面击败断指师兄加文，当场缴回偷抄的硝油配方抄本与两颗炼金火油弹。", "completed")
+	AudioManager.play_bgm("bgm_port")
+	GameManager.start_dialogue("断指师兄加文", [
+		"（加文捂着肩膀退到墙角，怀里的配方抄本掉在石板上）够狠……算老子栽了！配方和火油弹全还你，我这就滚出灰水渡口！"
 	])
 
 
@@ -439,12 +464,13 @@ func _scatter_port_foliage() -> void:
 			add_child(sp)
 
 
-func _spawn_npc(pos: Vector3, npc_name: String, frame_idx: int, lines: Array[String], sheet_path: String, cb: Callable = Callable()) -> void:
+func _spawn_npc(pos: Vector3, npc_name: String, frame_idx: int, lines: Array[String], sheet_path: String, cb: Callable = Callable()) -> WorldInteractable:
 	var n := WorldInteractable.new()
 	n.position = pos
 	n.add_to_group("interactables")
 	add_child(n)
 	n.setup_npc(npc_name, frame_idx, lines, sheet_path, cb)
+	return n
 
 
 func _spawn_custom(pos: Vector3, title_text: String, prompt: String, cb: Callable, glow_col: Color) -> void:

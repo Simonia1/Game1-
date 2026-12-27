@@ -109,7 +109,26 @@ static func run_all(main_node: Node3D, player: PlayerController, cam: HD2DCamera
 	var ee: Dictionary = GameManager.evaluate_and_trigger_ending("trial")
 	check.call(ee["id"] == "ending_e", "Ending E (谷沉灰水) triggers when trial fails unprepared")
 
-	# 6. Verify all 6 new portraits + 7 regional maps load cleanly
+	# 6. Verify all 5-Boss Ladder sprites & HumanoidBoss P1 -> P2 Abomination mutation!
+	for b_tex in [
+		"res://assets/sprites/boss_gavin.png", "res://assets/sprites/boss_hal.png",
+		"res://assets/sprites/boss_aurelion.png", "res://assets/sprites/boss_marco.png",
+		"res://assets/sprites/boss_valentin_p1.png", "res://assets/sprites/boss_valentin_abomination.png",
+	]:
+		check.call(ResourceLoader.exists(b_tex), "Boss sprite exists: " + b_tex)
+
+	for bkind in [HumanoidBoss.BossKind.GAVIN, HumanoidBoss.BossKind.HAL, HumanoidBoss.BossKind.MARCO, HumanoidBoss.BossKind.VALENTIN]:
+		var tb := HumanoidBoss.new()
+		tb.setup(bkind, Vector3.ZERO, cam, 16.0)
+		main_node.add_child(tb)
+		check.call(tb.max_hp > 0.0 and tb.boss_name != "", "HumanoidBoss kind %d spawned as '%s' (HP %.0f)" % [int(bkind), tb.boss_name, tb.max_hp])
+		if bkind == HumanoidBoss.BossKind.VALENTIN:
+			check.call(tb.phase == 1 and tb.boss_name == "财务大司铎范伦丁", "Valentin starts in Phase 1 Humanoid form")
+			tb.take_damage(int(tb.max_hp * 0.50))
+			check.call(tb.phase == 2 and tb.boss_name == "白蚀圣骸 范伦丁", "Valentin mutates to Phase 2 Abomination below 55% HP")
+		tb.queue_free()
+
+	# 7. Verify all 6 new portraits + 7 regional maps load cleanly
 	for p in [
 		"res://assets/portraits/colin.png", "res://assets/portraits/gavin.png",
 		"res://assets/portraits/hal.png", "res://assets/portraits/valentin.png",
