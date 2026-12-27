@@ -1,19 +1,22 @@
 extends Node3D
 class_name AldervaleVillageZone
 
-## Grand 168m x 140m Three-Tier Interconnected HD-2D Aldervale Town & Valley
-## 11 Authored Districts across 3 Height Tiers (Y = 0.0m, +1.4m, +2.8m):
-##  1. South Town Gate, Archway & Old Orchard (Z=+36..+62)
-##  2. Central Cobblestone Fountain Plaza & Walled Market Alleys
+## Grand 216m x 180m Three-Tier Interconnected HD-2D Aldervale Town & Valley
+## Surrounded by a continuous 360m x 320m organic valley terrain + dense forest, rocky cliffs & river gorge (ZERO floating edges!)
+## 13 Authored Districts across 3 Height Tiers (Y = 0.0m, +1.4m, +2.8m):
+##  1. South Foothill Shrine, Town Gate, Archway & Old Orchard (Z=+36..+78)
+##  2. Central Rounded Cobblestone Fountain Plaza & Walled Market Alleys
 ##  3. West Terrace (+1.4m): Oak Barrel Tavern, Parish Hall & Skybridge Catwalk -> Smuggler Balcony
-##  4. South-West Pilgrim Camp & West Mountain Quarry Archway (X=-70)
+##  4. South-West Pilgrim Camp & West Mountain Quarry Outpost + Iron-Chain Canyon Gate (X=-98)
 ##  5. West Smuggler Riverbend Pier & Flat-Bottom Barge Ferry (Crossing 2)
 ##  6. East Waterwheel Mill Yard, Granary Alley & One-Way Drawbridge Winch (Crossing 3)
-##  7. East Riverbend Herbalist Cottage, Far-East Plank Bridge (Crossing 4) & Port Archway (X=+70)
-##  8. North-West Highland Watchtower (+1.4m -> +2.8m Summit!) & 5th Underground Hatch
-##  9. North-West Walled Graveyard & Dry Well Courtyard
-## 10. North-East Priory Courtyard (+1.4m, One-Way Front Gate) -> Belltower Summit (+2.8m!)
-## 11. Deep Northwood Avenue (Z=-14..-68), Twin Stone Archways & Moon-Gate to Sanctum
+##  7. East Riverbend Herbalist Cottage, Far-East Plank Bridge (Crossing 4) & 200-Year Old Stone Sluice Dam (X=+86)
+##  8. East River Gorge & Timber Port Checkpoint Gate (X=+98)
+##  9. North-West Highland Watchtower (+1.4m -> +2.8m Summit!) & 5th Underground Hatch
+## 10. North-West Walled Graveyard & Dry Well Courtyard
+## 11. North-East Priory Courtyard (+1.4m, One-Way Front Gate) -> Belltower Summit (+2.8m!)
+## 12. Deep Northwood Avenue (Z=-14..-82), Twin Stone Archways & Moon-Gate to Sanctum
+## 13. Continuous Natural Perimeter: West Quarry Cliffs, North Mountain Bluffs, East River Gorge & South Foothill Woods
 
 var _waterwheel: Node3D
 var _barge: Node3D
@@ -31,66 +34,57 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 	HD2DSceneHelper.create_hd2d_environment(self, false, _is_night)
 
 	# =========================================================================
-	# 1. MASSIVE 168m x 140m TWO-BANK TERRAIN & INTERCONNECTED ROAD NETWORK
+	# 1. CONTINUOUS 360m x 320m ORGANIC CURVED-ROAD TERRAIN (ZERO BOXY TILES & ZERO FLOATING EDGES!)
 	# =========================================================================
-	# South Bank: X = -84..+84, Z = +4.6..+66.0
-	HD2DSceneHelper.add_ground_slab(self, "SouthGrass", Vector3(168.0, 0.8, 61.4), Vector3(0.0, -0.4, 35.3), "res://assets/textures/grass_twilight.png", 0.16, true)
-	# North Bank: X = -84..+84, Z = -74.0..-1.6
-	HD2DSceneHelper.add_ground_slab(self, "NorthGrass", Vector3(168.0, 0.8, 72.4), Vector3(0.0, -0.4, -37.8), "res://assets/textures/grass_twilight.png", 0.16, true)
+	var terrain_mat := ShaderMaterial.new()
+	terrain_mat.shader = load("res://shaders/hd2d_terrain.gdshader")
+	terrain_mat.set_shader_parameter("tex_grass", load("res://assets/textures/grass_natural.png"))
+	terrain_mat.set_shader_parameter("tex_dirt", load("res://assets/textures/dirt_path.png"))
+	terrain_mat.set_shader_parameter("tex_cobble", load("res://assets/textures/cobble_organic.png"))
+	terrain_mat.set_shader_parameter("tex_moss", load("res://assets/textures/grass_twilight.png"))
+	terrain_mat.set_shader_parameter("terrain_mask", load("res://assets/textures/aldervale_terrain_mask.png"))
+	terrain_mat.set_shader_parameter("world_min", Vector2(-180.0, -160.0))
+	terrain_mat.set_shader_parameter("world_size", Vector2(360.0, 320.0))
 
-	# Main Cobblestone Plaza, Town Streets, Back Alleys & Regional Highways
-	HD2DSceneHelper.add_ground_slab(self, "TownPlaza", Vector3(22.0, 0.14, 15.0), Vector3(0.0, 0.01, 12.2), "res://assets/textures/cobblestone.png", 0.21, false)
-	HD2DSceneHelper.add_ground_slab(self, "SouthHighway", Vector3(7.2, 0.12, 46.0), Vector3(0.0, 0.005, 41.0), "res://assets/textures/cobblestone.png", 0.21, false)
-	HD2DSceneHelper.add_ground_slab(self, "SouthOrchardLane", Vector3(38.0, 0.12, 4.6), Vector3(22.0, 0.005, 45.0), "res://assets/textures/cobblestone.png", 0.21, false)
-	HD2DSceneHelper.add_ground_slab(self, "SouthWestCampLane", Vector3(44.0, 0.12, 4.8), Vector3(-24.0, 0.005, 36.0), "res://assets/textures/cobblestone.png", 0.21, false)
-	HD2DSceneHelper.add_ground_slab(self, "EastHighway", Vector3(68.0, 0.12, 5.4), Vector3(44.0, 0.005, 11.5), "res://assets/textures/cobblestone.png", 0.21, false)
-	HD2DSceneHelper.add_ground_slab(self, "WestQuarryRoad", Vector3(44.0, 0.12, 5.0), Vector3(-56.0, 0.005, 11.2), "res://assets/textures/cobblestone.png", 0.21, false)
-	HD2DSceneHelper.add_ground_slab(self, "WestPierLink", Vector3(4.8, 0.12, 32.0), Vector3(-56.0, 0.005, 22.0), "res://assets/textures/cobblestone.png", 0.21, false)
-	HD2DSceneHelper.add_ground_slab(self, "EastDrawbridgeApproach", Vector3(5.2, 0.12, 22.0), Vector3(44.0, 0.005, 14.0), "res://assets/textures/cobblestone.png", 0.21, false)
-	HD2DSceneHelper.add_ground_slab(self, "FarEastForestTrailS", Vector3(4.8, 0.12, 28.0), Vector3(66.0, 0.005, 18.0), "res://assets/textures/cobblestone.png", 0.21, false)
-
-	# North Bank Deep Forest Avenue & Highland Trails
-	HD2DSceneHelper.add_ground_slab(self, "NorthMainRoad", Vector3(7.2, 0.14, 66.0), Vector3(0.0, 0.01, -35.0), "res://assets/textures/cobblestone.png", 0.21, false)
-	HD2DSceneHelper.add_ground_slab(self, "NorthCrossRoad", Vector3(84.0, 0.12, 4.8), Vector3(2.0, 0.005, -14.0), "res://assets/textures/cobblestone.png", 0.21, false)
-	HD2DSceneHelper.add_ground_slab(self, "NorthEastCliffRoad", Vector3(5.2, 0.12, 32.0), Vector3(48.0, 0.005, -18.0), "res://assets/textures/cobblestone.png", 0.21, false)
-	HD2DSceneHelper.add_ground_slab(self, "FarEastForestTrailN", Vector3(5.0, 0.12, 36.0), Vector3(66.0, 0.005, -19.0), "res://assets/textures/cobblestone.png", 0.21, false)
-	HD2DSceneHelper.add_ground_slab(self, "NorthEastLink", Vector3(24.0, 0.12, 4.6), Vector3(56.0, 0.005, -22.0), "res://assets/textures/cobblestone.png", 0.21, false)
-	HD2DSceneHelper.add_ground_slab(self, "NorthCoveRoad", Vector3(16.0, 0.12, 12.0), Vector3(-56.0, 0.005, -9.0), "res://assets/textures/cobblestone.png", 0.21, false)
+	# South Bank continuous terrain: X = -180..+180, Z = +4.6..+160.0
+	_add_organic_ground_bank("SouthOrganicBank", Vector3(360.0, 0.8, 155.4), Vector3(0.0, -0.4, 82.3), terrain_mat)
+	# North Bank continuous terrain: X = -180..+180, Z = -160.0..-1.6
+	_add_organic_ground_bank("NorthOrganicBank", Vector3(360.0, 0.8, 158.4), Vector3(0.0, -0.4, -80.8), terrain_mat)
 
 	# =========================================================================
-	# 2. THREE-TIER VERTICAL ARCHITECTURE (Y = +1.4m & +2.8m + SKYBRIDGE!)
+	# 2. THREE-TIER VERTICAL ARCHITECTURE (Y = +1.4m & +2.8m + FIXED STAIRS!)
 	# =========================================================================
 	# --- TIER 1 WEST TERRACE: Oak Barrel Tavern & Parish Hall (Y = +1.4m) ---
-	HD2DSceneHelper.add_ground_slab(self, "WestTerrace", Vector3(24.0, 1.4, 17.0), Vector3(-26.0, 0.7, 17.0), "res://assets/textures/cobblestone.png", 0.20, true)
+	HD2DSceneHelper.add_ground_slab(self, "WestTerrace", Vector3(24.0, 1.4, 17.0), Vector3(-26.0, 0.7, 17.0), "res://assets/textures/cobble_organic.png", 0.24, true)
 	HD2DSceneHelper.add_ground_slab(self, "WestTerraceRetain", Vector3(24.4, 1.44, 0.6), Vector3(-26.0, 0.72, 25.6), "res://assets/textures/stone_brick.png", 0.45, false)
-	_add_terrace_stairs(Vector3(-12.2, 0.0, 12.2), -90.0, Vector3(-12.15, 0.56, 12.2), Vector3(4.2, 0.30, 3.8), Vector3(0.0, 0.0, deg_to_rad(-20.5)))
-	_add_terrace_stairs(Vector3(-23.0, 0.0, 27.2), 180.0, Vector3(-23.0, 0.56, 27.25), Vector3(3.8, 0.30, 4.2), Vector3(deg_to_rad(20.5), 0.0, 0.0))
+	_add_stairs(Vector3(-12.2, 0.0, 12.2), "W")
+	_add_stairs(Vector3(-23.0, 0.0, 27.2), "N")
 
 	# --- SKYBRIDGE CATWALK (+1.4m) -> WEST SMUGGLER WAREHOUSE BALCONY ---
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/wooden_catwalk.glb", Vector3(-42.0, 1.42, 15.0), 0.0, Vector3.ONE)
 	HD2DSceneHelper.add_ground_slab(self, "SkybridgeDeckCol", Vector3(8.4, 0.24, 2.8), Vector3(-42.0, 1.30, 15.0), "res://assets/textures/wood_planks.png", 0.5, true)
-	HD2DSceneHelper.add_ground_slab(self, "WestBalcony", Vector3(10.0, 1.4, 12.0), Vector3(-51.0, 0.7, 16.0), "res://assets/textures/cobblestone.png", 0.22, true)
+	HD2DSceneHelper.add_ground_slab(self, "WestBalcony", Vector3(10.0, 1.4, 12.0), Vector3(-51.0, 0.7, 16.0), "res://assets/textures/cobble_organic.png", 0.24, true)
 	HD2DSceneHelper.add_ground_slab(self, "WestBalconyRetain", Vector3(10.4, 1.44, 0.6), Vector3(-51.0, 0.72, 22.1), "res://assets/textures/stone_brick.png", 0.45, false)
-	_add_terrace_stairs(Vector3(-51.0, 0.0, 23.7), 180.0, Vector3(-51.0, 0.56, 23.75), Vector3(3.8, 0.30, 4.2), Vector3(deg_to_rad(20.5), 0.0, 0.0))
+	_add_stairs(Vector3(-51.0, 0.0, 23.7), "N")
 
 	# --- TIER 1 & TIER 2 NORTH-WEST HIGHLAND WATCHTOWER (+1.4m -> +2.8m!) ---
-	HD2DSceneHelper.add_ground_slab(self, "NWHighlandT1", Vector3(28.0, 1.4, 30.0), Vector3(-56.0, 0.7, -31.0), "res://assets/textures/cobblestone.png", 0.20, true)
+	HD2DSceneHelper.add_ground_slab(self, "NWHighlandT1", Vector3(28.0, 1.4, 30.0), Vector3(-56.0, 0.7, -31.0), "res://assets/textures/cobble_organic.png", 0.24, true)
 	HD2DSceneHelper.add_ground_slab(self, "NWHighlandRetain", Vector3(28.4, 1.44, 0.6), Vector3(-56.0, 0.72, -15.8), "res://assets/textures/stone_brick.png", 0.45, false)
-	_add_terrace_stairs(Vector3(-40.2, 0.0, -24.0), -90.0, Vector3(-40.15, 0.56, -24.0), Vector3(4.2, 0.30, 3.8), Vector3(0.0, 0.0, deg_to_rad(-20.5)))
-	_add_terrace_stairs(Vector3(-56.0, 0.0, -14.2), 180.0, Vector3(-56.0, 0.56, -14.15), Vector3(3.8, 0.30, 4.2), Vector3(deg_to_rad(20.5), 0.0, 0.0))
+	_add_stairs(Vector3(-40.2, 0.0, -24.0), "W")
+	_add_stairs(Vector3(-56.0, 0.0, -14.2), "N")
 	# Tier 2 Summit (+2.8m)
 	HD2DSceneHelper.add_ground_slab(self, "NWWatchtowerT2", Vector3(16.0, 1.4, 16.0), Vector3(-60.0, 2.1, -35.0), "res://assets/textures/sanctum_floor.png", 0.20, true)
-	_add_terrace_stairs(Vector3(-50.2, 1.4, -34.0), -90.0, Vector3(-50.15, 1.96, -34.0), Vector3(4.2, 0.30, 3.8), Vector3(0.0, 0.0, deg_to_rad(-20.5)))
+	_add_stairs(Vector3(-50.2, 1.4, -34.0), "W")
 
 	# --- TIER 1 & TIER 2 NORTH-EAST PRIORY COURTYARD (+1.4m -> +2.8m BELLTOWER!) ---
 	HD2DSceneHelper.add_ground_slab(self, "PrioryT1", Vector3(28.0, 1.4, 30.0), Vector3(30.0, 0.7, -29.0), "res://assets/textures/sanctum_floor.png", 0.18, true)
 	HD2DSceneHelper.add_ground_slab(self, "PrioryRetain", Vector3(28.4, 1.44, 0.6), Vector3(30.0, 0.72, -13.8), "res://assets/textures/stone_brick.png", 0.45, false)
-	# Front West Stairs (gated by One-Way Priory Iron Portcullis!) & Back East Cliff Stairs (Sneak Route!)
-	_add_terrace_stairs(Vector3(14.2, 0.0, -20.0), 90.0, Vector3(14.15, 0.56, -20.0), Vector3(4.2, 0.30, 3.8), Vector3(0.0, 0.0, deg_to_rad(20.5)))
-	_add_terrace_stairs(Vector3(45.8, 0.0, -22.0), -90.0, Vector3(45.85, 0.56, -22.0), Vector3(4.2, 0.30, 3.8), Vector3(0.0, 0.0, deg_to_rad(-20.5)))
+	# Front West Stairs (ascends East into Priory) & Back East Cliff Stairs (ascends West into Priory!)
+	_add_stairs(Vector3(14.2, 0.0, -20.0), "E")
+	_add_stairs(Vector3(45.8, 0.0, -22.0), "W")
 	# Tier 2 Priory Belltower Summit (+2.8m!)
 	HD2DSceneHelper.add_ground_slab(self, "PrioryT2", Vector3(18.0, 1.4, 16.0), Vector3(33.0, 2.1, -34.0), "res://assets/textures/sanctum_floor.png", 0.18, true)
-	_add_terrace_stairs(Vector3(31.0, 1.4, -24.2), 180.0, Vector3(31.0, 1.96, -24.15), Vector3(3.8, 0.30, 4.2), Vector3(deg_to_rad(20.5), 0.0, 0.0))
+	_add_stairs(Vector3(31.0, 1.4, -24.2), "N")
 
 	# Wooden Piers & Docks
 	HD2DSceneHelper.add_ground_slab(self, "EastMillDeck", Vector3(10.5, 0.16, 5.4), Vector3(20.0, 0.02, 7.2), "res://assets/textures/wood_planks.png", 0.50, false)
@@ -98,15 +92,15 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 	HD2DSceneHelper.add_ground_slab(self, "NorthCovePier", Vector3(7.0, 0.20, 4.4), Vector3(-56.0, 0.02, -3.2), "res://assets/textures/wood_planks.png", 0.50, false)
 
 	# =========================================================================
-	# 3. GREYWATER RIVER, 4 RIVER CROSSINGS & ONE-WAY DRAWBRIDGE SHORTCUT!
+	# 3. FULL-WIDTH 360m GREYWATER RIVER, 4 CROSSINGS & 200-YEAR OLD SLUICE DAM!
 	# =========================================================================
-	HD2DSceneHelper.add_ground_slab(self, "BankSouth", Vector3(168.0, 1.3, 0.9), Vector3(0.0, -0.45, 4.6), "res://assets/textures/stone_brick.png", 0.45, false)
-	HD2DSceneHelper.add_ground_slab(self, "BankNorth", Vector3(168.0, 1.3, 0.9), Vector3(0.0, -0.45, -1.6), "res://assets/textures/stone_brick.png", 0.45, false)
-	HD2DSceneHelper.add_ground_slab(self, "RiverBed", Vector3(168.0, 0.6, 7.2), Vector3(0.0, -1.25, 1.5), "res://assets/textures/cobblestone.png", 0.35, true)
+	HD2DSceneHelper.add_ground_slab(self, "BankSouth", Vector3(360.0, 1.3, 0.9), Vector3(0.0, -0.45, 4.6), "res://assets/textures/stone_brick.png", 0.45, false)
+	HD2DSceneHelper.add_ground_slab(self, "BankNorth", Vector3(360.0, 1.3, 0.9), Vector3(0.0, -0.45, -1.6), "res://assets/textures/stone_brick.png", 0.45, false)
+	HD2DSceneHelper.add_ground_slab(self, "RiverBed", Vector3(360.0, 0.6, 7.2), Vector3(0.0, -1.25, 1.5), "res://assets/textures/cobble_organic.png", 0.35, true)
 
 	var river := MeshInstance3D.new()
 	var rmesh := PlaneMesh.new()
-	rmesh.size = Vector2(170.0, 6.2)
+	rmesh.size = Vector2(360.0, 6.2)
 	var rmat := ShaderMaterial.new()
 	rmat.shader = load("res://shaders/hd2d_water.gdshader")
 	rmesh.material = rmat
@@ -129,17 +123,20 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 	HD2DSceneHelper.add_ground_slab(self, "FarEastRailL", Vector3(0.22, 0.72, 7.6), Vector3(64.25, 0.36, 1.5), "res://assets/textures/wood_planks.png", 0.5, true)
 	HD2DSceneHelper.add_ground_slab(self, "FarEastRailR", Vector3(0.22, 0.72, 7.6), Vector3(67.75, 0.36, 1.5), "res://assets/textures/wood_planks.png", 0.5, true)
 
-	# River Barriers cleanly split around all 3 bridge spans
-	_add_invisible_wall(Vector3(-42.92, 1.2, 1.5), Vector3(82.15, 4.0, 7.4)) # -84..-1.85
-	_add_invisible_wall(Vector3(22.0, 1.2, 1.5), Vector3(40.30, 4.0, 7.4))   # +1.85..+42.15
-	_add_invisible_wall(Vector3(55.0, 1.2, 1.5), Vector3(18.30, 4.0, 7.4))   # +45.85..+64.15
-	_add_invisible_wall(Vector3(75.92, 1.2, 1.5), Vector3(16.15, 4.0, 7.4))  # +67.85..+84.0
+	# HISTORIC LANDMARK: 200-Year-Old East Stone Sluice Dam (X = +86.0, creates Aldervale silt bend!)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/sluice_dam.glb", Vector3(86.0, -0.35, 1.5), 0.0, Vector3.ONE, Vector3(3.0, 4.5, 9.5))
 
-	# Outer 168m x 140m Perimeter Walls
-	_add_invisible_wall(Vector3(0.0, 2.5, 65.5), Vector3(170.0, 5.0, 1.2))
-	_add_invisible_wall(Vector3(0.0, 2.5, -73.5), Vector3(170.0, 5.0, 1.2))
-	_add_invisible_wall(Vector3(-83.5, 2.5, -4.0), Vector3(1.2, 5.0, 140.0))
-	_add_invisible_wall(Vector3(83.5, 2.5, -4.0), Vector3(1.2, 5.0, 140.0))
+	# River Barriers cleanly split around all 3 bridge spans across full 216m playable width
+	_add_invisible_wall(Vector3(-54.92, 1.2, 1.5), Vector3(106.15, 4.0, 7.4)) # -108..-1.85
+	_add_invisible_wall(Vector3(22.0, 1.2, 1.5), Vector3(40.30, 4.0, 7.4))    # +1.85..+42.15
+	_add_invisible_wall(Vector3(55.0, 1.2, 1.5), Vector3(18.30, 4.0, 7.4))    # +45.85..+64.15
+	_add_invisible_wall(Vector3(87.92, 1.2, 1.5), Vector3(40.15, 4.0, 7.4))   # +67.85..+108.0
+
+	# Natural Perimeter Invisible Collision Boundaries (tucked seamlessly inside dense woods, cliffs & gates!)
+	_add_invisible_wall(Vector3(0.0, 2.5, 76.5), Vector3(220.0, 5.0, 1.5))
+	_add_invisible_wall(Vector3(0.0, 2.5, -83.5), Vector3(220.0, 5.0, 1.5))
+	_add_invisible_wall(Vector3(-97.5, 2.5, -4.0), Vector3(1.5, 5.0, 175.0))
+	_add_invisible_wall(Vector3(97.5, 2.5, -4.0), Vector3(1.5, 5.0, 175.0))
 
 	# CROSSING 2: West Smuggler River Barge Ferry
 	_barge = HD2DSceneHelper.spawn_glb(self, "res://assets/models/river_barge.glb", Vector3(-56.0, -0.45, 1.5), 0.0, Vector3.ONE)
@@ -276,7 +273,16 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 		HD2DSceneHelper.spawn_glb(self, "res://assets/models/street_lantern.glb", lp, 0.0 if lp.x < 0.0 else 180.0, Vector3.ONE)
 		_add_flicker_light(lp + Vector3(0.0, 2.8, 0.0), Color(1.0, 0.75, 0.36), 2.8, 11.0)
 
-	# Rich Perimeter & Northwood Forest Clusters
+	# West Quarry Outpost & East Sluice Dam Watch-Hut (Expanded 216m x 180m Fringes!)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(-86.5, 0.0, 21.8), 22.0, Vector3(0.88, 0.88, 0.88), Vector3(4.6, 4.4, 3.6))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/wine_barrel_rack.glb", Vector3(-79.5, 0.05, 16.5), 10.0, Vector3.ONE)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/timber_road_gate.glb", Vector3(-96.0, 0.0, 11.2), 90.0, Vector3.ONE, Vector3(1.2, 4.0, 7.2))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/timber_road_gate.glb", Vector3(96.0, 0.0, 11.5), 90.0, Vector3.ONE, Vector3(1.2, 4.0, 7.2))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/timber_road_gate.glb", Vector3(0.0, 0.0, 75.0), 0.0, Vector3.ONE, Vector3(7.2, 4.0, 1.2))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(82.5, 0.0, -7.2), -20.0, Vector3(0.84, 0.84, 0.84), Vector3(4.5, 4.2, 3.5))
+
+	# Rich Natural Perimeter (Dense Multi-Row Forest Belts, Rocky Cliffs & Organic Boulders — ZERO Floating Edges!)
+	_build_natural_perimeter()
 	_scatter_forest_trees()
 	_scatter_grass_tufts()
 
@@ -286,8 +292,9 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 	_spawn_custom(Vector3(-3.2, 0.08, 7.6), "桤木谷石碑路标", "查看石碑路标", _on_waypost, Color(0.45, 0.88, 1.0))
 	_spawn_custom(Vector3(3.4, 0.08, 9.2), "镇公所木牌布告", "阅读木牌布告", _on_notice_board, Color(0.96, 0.84, 0.48))
 	_spawn_custom(Vector3(-26.8, 1.48, 15.8), "橡木桶酒馆客房", "在酒馆歇息", _on_tavern_rest, Color(1.0, 0.78, 0.42))
-	_spawn_custom(Vector3(-73.5, 0.08, 11.2), "西山矿道界碑", "查看西山矿道", _on_west_border, Color(0.86, 0.80, 0.64))
-	_spawn_custom(Vector3(75.5, 0.08, 11.5), "东境官道界碑", "查看东境官道", _on_east_border, Color(0.86, 0.80, 0.64))
+	_spawn_custom(Vector3(-91.5, 0.08, 11.2), "西山矿道铁链关卡", "查看西山矿道", _on_west_border, Color(0.86, 0.80, 0.64))
+	_spawn_custom(Vector3(91.5, 0.08, 11.5), "东境官道木栅关卡", "查看东境官道", _on_east_border, Color(0.86, 0.80, 0.64))
+	_spawn_custom(Vector3(85.5, 0.08, 6.2), "百年石砌拦水大闸", "查看拦水大闸", _on_sluice_dam_inspect, Color(0.55, 0.88, 0.96))
 
 	# 6 Hidden Exploration Loot Chests rewarding verticality & back-alley exploration!
 	_spawn_loot_chest(Vector3(35.0, 0.05, 42.5), "旧果园石墙后的木箱", _on_chest_orchard, 15.0)
@@ -370,6 +377,12 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 			spawn_pos = Vector3(31.0, 3.1, -29.0)
 		"south_gate":
 			spawn_pos = Vector3(0.0, 0.35, 46.0)
+		"east_dam":
+			spawn_pos = Vector3(82.0, 0.35, 11.5)
+		"west_gate":
+			spawn_pos = Vector3(-84.0, 0.35, 11.2)
+		"stairs_check":
+			spawn_pos = Vector3(-11.0, 0.35, 14.5)
 
 	player.global_position = spawn_pos
 	player.velocity = Vector3.ZERO
@@ -520,7 +533,14 @@ func _on_west_border() -> void:
 
 
 func _on_east_border() -> void:
-	GameManager.start_dialogue("东境官道界碑", ["沿灰水河东下可抵灰水渡口与圣多马主教城。河道起雾，顺水货船暂歇。"])
+	GameManager.start_dialogue("东境官道木栅关卡", ["沿灰水河东下可抵灰水渡口与圣多马主教城。河道起雾，顺水货船暂歇。"])
+
+
+func _on_sluice_dam_inspect() -> void:
+	GameManager.record_clue("sluice_dam_silt", "东侧石砌大闸的灰白沉砂")
+	GameManager.start_dialogue("百年石砌拦水大闸", [
+		"这座两百年前修的石闸挡住了大半河沙。闸门北侧的滞水湾底下沉积着厚厚一层细白矿泥，翻过闸顶流往东边灰水渡口的表层水反而清亮得多。"
+	])
 
 
 func _on_waypost() -> void:
@@ -839,6 +859,99 @@ func _on_roderick_talk() -> void:
 		])
 
 
+func _add_organic_ground_bank(name_str: String, size: Vector3, pos: Vector3, mat: ShaderMaterial) -> void:
+	var body := StaticBody3D.new()
+	body.name = name_str
+	body.position = pos
+	var mi := MeshInstance3D.new()
+	var box_mesh := BoxMesh.new()
+	box_mesh.size = size
+	mi.mesh = box_mesh
+	mi.material_override = mat
+	body.add_child(mi)
+	var col := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	col.shape = shape
+	body.add_child(col)
+	add_child(body)
+
+
+func _build_natural_perimeter() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9091
+	var tree_models := [
+		"res://assets/models/tree_emerald.glb",
+		"res://assets/models/tree_autumn.glb",
+		"res://assets/models/tree_blossom.glb",
+	]
+
+	# 1) Rocky Mountain Cliff Bluffs sealing West Quarry Canyon, North Mountain Ridge, East Gorge & South Foothills
+	var cliff_spots := [
+		# West Quarry Limestone Canyon Cliffs (X = -104..-124)
+		[Vector3(-106.0, 0.0, -56.0), 82.0, 1.35], [Vector3(-106.0, 0.0, -32.0), 95.0, 1.25],
+		[Vector3(-106.0, 0.0, -10.0), 88.0, 1.15], [Vector3(-106.0, 0.0, 26.0), 92.0, 1.25],
+		[Vector3(-106.0, 0.0, 50.0), 80.0, 1.30], [Vector3(-106.0, 0.0, 74.0), 96.0, 1.35],
+		[Vector3(-124.0, 0.0, -18.0), 85.0, 1.65], [Vector3(-124.0, 0.0, 36.0), 92.0, 1.65],
+		# North Mountain Ridge Cliffs flanking Northwood Sanctum Trail (Z = -92..-116)
+		[Vector3(-84.0, 0.0, -92.0), 12.0, 1.40], [Vector3(-58.0, 0.0, -94.0), -8.0, 1.45],
+		[Vector3(-30.0, 0.0, -94.0), 6.0, 1.35], [Vector3(30.0, 0.0, -94.0), -10.0, 1.35],
+		[Vector3(58.0, 0.0, -92.0), 14.0, 1.45], [Vector3(84.0, 0.0, -90.0), -6.0, 1.40],
+		[Vector3(-42.0, 0.0, -112.0), 4.0, 1.70], [Vector3(42.0, 0.0, -112.0), -6.0, 1.70],
+		# East River Gorge Cliffs & Headlands (X = +104..+124)
+		[Vector3(106.0, 0.0, -58.0), -85.0, 1.30], [Vector3(106.0, 0.0, -32.0), -94.0, 1.25],
+		[Vector3(106.0, 0.0, -10.0), -88.0, 1.15], [Vector3(106.0, 0.0, 28.0), -90.0, 1.25],
+		[Vector3(106.0, 0.0, 54.0), -82.0, 1.30], [Vector3(124.0, 0.0, -18.0), -90.0, 1.60],
+		# South Foothill Bluffs (Z = +88..+106)
+		[Vector3(-76.0, 0.0, 88.0), 175.0, 1.30], [Vector3(-44.0, 0.0, 90.0), 185.0, 1.25],
+		[Vector3(44.0, 0.0, 90.0), 172.0, 1.25], [Vector3(76.0, 0.0, 88.0), 184.0, 1.30],
+	]
+	for cf in cliff_spots:
+		HD2DSceneHelper.spawn_glb(self, "res://assets/models/cliff_bluff.glb", cf[0], cf[1], Vector3.ONE * cf[2])
+
+	# 2) Dense Multi-Layer Perimeter Forest Wall wrapping ALL 4 Sides (75m deep canopy, ZERO void edge!)
+	var forest_belts := [
+		# North deep darkwood belt (left & right of Sanctum trail)
+		[Rect2(-128.0, -124.0, 120.0, 44.0), 58],
+		[Rect2(8.0, -124.0, 120.0, 44.0), 58],
+		# West canyon woods (North & South of West Quarry Road)
+		[Rect2(-132.0, -80.0, 36.0, 74.0), 34],
+		[Rect2(-132.0, 18.0, 36.0, 74.0), 34],
+		# East river gorge woods (North & South of East Port Road)
+		[Rect2(96.0, -80.0, 36.0, 74.0), 34],
+		[Rect2(96.0, 18.0, 36.0, 74.0), 34],
+		# South foothill woods (West & East of South Highway)
+		[Rect2(-126.0, 76.0, 118.0, 46.0), 52],
+		[Rect2(8.0, 76.0, 118.0, 46.0), 52],
+	]
+	for fb in forest_belts:
+		var rect: Rect2 = fb[0]
+		var count: int = fb[1]
+		for _i in range(count):
+			var tx := rng.randf_range(rect.position.x, rect.end.x)
+			var tz := rng.randf_range(rect.position.y, rect.end.y)
+			if abs(tz - 1.5) < 6.0:
+				continue
+			var m_path: String = tree_models[rng.randi_range(0, 2 if rng.randf() < 0.16 else 1)]
+			var sc := rng.randf_range(1.25, 1.85)
+			HD2DSceneHelper.spawn_glb(self, m_path, Vector3(tx, 0.0, tz), rng.randf_range(0.0, 360.0), Vector3.ONE * sc)
+
+	# 3) Organic Mossy Boulders framing road bends, terrace corners, riverbanks & forest edges
+	var boulders := [
+		Vector3(-13.5, 0.0, 7.2), Vector3(13.2, 0.0, 7.4), Vector3(-13.8, 0.0, 25.8),
+		Vector3(-39.2, 0.0, 25.8), Vector3(-42.5, 0.0, 7.0), Vector3(-62.0, 0.0, 7.2),
+		Vector3(38.0, 0.0, 6.8), Vector3(58.5, 0.0, 7.2), Vector3(78.5, 0.0, 6.8),
+		Vector3(-13.5, 0.0, -4.5), Vector3(13.5, 0.0, -4.5), Vector3(-39.5, 0.0, -14.5),
+		Vector3(14.5, 0.0, -13.2), Vector3(47.2, 0.0, -13.0), Vector3(72.0, 0.0, -6.5),
+		Vector3(-76.0, 0.0, 16.5), Vector3(-92.0, 0.0, 6.8), Vector3(92.0, 0.0, 16.5),
+		Vector3(-12.5, 0.0, 60.0), Vector3(13.0, 0.0, 62.0), Vector3(-8.5, 0.0, -64.0),
+		Vector3(8.5, 0.0, -64.0),
+	]
+	for bp in boulders:
+		var sc := rng.randf_range(0.75, 1.25)
+		HD2DSceneHelper.spawn_glb(self, "res://assets/models/boulder_cluster.glb", bp, rng.randf_range(0.0, 360.0), Vector3.ONE * sc)
+
+
 func _scatter_forest_trees() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 202612
@@ -848,30 +961,58 @@ func _scatter_forest_trees() -> void:
 		"res://assets/models/tree_blossom.glb",
 	]
 	var zones := [
-		Rect2(-80.0, -70.0, 34.0, 22.0),  # Far NW highland pine woods
-		Rect2(-38.0, -68.0, 28.0, 30.0),  # North-West deep forest
-		Rect2(10.0, -68.0, 32.0, 20.0),   # North-East deep forest
-		Rect2(50.0, -66.0, 28.0, 48.0),   # Far East cliff forest
-		Rect2(-80.0, 18.0, 28.0, 42.0),   # Far SW Quarry woodland
-		Rect2(58.0, 22.0, 22.0, 38.0),    # Far SE riverbend forest
-		Rect2(-24.0, 46.0, 18.0, 16.0),   # South-west orchard edge
-		Rect2(12.0, 48.0, 36.0, 14.0),    # South-east orchard edge
+		Rect2(-92.0, -78.0, 46.0, 28.0),  # Far NW highland pine woods
+		Rect2(-38.0, -76.0, 28.0, 36.0),  # North-West deep forest
+		Rect2(10.0, -76.0, 32.0, 26.0),   # North-East deep forest
+		Rect2(50.0, -74.0, 42.0, 56.0),   # Far East cliff forest
+		Rect2(-92.0, 20.0, 38.0, 50.0),   # Far SW Quarry woodland
+		Rect2(58.0, 22.0, 34.0, 48.0),    # Far SE riverbend forest
+		Rect2(-32.0, 48.0, 24.0, 22.0),   # South-west orchard edge
+		Rect2(12.0, 50.0, 42.0, 22.0),    # South-east orchard edge
 	]
 	for rect in zones:
-		for _i in range(9):
+		for _i in range(11):
 			var tx := rng.randf_range(rect.position.x, rect.end.x)
 			var tz := rng.randf_range(rect.position.y, rect.end.y)
-			if abs(tx) < 5.5 or (abs(tx - 66.0) < 4.5):
+			if abs(tx) < 5.8 or (abs(tx - 66.0) < 4.5) or (abs(tx - 86.0) < 5.5 and abs(tz - 12.0) < 10.0):
 				continue
-			var m_path: String = models[rng.randi_range(0, 2 if rng.randf() < 0.25 else 1)]
-			var sc := rng.randf_range(1.12, 1.42)
+			var m_path: String = models[rng.randi_range(0, 2 if rng.randf() < 0.22 else 1)]
+			var sc := rng.randf_range(1.12, 1.46)
 			HD2DSceneHelper.spawn_glb(self, m_path, Vector3(tx, 0.0, tz), rng.randf_range(0.0, 360.0), Vector3.ONE * sc, Vector3(0.9, 3.0, 0.9))
 
 
-func _add_terrace_stairs(glb_pos: Vector3, glb_rot_y: float, ramp_pos: Vector3, ramp_sz: Vector3, ramp_rot: Vector3) -> void:
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stone_stairs.glb", glb_pos, glb_rot_y, Vector3.ONE)
+## Guaranteed 100% Visual + Collision Stair Alignment Helper!
+## ascend_dir is the direction the player climbs UP ("N"=-Z, "S"=+Z, "W"=-X, "E"=+X).
+## stone_stairs.glb naturally ascends toward -Z (North) at rot_y = 0 deg.
+func _add_stairs(pos: Vector3, ascend_dir: String) -> void:
+	var glb_rot_y := 0.0
+	var ramp_sz := Vector3(3.8, 0.30, 4.2)
+	var ramp_rot := Vector3.ZERO
+	var ramp_off := Vector3(0.0, 0.56, 0.0)
+	match ascend_dir:
+		"N":
+			glb_rot_y = 0.0
+			ramp_sz = Vector3(3.8, 0.30, 4.2)
+			ramp_rot = Vector3(deg_to_rad(20.5), 0.0, 0.0)
+			ramp_off = Vector3(0.0, 0.56, 0.05)
+		"S":
+			glb_rot_y = 180.0
+			ramp_sz = Vector3(3.8, 0.30, 4.2)
+			ramp_rot = Vector3(deg_to_rad(-20.5), 0.0, 0.0)
+			ramp_off = Vector3(0.0, 0.56, -0.05)
+		"W":
+			glb_rot_y = 90.0
+			ramp_sz = Vector3(4.2, 0.30, 3.8)
+			ramp_rot = Vector3(0.0, 0.0, deg_to_rad(-20.5))
+			ramp_off = Vector3(0.05, 0.56, 0.0)
+		"E":
+			glb_rot_y = -90.0
+			ramp_sz = Vector3(4.2, 0.30, 3.8)
+			ramp_rot = Vector3(0.0, 0.0, deg_to_rad(20.5))
+			ramp_off = Vector3(-0.05, 0.56, 0.0)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stone_stairs.glb", pos, glb_rot_y, Vector3.ONE)
 	var body := StaticBody3D.new()
-	body.position = ramp_pos
+	body.position = pos + ramp_off
 	body.rotation = ramp_rot
 	var col := CollisionShape3D.new()
 	var box := BoxShape3D.new()

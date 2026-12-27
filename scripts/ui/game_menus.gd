@@ -173,6 +173,7 @@ func _build_map_overlay() -> void:
 	mc.parent_menu = self
 	mc.position = Vector2(14, 14)
 	mc.size = Vector2(684, 384)
+	mc.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	board_frame.add_child(mc)
 	_map_canvas = mc
 
@@ -285,32 +286,33 @@ func draw_map_board(c: Control) -> void:
 	if _map_tab == 0:
 		if _tex_map_aldervale:
 			c.draw_texture_rect(_tex_map_aldervale, Rect2(Vector2.ZERO, Vector2(w, h)), false)
-		# Exact 1:1 coordinate parity with our 168m x 140m 3-tier Aldervale!
+		# Exact 1:1 coordinate parity with our expanded 216m x 180m 3-tier Aldervale!
 		var to_px := func(wx: float, wz: float) -> Vector2:
 			return Vector2(
-				clampf(((wx + 84.0) / 168.0) * (w - 24.0) + 12.0, 14.0, w - 14.0),
-				clampf(((wz + 74.0) / 140.0) * (h - 24.0) + 12.0, 14.0, h - 14.0)
+				clampf(((wx + 108.0) / 216.0) * (w - 28.0) + 14.0, 14.0, w - 14.0),
+				clampf(((wz + 94.0) / 180.0) * (h - 24.0) + 12.0, 14.0, h - 14.0)
 			)
 
-		# Full regional & district place names aligned 1:1 with the 168x140 pixel map!
+		# Full regional & district place names aligned 1:1 with the illustrated 216x180 map!
 		var labels := [
-			["北林古坛", Vector2(0.0, -68.0)],
-			["西北瞭望塔", Vector2(-60.0, -54.0)],
-			["北岸墓园", Vector2(-25.0, -35.0)],
-			["修道院钟楼", Vector2(33.0, -53.0)],
-			["西山矿道", Vector2(-74.0, 17.0)],
-			["西暗码头", Vector2(-56.0, -6.5)],
-			["石桥", Vector2(-3.0, -6.5)],
-			["东河湾吊桥", Vector2(44.0, -6.5)],
-			["东木板桥", Vector2(66.0, -6.5)],
-			["橡木桶酒馆", Vector2(-26.0, 29.0)],
-			["中央广场", Vector2(0.0, 21.5)],
-			["水车磨坊", Vector2(24.0, 20.0)],
-			["东河湾草屋", Vector2(50.0, 34.0)],
-			["东境官道", Vector2(73.0, 17.0)],
-			["巡礼营地", Vector2(-34.0, 46.0)],
-			["南镇门", Vector2(0.0, 48.0)],
-			["旧果园", Vector2(28.0, 56.0)],
+			["北林古坛", Vector2(0.0, -82.0)],
+			["西北瞭望塔", Vector2(-56.0, -56.0)],
+			["北岸墓园", Vector2(-23.0, -40.0)],
+			["修道院钟楼", Vector2(31.0, -56.0)],
+			["西山矿道", Vector2(-88.0, 22.0)],
+			["西暗码头", Vector2(-56.0, -9.0)],
+			["石桥", Vector2(-3.0, -8.0)],
+			["东河湾吊桥", Vector2(44.0, -9.0)],
+			["东木板桥", Vector2(66.0, -9.0)],
+			["百年拦水大闸", Vector2(85.0, -10.0)],
+			["橡木桶酒馆", Vector2(-28.0, 32.0)],
+			["中央广场", Vector2(0.0, 24.0)],
+			["水车磨坊", Vector2(24.0, 24.0)],
+			["东河湾草屋", Vector2(48.0, 38.0)],
+			["东境官道", Vector2(88.0, 22.0)],
+			["巡礼营地", Vector2(-62.0, 56.0)],
+			["南镇门", Vector2(0.0, 62.0)],
+			["旧果园", Vector2(22.0, 66.0)],
 		]
 		for lb in labels:
 			var lp: Vector2 = to_px.call(lb[1].x, lb[1].y)
@@ -381,21 +383,21 @@ func draw_map_board(c: Control) -> void:
 		if _tex_map_province:
 			c.draw_texture_rect(_tex_map_province, Rect2(Vector2.ZERO, Vector2(w, h)), false)
 		var geo_labels := [
-			["西山矿脉", Vector2(180, 44)],
-			["北林山谷", Vector2(250, 134)],
-			["灰水河", Vector2(218, 198)],
-			["沉砂河湾", Vector2(396, 254)],
-			["东境海湾", Vector2(618, 224)],
+			["西山矿脉", Vector2(70, 118)],
+			["北林山谷", Vector2(244, 134)],
+			["灰水河", Vector2(224, 204)],
+			["沉砂河湾", Vector2(354, 268)],
+			["东境海湾", Vector2(604, 216)],
 		]
 		for gl in geo_labels:
 			_draw_map_label(c, gl[1], gl[0], 11)
 
 		var regions := [
-			["白石矿场", Vector2(96, 220), false, false, Vector2(-24, -15)],
-			["桤木谷", Vector2(342, 216), true, GameManager.current_zone == "village", Vector2(-22, 28)],
-			["北林旧修道院", Vector2(372, 98), GameManager.unlocked_waypoints.has("sanctum"), GameManager.current_zone == "sanctum", Vector2(-36, 28)],
-			["灰水渡口", Vector2(504, 228), false, false, Vector2(-26, 30)],
-			["圣多马主教城", Vector2(576, 100), false, false, Vector2(-38, 32)],
+			["白石矿场", Vector2(106, 188), false, false, Vector2(-24, -16)],
+			["桤木谷", Vector2(322, 226), true, GameManager.current_zone == "village", Vector2(-20, 24)],
+			["北林旧修道院", Vector2(370, 104), GameManager.unlocked_waypoints.has("sanctum"), GameManager.current_zone == "sanctum", Vector2(-36, 26)],
+			["灰水渡口", Vector2(465, 258), false, false, Vector2(-24, 26)],
+			["圣多马主教城", Vector2(564, 118), false, false, Vector2(-38, 32)],
 		]
 		for rg in regions:
 			var pt: Vector2 = rg[1]

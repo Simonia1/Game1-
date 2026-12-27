@@ -19,7 +19,8 @@ var _time: float = 0.0
 func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "tavern_cellar") -> void:
 	_create_sewer_environment()
 
-	# Massive continuous 88m x 76m subterranean stone floor slab (X: -44..+44, Z: -40..+36)
+	# Massive continuous 88m x 76m subterranean stone floor + 220m x 200m dark bedrock surround (ZERO floating edge!)
+	HD2DSceneHelper.add_ground_slab(self, "SewerBedrockSurround", Vector3(220.0, 1.2, 200.0), Vector3(0.0, -1.0, -2.0), "res://assets/textures/ruin_stone.png", 0.16, false)
 	HD2DSceneHelper.add_ground_slab(self, "SewerBaseFloor", Vector3(88.0, 0.8, 76.0), Vector3(0.0, -0.4, -2.0), "res://assets/textures/sanctum_floor.png", 0.22, true)
 
 	# Murky subterranean water drainage canals running across the enlarged network
