@@ -3,6 +3,7 @@ class_name HD2DSceneHelper
 
 
 static func enforce_hd2d_materials(node: Node) -> void:
+	var night_mode: bool = GameManager.is_night or GameManager.current_zone == "sewer" or GameManager.current_zone == "sanctum"
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
 		var mesh := mi.mesh
@@ -14,17 +15,56 @@ static func enforce_hd2d_materials(node: Node) -> void:
 					# Smooth mipmapped anisotropic filtering on 3D architecture/props eliminates perspective shimmering
 					# while 2D character sprites remain crisp NEAREST pixel art!
 					m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-					if m.emission_energy_multiplier <= 0.1 and m.roughness < 0.85:
-						m.roughness = max(m.roughness, 0.88)
 					var mat_name := m.resource_name.to_lower()
-					if "leaf" in mat_name or "bush" in mat_name or "foliage" in mat_name or m.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
+
+					# 1. Realistic Day vs Night Windows & Lantern Glass (NO blinding white squares in daylight!)
+					var is_lamp_or_win: bool = (
+						("window" in mat_name or "lantern" in mat_name or "lamp" in mat_name or "glass" in mat_name or "glow" in mat_name or (m.emission_enabled and m.emission_energy_multiplier > 0.5))
+						and not ("potion" in mat_name or "water" in mat_name or "fire" in mat_name or "flame" in mat_name or "crystal" in mat_name)
+					)
+					if is_lamp_or_win:
+						if not night_mode:
+							m.albedo_texture = null
+							m.albedo_color = Color(0.16, 0.22, 0.28)
+							m.roughness = 0.20
+							m.metallic = 0.35
+							m.emission_enabled = false
+							m.emission_energy_multiplier = 0.0
+						else:
+							m.albedo_color = Color(1.0, 0.78, 0.42)
+							m.emission_enabled = true
+							m.emission = Color(1.0, 0.62, 0.22)
+							m.emission_energy_multiplier = 1.65
+					# 2. Deep weathered reflective fountain water (NEVER flat plastic cyan!)
+					elif "fountainwater" in mat_name or "water" in mat_name:
+						m.albedo_color = Color(0.09, 0.26, 0.34)
+						m.roughness = 0.18
+						m.metallic = 0.08
+						m.emission_enabled = night_mode
+						m.emission = Color(0.14, 0.44, 0.56)
+						m.emission_energy_multiplier = 0.38 if night_mode else 0.0
+					# 3. Foliage alpha-cutout matte shading
+					elif "leaf" in mat_name or "bush" in mat_name or "foliage" in mat_name or m.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
 						m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 						m.alpha_scissor_threshold = 0.45
 						m.cull_mode = BaseMaterial3D.CULL_DISABLED
 						m.roughness = 0.94
-					if "fountainwater" in mat_name:
-						m.emission_energy_multiplier = 0.45
-						m.albedo_color = Color(0.16, 0.56, 0.74)
+						m.albedo_color = m.albedo_color * Color(0.92, 0.94, 0.86)
+					# 4. Cohesive weathered Octopath earth-tone patina across walls, bricks, awnings & roofs!
+					else:
+						if m.emission_energy_multiplier <= 0.1:
+							m.roughness = max(m.roughness, 0.90)
+						if "redbrick" in mat_name or "brick" in mat_name:
+							m.albedo_color = m.albedo_color * Color(0.82, 0.76, 0.72)
+						elif "awning" in mat_name:
+							m.albedo_color = m.albedo_color * Color(0.84, 0.80, 0.74)
+						elif "copper" in mat_name:
+							m.albedo_color = m.albedo_color * Color(0.80, 0.86, 0.82)
+							m.roughness = 0.74
+						elif "cream" in mat_name or "plaster" in mat_name or "ochre" in mat_name or "limestone" in mat_name:
+							m.albedo_color = m.albedo_color * Color(0.92, 0.88, 0.82)
+						elif "slate" in mat_name or "roof" in mat_name:
+							m.albedo_color = m.albedo_color * Color(0.88, 0.88, 0.86)
 					mi.set_surface_override_material(s, m)
 	for child in node.get_children():
 		enforce_hd2d_materials(child)
@@ -103,8 +143,9 @@ static func add_warm_lantern_light(parent: Node3D, pos: Vector3, color: Color = 
 	l.position = pos
 	l.light_color = color
 	l.light_energy = energy
+	l.light_volumetric_fog_energy = 1.45
 	l.omni_range = light_range
-	l.omni_attenuation = 1.4
+	l.omni_attenuation = 1.35
 	l.shadow_enabled = false
 	parent.add_child(l)
 	return l
@@ -152,86 +193,127 @@ static func create_hd2d_environment(parent: Node3D, is_sanctum: bool = false, is
 	var sky := Sky.new()
 	var sky_mat := ProceduralSkyMaterial.new()
 	if is_sanctum:
-		sky_mat.sky_top_color = Color(0.04, 0.06, 0.14)
-		sky_mat.sky_horizon_color = Color(0.11, 0.19, 0.28)
-		sky_mat.ground_bottom_color = Color(0.03, 0.04, 0.08)
-		sky_mat.ground_horizon_color = Color(0.08, 0.13, 0.20)
+		sky_mat.sky_top_color = Color(0.03, 0.05, 0.12)
+		sky_mat.sky_horizon_color = Color(0.10, 0.18, 0.28)
+		sky_mat.ground_bottom_color = Color(0.02, 0.03, 0.07)
+		sky_mat.ground_horizon_color = Color(0.07, 0.12, 0.19)
 	elif not is_night:
-		# Crisp overcast autumn valley daylight (classic Octopath highland daylight!)
-		sky_mat.sky_top_color = Color(0.38, 0.48, 0.62)
-		sky_mat.sky_horizon_color = Color(0.76, 0.72, 0.64)
-		sky_mat.ground_bottom_color = Color(0.20, 0.22, 0.18)
-		sky_mat.ground_horizon_color = Color(0.48, 0.46, 0.40)
+		# Classic Octopath Traveler II golden-afternoon sky (rich azure zenith + warm golden mist horizon!)
+		sky_mat.sky_top_color = Color(0.24, 0.42, 0.68)
+		sky_mat.sky_horizon_color = Color(0.86, 0.74, 0.58)
+		sky_mat.ground_bottom_color = Color(0.16, 0.18, 0.16)
+		sky_mat.ground_horizon_color = Color(0.56, 0.50, 0.42)
 	else:
-		# Deep midnight-twilight indigo sky with warm horizon lantern contrast
-		sky_mat.sky_top_color = Color(0.06, 0.08, 0.19)
-		sky_mat.sky_horizon_color = Color(0.24, 0.19, 0.25)
-		sky_mat.ground_bottom_color = Color(0.04, 0.05, 0.09)
-		sky_mat.ground_horizon_color = Color(0.14, 0.12, 0.17)
+		# Deep midnight-indigo twilight sky contrasting against warm lantern pools
+		sky_mat.sky_top_color = Color(0.04, 0.06, 0.16)
+		sky_mat.sky_horizon_color = Color(0.18, 0.16, 0.26)
+		sky_mat.ground_bottom_color = Color(0.03, 0.04, 0.08)
+		sky_mat.ground_horizon_color = Color(0.11, 0.11, 0.17)
 	sky.sky_material = sky_mat
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 
+	# WARM KEY vs COOL SHADOW FILL — THE #1 OCTOPATH TRAVELER LIGHTING SECRET!
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	if is_sanctum:
-		env.ambient_light_color = Color(0.26, 0.34, 0.50)
-		env.ambient_light_energy = 0.62
+		env.ambient_light_color = Color(0.22, 0.30, 0.48)
+		env.ambient_light_energy = 0.48
 	elif not is_night:
-		# Rich atmospheric Octopath autumn-highland daylight (warm sun + deep shadow contrast, zero washout!)
-		env.ambient_light_color = Color(0.62, 0.66, 0.74)
-		env.ambient_light_energy = 0.58
+		# Cool slate-blue shadow bounce so shadows feel crisp, deep & chromatic (zero gray mud!)
+		env.ambient_light_color = Color(0.32, 0.44, 0.68)
+		env.ambient_light_energy = 0.42
 	else:
-		env.ambient_light_color = Color(0.28, 0.28, 0.42)
-		env.ambient_light_energy = 0.64
+		env.ambient_light_color = Color(0.18, 0.22, 0.38)
+		env.ambient_light_energy = 0.46
 
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 0.90 if not is_night else 1.06
+	# Modern AgX filmic tonemapper preserves rich golden highlights & deep cool shadows without chalky clipping!
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.tonemap_exposure = 1.04 if not is_night else 1.12
+
+	# CRITICAL FOR HD-2D: Screen-Space Ambient Occlusion (grounds every building, stall, crate & sprite!)
+	env.ssao_enabled = true
+	env.ssao_radius = 1.65
+	env.ssao_intensity = 2.65
+	env.ssao_power = 1.75
+	env.ssao_detail = 0.65
+	env.ssao_horizon = 0.08
+	env.ssao_light_affect = 0.25
+
+	# Screen-Space Indirect Lighting (soft real-time bounced warm/cool diorama color bleed!)
+	env.ssil_enabled = true
+	env.ssil_radius = 4.5
+	env.ssil_intensity = 0.85
+	env.ssil_sharpness = 0.90
+
+	# Atmospheric Volumetric Fog + Distance Haze (tangible diorama air & golden light scattering!)
+	env.volumetric_fog_enabled = true
+	env.volumetric_fog_length = 78.0
+	env.volumetric_fog_anisotropy = 0.58
+	env.volumetric_fog_gi_inject = 1.15
+	if is_sanctum:
+		env.volumetric_fog_density = 0.022
+		env.volumetric_fog_albedo = Color(0.28, 0.48, 0.62)
+		env.volumetric_fog_emission = Color(0.03, 0.07, 0.11)
+	elif not is_night:
+		env.volumetric_fog_density = 0.0095
+		env.volumetric_fog_albedo = Color(1.0, 0.90, 0.74)
+		env.volumetric_fog_emission = Color(0.06, 0.05, 0.04)
+	else:
+		env.volumetric_fog_density = 0.016
+		env.volumetric_fog_albedo = Color(0.32, 0.38, 0.58)
+		env.volumetric_fog_emission = Color(0.02, 0.02, 0.05)
 
 	env.glow_enabled = true
-	env.glow_intensity = 0.26 if (not is_night and not is_sanctum) else 0.68
-	env.glow_strength = 0.55 if (not is_night and not is_sanctum) else 0.85
-	env.glow_bloom = 0.10 if (not is_night and not is_sanctum) else 0.22
-	env.glow_hdr_threshold = 1.05 if (not is_night and not is_sanctum) else 0.85
+	env.glow_intensity = 0.36 if (not is_night and not is_sanctum) else 0.72
+	env.glow_strength = 0.68 if (not is_night and not is_sanctum) else 0.88
+	env.glow_bloom = 0.14 if (not is_night and not is_sanctum) else 0.24
+	env.glow_hdr_threshold = 1.02 if (not is_night and not is_sanctum) else 0.86
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	if is_sanctum:
-		env.fog_light_color = Color(0.14, 0.24, 0.34)
-		env.fog_density = 0.015
+		env.fog_light_color = Color(0.11, 0.20, 0.30)
+		env.fog_density = 0.014
 	elif not is_night:
-		env.fog_light_color = Color(0.66, 0.68, 0.66)
-		env.fog_density = 0.0065
+		env.fog_light_color = Color(0.76, 0.69, 0.60)
+		env.fog_density = 0.0055
 	else:
-		env.fog_light_color = Color(0.19, 0.18, 0.28)
-		env.fog_density = 0.013
-	env.fog_light_energy = 0.9
-	env.fog_sky_affect = 0.45
+		env.fog_light_color = Color(0.14, 0.15, 0.25)
+		env.fog_density = 0.012
+	env.fog_light_energy = 0.95
+	env.fog_sky_affect = 0.48
 
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.06
-	env.adjustment_saturation = 1.08 if not is_night else 1.12
+	env.adjustment_brightness = 1.02
+	env.adjustment_contrast = 1.12
+	env.adjustment_saturation = 1.04 if not is_night else 1.10
 
 	we.environment = env
 	parent.add_child(we)
 
+	# Raking Golden-Hour Diagonal Sun / Crisp Indigo Moonlight (long sculpted miniature diorama shadows!)
 	var sun := DirectionalLight3D.new()
 	sun.name = "TwilightSun"
 	if is_sanctum:
-		sun.rotation_degrees = Vector3(-48.0, 28.0, 0.0)
-		sun.light_color = Color(0.68, 0.86, 1.0)
-		sun.light_energy = 0.95
+		sun.rotation_degrees = Vector3(-42.0, 32.0, 0.0)
+		sun.light_color = Color(0.62, 0.84, 1.0)
+		sun.light_energy = 1.15
+		sun.light_volumetric_fog_energy = 1.6
 	elif not is_night:
-		sun.rotation_degrees = Vector3(-44.0, -36.0, 0.0)
-		sun.light_color = Color(1.0, 0.90, 0.74)
-		sun.light_energy = 1.18
+		sun.rotation_degrees = Vector3(-31.0, -48.0, 0.0)
+		sun.light_color = Color(1.0, 0.84, 0.60)
+		sun.light_energy = 1.78
+		sun.light_volumetric_fog_energy = 1.85
 	else:
-		sun.rotation_degrees = Vector3(-42.0, -32.0, 0.0)
-		sun.light_color = Color(0.74, 0.78, 0.96)
-		sun.light_energy = 0.92
+		sun.rotation_degrees = Vector3(-34.0, -42.0, 0.0)
+		sun.light_color = Color(0.56, 0.68, 0.98)
+		sun.light_energy = 0.82
+		sun.light_volumetric_fog_energy = 1.4
 	sun.shadow_enabled = true
-	sun.shadow_bias = 0.04
-	sun.directional_shadow_max_distance = 75.0
+	sun.shadow_bias = 0.035
+	sun.shadow_blur = 0.65
+	sun.directional_shadow_max_distance = 95.0
 	parent.add_child(sun)
 
 	return we

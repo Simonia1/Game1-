@@ -184,6 +184,15 @@ func _build_ui() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 
+	# Cinematic Octopath-style Tabletop Diorama Vignette + Whisper Film Grain (strictly behind HUD!)
+	var vig := ColorRect.new()
+	vig.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vig.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var vmat := ShaderMaterial.new()
+	vmat.shader = load("res://shaders/hd2d_vignette.gdshader")
+	vig.material = vmat
+	root.add_child(vig)
+
 	_float_layer = Control.new()
 	_float_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_float_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE

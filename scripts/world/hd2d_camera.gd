@@ -29,11 +29,11 @@ func _ready() -> void:
 	_cam_attrs = CameraAttributesPractical.new()
 	_cam_attrs.dof_blur_far_enabled = true
 	_cam_attrs.dof_blur_far_distance = 22.0
-	_cam_attrs.dof_blur_far_transition = 14.0
+	_cam_attrs.dof_blur_far_transition = 12.0
 	_cam_attrs.dof_blur_near_enabled = true
-	_cam_attrs.dof_blur_near_distance = 7.5
-	_cam_attrs.dof_blur_near_transition = 4.0
-	_cam_attrs.dof_blur_amount = 0.085
+	_cam_attrs.dof_blur_near_distance = 8.0
+	_cam_attrs.dof_blur_near_transition = 4.5
+	_cam_attrs.dof_blur_amount = 0.135
 	attributes = _cam_attrs
 
 	GameManager.settings_changed.connect(_apply_camera_preset)
@@ -72,8 +72,8 @@ func set_title_showcase(enabled: bool) -> void:
 	else:
 		far = 180.0
 		_cam_attrs.dof_blur_near_enabled = true
-		_cam_attrs.dof_blur_far_transition = 14.0
-		_cam_attrs.dof_blur_amount = 0.085
+		_cam_attrs.dof_blur_far_transition = 12.0
+		_cam_attrs.dof_blur_amount = 0.135
 		_apply_camera_preset()
 
 
@@ -151,8 +151,8 @@ func _process(delta: float) -> void:
 	global_position = global_position.lerp(desired_pos, clamp(delta * follow_speed, 0.0, 1.0))
 
 	var dist := global_position.distance_to(focus_pt)
-	_cam_attrs.dof_blur_far_distance = dist + 10.5
-	_cam_attrs.dof_blur_near_distance = max(3.5, dist - 7.5)
+	_cam_attrs.dof_blur_far_distance = dist + 8.5
+	_cam_attrs.dof_blur_near_distance = max(3.5, dist - 6.8)
 
 	var shake_vec := Vector3.ZERO
 	if _shake_trauma > 0.001:
