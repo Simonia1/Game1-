@@ -98,7 +98,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 
 	var river := MeshInstance3D.new()
 	var rmesh := PlaneMesh.new()
-	rmesh.size = Vector2(360.0, 6.2)
+	rmesh.size = Vector2(360.0, 5.5)
 	var rmat := ShaderMaterial.new()
 	rmat.shader = load("res://shaders/hd2d_water.gdshader")
 	rmesh.material = rmat

@@ -1,15 +1,15 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
-// Seamless matte 16-bit HD-2D organic ground textures + paired 3D normal maps!
-uniform sampler2D tex_grass : source_color, filter_nearest, repeat_enable;
-uniform sampler2D tex_dirt : source_color, filter_nearest, repeat_enable;
-uniform sampler2D tex_cobble : source_color, filter_nearest, repeat_enable;
-uniform sampler2D tex_moss : source_color, filter_nearest, repeat_enable;
+// Smooth mipmapped anisotropic HD-2D stylized ground textures + soft 3D normal maps!
+uniform sampler2D tex_grass : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D tex_dirt : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D tex_cobble : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D tex_moss : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 
-uniform sampler2D norm_grass : hint_normal, filter_nearest, repeat_enable;
-uniform sampler2D norm_dirt : hint_normal, filter_nearest, repeat_enable;
-uniform sampler2D norm_cobble : hint_normal, filter_nearest, repeat_enable;
+uniform sampler2D norm_grass : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D norm_dirt : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D norm_cobble : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 
 // World-space RGBA splatmap covering X:[-180..+180], Z:[-160..+160]
 // R = irregular rounded cobble / flagstone roads & plazas
@@ -86,8 +86,8 @@ void fragment() {
 
 	ALBEDO = clamp(col, vec3(0.0), vec3(1.0));
 	NORMAL_MAP = nrm;
-	NORMAL_MAP_DEPTH = 0.85;
-	ROUGHNESS = mix(0.92, 0.56, w_silt * 0.6);
-	SPECULAR = 0.14;
+	NORMAL_MAP_DEPTH = 0.36;
+	ROUGHNESS = mix(0.90, 0.56, w_silt * 0.6);
+	SPECULAR = 0.12;
 	METALLIC = 0.0;
 }

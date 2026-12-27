@@ -48,7 +48,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "e
 	pmat.shader = load("res://shaders/hd2d_water.gdshader")
 	pmesh.material = pmat
 	pond.mesh = pmesh
-	pond.position = Vector3(46.0, 1.44, -56.0)
+	pond.position = Vector3(46.0, 1.50, -56.0)
 	add_child(pond)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/sluice_dam.glb", Vector3(46.0, 1.1, -44.5), 90.0, Vector3(0.85, 0.85, 0.85), Vector3(7.6, 3.6, 2.2))
 
@@ -60,7 +60,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "e
 	smat.shader = load("res://shaders/hd2d_water.gdshader")
 	smesh.material = smat
 	sump.mesh = smesh
-	sump.position = Vector3(-44.0, 0.04, -12.0)
+	sump.position = Vector3(-44.0, 0.10, -12.0)
 	add_child(sump)
 
 	# Stepped Limestone Quarry Cliffs sculpting the amphitheater pit on West & North

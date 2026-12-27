@@ -11,8 +11,9 @@ static func enforce_hd2d_materials(node: Node) -> void:
 				var mat := mi.get_active_material(s)
 				if mat is BaseMaterial3D:
 					var m := mat.duplicate() as BaseMaterial3D
-					m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-					# Keep stone/wood/foliage matte like Octopath HD-2D
+					# Smooth mipmapped anisotropic filtering on 3D architecture/props eliminates perspective shimmering
+					# while 2D character sprites remain crisp NEAREST pixel art!
+					m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 					if m.emission_energy_multiplier <= 0.1 and m.roughness < 0.85:
 						m.roughness = max(m.roughness, 0.88)
 					var mat_name := m.resource_name.to_lower()
@@ -56,18 +57,18 @@ static func spawn_glb(parent: Node3D, glb_path: String, pos: Vector3, rot_y_deg:
 static func make_matte_texture_mat(tex_path: String, uv_scale: Vector3 = Vector3(1, 1, 1), emission_path: String = "", emission_energy: float = 1.6, use_triplanar: bool = false) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_texture = load(tex_path)
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	mat.uv1_triplanar = use_triplanar
 	mat.uv1_world_triplanar = use_triplanar
 	mat.uv1_scale = uv_scale
-	mat.roughness = 0.92
+	mat.roughness = 0.90
 	mat.metallic = 0.0
 	mat.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
 	var norm_path := tex_path.replace(".png", "_normal.png")
 	if ResourceLoader.exists(norm_path):
 		mat.normal_enabled = true
 		mat.normal_texture = load(norm_path)
-		mat.normal_scale = 0.85
+		mat.normal_scale = 0.38
 	if emission_path != "" and ResourceLoader.exists(emission_path):
 		mat.emission_enabled = true
 		mat.emission_texture = load(emission_path)

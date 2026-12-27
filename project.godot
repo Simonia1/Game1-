@@ -343,5 +343,7 @@ toggle_camera={
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0
+textures/default_filters/anisotropic_filtering_level=4
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
 anti_aliasing/quality/msaa_3d=2
+anti_aliasing/quality/screen_space_aa=1

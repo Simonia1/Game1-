@@ -23,11 +23,11 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "t
 	HD2DSceneHelper.add_ground_slab(self, "SewerBedrockSurround", Vector3(220.0, 1.2, 200.0), Vector3(0.0, -1.0, -2.0), "res://assets/textures/ruin_stone.png", 0.16, false)
 	HD2DSceneHelper.add_ground_slab(self, "SewerBaseFloor", Vector3(88.0, 0.8, 76.0), Vector3(0.0, -0.4, -2.0), "res://assets/textures/sanctum_floor.png", 0.22, true)
 
-	# Murky subterranean water drainage canals running across the enlarged network
-	_add_canal_water(Vector3(6.0, 0.02, 6.0), Vector2(62.0, 1.6))
-	_add_canal_water(Vector3(-20.0, 0.02, -4.0), Vector2(1.6, 22.0))
-	_add_canal_water(Vector3(0.0, 0.02, -6.8), Vector2(10.4, 7.0))   # Central Cistern Pool (clearly visible!)
-	_add_canal_water(Vector3(31.0, 0.02, -6.0), Vector2(1.6, 26.0)) # East Bypass Canal!
+	# Murky subterranean water drainage canals cleanly raised 0.09m above stone floor (zero Z-fighting!)
+	_add_canal_water(Vector3(6.0, 0.09, 6.0), Vector2(62.0, 1.6))
+	_add_canal_water(Vector3(-20.0, 0.09, -4.0), Vector2(1.6, 22.0))
+	_add_canal_water(Vector3(0.0, 0.09, -6.8), Vector2(10.4, 7.0))   # Central Cistern Pool (clearly visible!)
+	_add_canal_water(Vector3(31.0, 0.09, -6.0), Vector2(1.6, 26.0)) # East Bypass Canal!
 
 	# =========================================================================
 	# A. South-West Tavern Cellar Room (X: -24..-15, Z: +10..+18)
