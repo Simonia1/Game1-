@@ -40,28 +40,12 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "e
 	HD2DSceneHelper.add_ground_slab(self, "SettlingPlateau", Vector3(60.0, 1.4, 46.0), Vector3(44.0, 0.7, -55.0), "res://assets/textures/limestone_dust.png", 0.22, true)
 	HD2DSceneHelper.add_ground_slab(self, "SettlingRetain", Vector3(60.6, 1.44, 0.8), Vector3(44.0, 0.72, -31.8), "res://assets/textures/rock_natural.png", 0.30, false)
 	HD2DSceneHelper.add_aligned_stairs(self, Vector3(22.0, 0.0, -30.2), "N")
-	# Toxic Milky White-Crust Settling Pond Water on Plateau!
-	var pond := MeshInstance3D.new()
-	var pmesh := PlaneMesh.new()
-	pmesh.size = Vector2(30.0, 20.0)
-	var pmat := ShaderMaterial.new()
-	pmat.shader = load("res://shaders/hd2d_water.gdshader")
-	pmesh.material = pmat
-	pond.mesh = pmesh
-	pond.position = Vector3(46.0, 1.50, -56.0)
-	add_child(pond)
+	# Toxic Milky White-Crust Settling Pond Water on Plateau with 3D Ripples!
+	HD2DSceneHelper.add_water_surface(self, Vector2(30.0, 20.0), Vector3(46.0, 1.50, -56.0), Vector2(0.5, 0.8), 0.05, 0.58, 0.65)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/sluice_dam.glb", Vector3(46.0, 1.1, -44.5), 90.0, Vector3(0.85, 0.85, 0.85), Vector3(7.6, 3.6, 2.2))
 
-	# Open-Pit Terraced Quarry Basin (West/Center: stepped white limestone walls & glowing sump pool!)
-	var sump := MeshInstance3D.new()
-	var smesh := PlaneMesh.new()
-	smesh.size = Vector2(18.0, 14.0)
-	var smat := ShaderMaterial.new()
-	smat.shader = load("res://shaders/hd2d_water.gdshader")
-	smesh.material = smat
-	sump.mesh = smesh
-	sump.position = Vector3(-44.0, 0.10, -12.0)
-	add_child(sump)
+	# Open-Pit Terraced Quarry Basin (West/Center: stepped white limestone walls & rippling sump pool!)
+	HD2DSceneHelper.add_water_surface(self, Vector2(18.0, 14.0), Vector3(-44.0, 0.10, -12.0), Vector2(-0.7, 0.5), 0.045, 0.55, 0.60)
 
 	# Stepped Limestone Quarry Cliffs sculpting the amphitheater pit on West & North
 	for tc in [

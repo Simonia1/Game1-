@@ -48,16 +48,8 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "w
 	HD2DSceneHelper.add_ground_slab(self, "NorthQuayWall", Vector3(172.0, 1.4, 1.2), Vector3(-18.0, -0.42, -6.0), "res://assets/textures/stone_brick.png", 0.42, false)
 	HD2DSceneHelper.add_ground_slab(self, "SouthShoreWall", Vector3(150.0, 1.3, 1.0), Vector3(-16.0, -0.45, 14.0), "res://assets/textures/stone_brick.png", 0.42, false)
 
-	# Vast Greywater Estuary + East Sea Bay Water Plane (zero floating edges!)
-	var sea := MeshInstance3D.new()
-	var smesh := PlaneMesh.new()
-	smesh.size = Vector2(400.0, 360.0)
-	var smat := ShaderMaterial.new()
-	smat.shader = load("res://shaders/hd2d_water.gdshader")
-	smesh.material = smat
-	sea.mesh = smesh
-	sea.position = Vector3(24.0, -0.62, 12.0)
-	add_child(sea)
+	# Vast Greywater Estuary + East Sea Bay Water Plane with 3D Rolling Swells!
+	HD2DSceneHelper.add_water_surface(self, Vector2(400.0, 360.0), Vector3(24.0, -0.62, 12.0), Vector2(0.85, 0.35), 0.14, 0.72, 0.80)
 
 	# Raised +1.4m SE Lighthouse Rocky Headland (with aligned West stairs!)
 	HD2DSceneHelper.add_ground_slab(self, "LighthouseCape", Vector3(28.0, 1.4, 26.0), Vector3(66.0, 0.7, 34.0), "res://assets/textures/rock_natural.png", 0.24, true)

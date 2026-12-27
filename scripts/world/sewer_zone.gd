@@ -351,15 +351,8 @@ func _add_cutaway_south_wall(pos: Vector3, sz: Vector3) -> void:
 
 
 func _add_canal_water(pos: Vector3, sz: Vector2) -> void:
-	var m := MeshInstance3D.new()
-	var p := PlaneMesh.new()
-	p.size = sz
-	var sm := ShaderMaterial.new()
-	sm.shader = load("res://shaders/hd2d_water.gdshader")
-	p.material = sm
-	m.mesh = p
-	m.position = pos
-	add_child(m)
+	var flow := Vector2(-1.0, 0.0) if sz.x >= sz.y else Vector2(0.0, 1.0)
+	HD2DSceneHelper.add_water_surface(self, sz, pos, flow, 0.035, 0.85, 0.95)
 
 
 func _add_torch(pos: Vector3, col: Color) -> void:

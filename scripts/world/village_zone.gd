@@ -96,15 +96,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 	HD2DSceneHelper.add_ground_slab(self, "BankNorth", Vector3(360.0, 1.3, 0.9), Vector3(0.0, -0.45, -1.6), "res://assets/textures/stone_brick.png", 0.45, false)
 	HD2DSceneHelper.add_ground_slab(self, "RiverBed", Vector3(360.0, 0.6, 7.2), Vector3(0.0, -1.25, 1.5), "res://assets/textures/cobble_organic.png", 0.35, true)
 
-	var river := MeshInstance3D.new()
-	var rmesh := PlaneMesh.new()
-	rmesh.size = Vector2(360.0, 5.5)
-	var rmat := ShaderMaterial.new()
-	rmat.shader = load("res://shaders/hd2d_water.gdshader")
-	rmesh.material = rmat
-	river.mesh = rmesh
-	river.position = Vector3(0.0, -0.52, 1.5)
-	add_child(river)
+	HD2DSceneHelper.add_water_surface(self, Vector2(360.0, 5.5), Vector3(0.0, -0.52, 1.5), Vector2(-1.0, 0.0), 0.09, 0.95, 1.2)
 
 	# CROSSING 1: Central Arched Stone Bridge (X = -1.8..+1.8)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stone_bridge.glb", Vector3(0.0, -0.20, 1.5), 90.0, Vector3(1.05, 1.0, 1.1))

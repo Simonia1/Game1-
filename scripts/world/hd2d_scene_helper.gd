@@ -326,3 +326,23 @@ static func make_terrain_shader_mat(mask_path: String, grass_path: String, dirt_
 	sm.set_shader_parameter("world_min", wmin)
 	sm.set_shader_parameter("world_size", wsize)
 	return sm
+
+
+static func add_water_surface(parent: Node3D, size: Vector2, pos: Vector3, flow_dir: Vector2 = Vector2(-1.0, 0.0), wave_amp: float = 0.09, flow_speed: float = 0.85, current_strength: float = 1.0) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = size
+	# Subdivide proportionally so real 3D physical vertex wave swells roll smoothly across the surface!
+	pm.subdivide_width = clampi(int(size.x / 2.4), 8, 128)
+	pm.subdivide_depth = clampi(int(size.y / 2.4), 6, 96)
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://shaders/hd2d_water.gdshader")
+	sm.set_shader_parameter("flow_dir", flow_dir.normalized())
+	sm.set_shader_parameter("wave_amp", wave_amp)
+	sm.set_shader_parameter("flow_speed", flow_speed)
+	sm.set_shader_parameter("current_strength", current_strength)
+	pm.material = sm
+	mi.mesh = pm
+	mi.position = pos
+	parent.add_child(mi)
+	return mi

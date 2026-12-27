@@ -60,11 +60,37 @@ func set_title_showcase(enabled: bool) -> void:
 	title_showcase_mode = enabled
 	_showcase_t = 0.0
 	if enabled:
-		# Scenic meaningful framing: Aldervale Stone Bridge over Greywater River, framed by Tavern & Priory!
-		global_position = Vector3(-5.5, 9.8, 17.5)
-		look_at(Vector3(0.8, 1.4, -0.8), Vector3.UP)
-		_cam_attrs.dof_blur_far_distance = 32.0
-		_cam_attrs.dof_blur_near_distance = 4.0
+		# Sweeping wide-angle panoramic orbit over the entire Aldervale valley, Stone Bridge & River!
+		fov = 56.0
+		far = 280.0
+		_cam_attrs.dof_blur_near_enabled = false
+		_cam_attrs.dof_blur_far_enabled = true
+		_cam_attrs.dof_blur_far_distance = 72.0
+		_cam_attrs.dof_blur_far_transition = 28.0
+		_cam_attrs.dof_blur_amount = 0.055
+		_update_title_orbit(0.0)
+	else:
+		far = 180.0
+		_cam_attrs.dof_blur_near_enabled = true
+		_cam_attrs.dof_blur_far_transition = 14.0
+		_cam_attrs.dof_blur_amount = 0.085
+		_apply_camera_preset()
+
+
+func _update_title_orbit(t: float) -> void:
+	# Continuous majestic 360-degree wide-angle rotation around central Aldervale!
+	var center := Vector3(0.0, 2.4, 2.5)
+	var angle := deg_to_rad(-34.0) + t * 0.115
+	var radius := 40.0 + sin(t * 0.16) * 4.5
+	var height := 18.8 + cos(t * 0.21) * 2.2
+	global_position = Vector3(
+		center.x + sin(angle) * radius,
+		height,
+		center.z + cos(angle) * radius
+	)
+	var look_pt := center + Vector3(sin(t * 0.14) * 2.4, 0.4, cos(t * 0.14) * 1.8)
+	look_at(look_pt, Vector3.UP)
+	_cam_attrs.dof_blur_far_distance = global_position.distance_to(look_pt) + 30.0
 
 
 func set_target(node: Node3D, second_target: Node3D = null, second_w: float = 0.0) -> void:
@@ -109,13 +135,7 @@ func trigger_cinematic_focus(world_point: Vector3, zoom: float = 0.78, yaw_deg: 
 func _process(delta: float) -> void:
 	if title_showcase_mode:
 		_showcase_t += delta
-		var sway_x := -5.5 + sin(_showcase_t * 0.22) * 3.8
-		var sway_y := 9.6 + cos(_showcase_t * 0.17) * 0.45
-		global_position = Vector3(sway_x, sway_y, 17.5)
-		var look_pt := Vector3(0.6 + sin(_showcase_t * 0.18) * 1.2, 1.4, -0.8)
-		look_at(look_pt, Vector3.UP)
-		_cam_attrs.dof_blur_far_distance = global_position.distance_to(look_pt) + 14.0
-		_cam_attrs.dof_blur_near_distance = 4.5
+		_update_title_orbit(_showcase_t)
 		return
 
 	if target == null:

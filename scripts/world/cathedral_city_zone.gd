@@ -40,16 +40,8 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "w
 	# Mainland & Citadel Promontory (X: -180..+96, Z: -140..+120)
 	HD2DSceneHelper.add_organic_terrain_slab(self, "CityPromontory", Vector3(276.0, 0.8, 260.0), Vector3(-42.0, -0.4, -10.0), tmat, true)
 
-	# Vast Eastern Sea Bay crashing beneath the East & South Cathedral Cliffs!
-	var sea := MeshInstance3D.new()
-	var smesh := PlaneMesh.new()
-	smesh.size = Vector2(360.0, 360.0)
-	var smat := ShaderMaterial.new()
-	smat.shader = load("res://shaders/hd2d_water.gdshader")
-	smesh.material = smat
-	sea.mesh = smesh
-	sea.position = Vector3(130.0, -2.4, 24.0)
-	add_child(sea)
+	# Vast Eastern Sea Bay crashing beneath the East & South Cathedral Cliffs with 3D Ocean Swells!
+	HD2DSceneHelper.add_water_surface(self, Vector2(360.0, 360.0), Vector3(130.0, -2.4, 24.0), Vector2(-0.6, 0.7), 0.18, 0.78, 0.75)
 
 	# Tier 1 (+1.4m): Middle Civic & Audit Terrace (X: -12..+38, Z: -48..+10)
 	HD2DSceneHelper.add_ground_slab(self, "MiddleCivicTier", Vector3(50.0, 1.4, 58.0), Vector3(13.0, 0.7, -19.0), "res://assets/textures/city_flagstone.png", 0.22, true)
