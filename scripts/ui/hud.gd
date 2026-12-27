@@ -483,11 +483,11 @@ func _build_ui() -> void:
 	_dlg_root.visible = false
 	root.add_child(_dlg_root)
 
-	# Crisp 3x Integer Nearest-Neighbor Pixel-Art Bust Portrait beside the dialogue box!
+	# Crisp 2x Integer Nearest-Neighbor 64x64 Pixel-Art Bust Portrait beside the dialogue box!
 	_dlg_portrait_box = OctopathFrame.new()
 	_dlg_portrait_box.variant = OctopathFrame.Variant.PORTRAIT
-	_dlg_portrait_box.position = Vector2(12, 16)
-	_dlg_portrait_box.size = Vector2(164, 164)
+	_dlg_portrait_box.position = Vector2(28, 32)
+	_dlg_portrait_box.size = Vector2(148, 148)
 	_dlg_root.add_child(_dlg_portrait_box)
 
 	_dlg_portrait = TextureRect.new()
@@ -495,7 +495,7 @@ func _build_ui() -> void:
 	_dlg_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_dlg_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_dlg_portrait.position = Vector2(10, 10)
-	_dlg_portrait.size = Vector2(144, 144)
+	_dlg_portrait.size = Vector2(128, 128)
 	_dlg_portrait_box.add_child(_dlg_portrait)
 
 	_dlg_body = OctopathFrame.new()
@@ -776,7 +776,7 @@ func _build_title_and_pov_selector(root: Control) -> void:
 		img.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		img.custom_minimum_size = Vector2(56, 56)
+		img.custom_minimum_size = Vector2(64, 64)
 		img.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		inner.add_child(img)
@@ -797,7 +797,7 @@ func _build_title_and_pov_selector(root: Control) -> void:
 	var pframe := OctopathFrame.new()
 	pframe.variant = OctopathFrame.Variant.PORTRAIT
 	pframe.position = Vector2(22, 24)
-	pframe.size = Vector2(92, 92)
+	pframe.size = Vector2(84, 84)
 	det.add_child(pframe)
 
 	_pov_detail_portrait = TextureRect.new()
@@ -805,7 +805,7 @@ func _build_title_and_pov_selector(root: Control) -> void:
 	_pov_detail_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_pov_detail_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_pov_detail_portrait.position = Vector2(10, 10)
-	_pov_detail_portrait.size = Vector2(72, 72)
+	_pov_detail_portrait.size = Vector2(64, 64)
 	pframe.add_child(_pov_detail_portrait)
 
 	_pov_detail_name = Label.new()
