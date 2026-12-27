@@ -787,7 +787,7 @@ func _build_title_and_pov_selector(root: Control) -> void:
 
 	# Subtle scenic caption in bottom-right corner
 	var cap_lbl := Label.new()
-	cap_lbl.text = "桤木谷石桥"
+	cap_lbl.text = "桤木谷  北崖修道院"
 	cap_lbl.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	cap_lbl.offset_left = -220
 	cap_lbl.offset_right = -24

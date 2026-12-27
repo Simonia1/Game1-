@@ -225,11 +225,12 @@ static func create_hd2d_environment(parent: Node3D, is_sanctum: bool = false, is
 		sky_mat.ground_bottom_color = Color(0.02, 0.03, 0.07)
 		sky_mat.ground_horizon_color = Color(0.07, 0.12, 0.19)
 	elif not is_night:
-		# Classic Octopath Traveler II golden-afternoon sky (rich azure zenith + warm golden mist horizon!)
-		sky_mat.sky_top_color = Color(0.24, 0.42, 0.68)
-		sky_mat.sky_horizon_color = Color(0.86, 0.74, 0.58)
-		sky_mat.ground_bottom_color = Color(0.16, 0.18, 0.16)
-		sky_mat.ground_horizon_color = Color(0.56, 0.50, 0.42)
+		# Classic Octopath Traveler II crisp highland afternoon sky (clear cerulean zenith + airy sunlit horizon!)
+		sky_mat.sky_top_color = Color(0.18, 0.44, 0.78)
+		sky_mat.sky_horizon_color = Color(0.84, 0.86, 0.88)
+		sky_mat.sky_curve = 0.22
+		sky_mat.ground_bottom_color = Color(0.16, 0.20, 0.18)
+		sky_mat.ground_horizon_color = Color(0.58, 0.64, 0.68)
 	else:
 		# Deep midnight-indigo twilight sky contrasting against warm lantern pools
 		sky_mat.sky_top_color = Color(0.04, 0.06, 0.16)
@@ -282,9 +283,9 @@ static func create_hd2d_environment(parent: Node3D, is_sanctum: bool = false, is
 		env.volumetric_fog_albedo = Color(0.28, 0.48, 0.62)
 		env.volumetric_fog_emission = Color(0.03, 0.07, 0.11)
 	elif not is_night:
-		env.volumetric_fog_density = 0.0095
-		env.volumetric_fog_albedo = Color(1.0, 0.90, 0.74)
-		env.volumetric_fog_emission = Color(0.06, 0.05, 0.04)
+		env.volumetric_fog_density = 0.0038
+		env.volumetric_fog_albedo = Color(0.92, 0.94, 0.98)
+		env.volumetric_fog_emission = Color(0.02, 0.025, 0.03)
 	else:
 		env.volumetric_fog_density = 0.016
 		env.volumetric_fog_albedo = Color(0.32, 0.38, 0.58)
@@ -303,13 +304,14 @@ static func create_hd2d_environment(parent: Node3D, is_sanctum: bool = false, is
 		env.fog_light_color = Color(0.11, 0.20, 0.30)
 		env.fog_density = 0.014
 	elif not is_night:
-		env.fog_light_color = Color(0.76, 0.69, 0.60)
-		env.fog_density = 0.0055
+		# Classic painterly aerial perspective: cool sky-blue distance mist makes warm sunlit roofs & limestone POP!
+		env.fog_light_color = Color(0.68, 0.78, 0.88)
+		env.fog_density = 0.0032
 	else:
 		env.fog_light_color = Color(0.14, 0.15, 0.25)
 		env.fog_density = 0.012
 	env.fog_light_energy = 0.95
-	env.fog_sky_affect = 0.48
+	env.fog_sky_affect = 0.22 if not is_night else 0.48
 
 	env.adjustment_enabled = true
 	env.adjustment_brightness = 1.06
@@ -349,7 +351,7 @@ static func create_hd2d_environment(parent: Node3D, is_sanctum: bool = false, is
 	sun.shadow_enabled = true
 	sun.shadow_bias = 0.035
 	sun.shadow_blur = 0.65
-	sun.directional_shadow_max_distance = 95.0
+	sun.directional_shadow_max_distance = 135.0
 	parent.add_child(sun)
 
 	return we

@@ -77,7 +77,8 @@ func _ready() -> void:
 	elif start_time == "night":
 		GameManager.is_night = true
 	else:
-		GameManager.is_night = true
+		# Sunlit golden-afternoon daytime panorama for the Title Cover!
+		GameManager.is_night = false
 
 	if screenshot_path != "" and start_menu != "title" and start_menu != "pov":
 		GameManager.start_new_game(start_pov)
@@ -213,7 +214,7 @@ func _on_return_to_title() -> void:
 	_is_transitioning = true
 	await _hud.play_fade(1.0, 0.32).finished
 	GameManager.game_started = false
-	GameManager.is_night = true
+	GameManager.is_night = false
 	_load_zone("village", "")
 	_player.visible = false
 	_camera.set_title_showcase(true)
