@@ -150,6 +150,20 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "w
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/cargo_crates.glb", Vector3(46.0, 2.84, 8.0), 15.0, Vector3.ONE)
 	_build_city_perimeter()
 
+	# Living Cathedral City Polish: Townhouse Chimneys, Plaza Moss/Leaf Decals & Cathedral Sunbeams!
+	HD2DSceneHelper.add_chimney_smoke(self, Vector3(-40.2, 8.8, 33.2), 1.0)
+	HD2DSceneHelper.add_chimney_smoke(self, Vector3(-88.2, 8.2, 9.2), 1.0)
+	for dec in [
+		[Vector3(52.0, 2.85, -3.5), 5.8, "res://assets/textures/decal_moss_ring.png", 18.0, 0.62],
+		[Vector3(50.0, 2.85, -13.0), 4.8, "res://assets/textures/decal_fallen_leaves.png", -22.0, 0.76],
+		[Vector3(-30.0, 0.05, 20.0), 5.6, "res://assets/textures/decal_moss_ring.png", 30.0, 0.65],
+		[Vector3(14.0, 1.45, -10.0), 5.2, "res://assets/textures/decal_fallen_leaves.png", 44.0, 0.75],
+	]:
+		HD2DSceneHelper.add_ground_decal(self, dec[0], dec[1], dec[2], dec[3], dec[4])
+	if not _is_night:
+		HD2DSceneHelper.add_sunbeam_shaft(self, Vector3(52.0, 2.8, -11.0), 15.0, 3.6)
+		HD2DSceneHelper.add_sunbeam_shaft(self, Vector3(-30.0, 0.0, 19.0), 14.0, 3.0)
+
 	# =========================================================================
 	# 3. INTERACTABLES, PHYSICAL EXITS, CANONICAL CITY NPCS & WINTER SOLSTICE SHOWDOWN
 	# =========================================================================

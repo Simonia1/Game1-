@@ -2,8 +2,8 @@ shader_type canvas_item;
 
 // Subtle Octopath Traveler II style tabletop-diorama edge vignette & whisper film grain.
 // Drawn behind HUD overlays so 3D world gets cohesive storybook framing while pixel UI stays 100% crisp!
-uniform float vignette_strength : hint_range(0.0, 1.0) = 0.44;
-uniform float vignette_softness : hint_range(0.1, 1.0) = 0.52;
+uniform float vignette_strength : hint_range(0.0, 1.0) = 0.28;
+uniform float vignette_softness : hint_range(0.1, 1.0) = 0.56;
 uniform vec4 vignette_tint : source_color = vec4(0.06, 0.05, 0.09, 1.0);
 uniform float grain_strength : hint_range(0.0, 0.08) = 0.016;
 

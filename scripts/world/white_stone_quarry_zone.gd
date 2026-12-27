@@ -137,6 +137,18 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "e
 	_build_mountain_perimeter()
 	_scatter_quarry_details()
 
+	# Living Quarry Polish: Pump House Steam Plume, Workshop Smoke & Ore-Dust Ground Decals!
+	HD2DSceneHelper.add_chimney_smoke(self, Vector3(14.0, 5.8, 4.0), 1.35, Color(0.86, 0.92, 0.96, 0.50))
+	HD2DSceneHelper.add_chimney_smoke(self, Vector3(69.5, 5.4, 43.0), 0.95)
+	for dec in [
+		[Vector3(34.0, 0.05, 28.0), 5.2, "res://assets/textures/decal_grime_stain.png", 14.0, 0.72],
+		[Vector3(12.0, 0.05, 9.5), 4.6, "res://assets/textures/decal_moss_ring.png", -25.0, 0.65],
+		[Vector3(63.0, 0.05, 36.5), 4.4, "res://assets/textures/decal_fallen_leaves.png", 38.0, 0.78],
+	]:
+		HD2DSceneHelper.add_ground_decal(self, dec[0], dec[1], dec[2], dec[3], dec[4])
+	if not _is_night:
+		HD2DSceneHelper.add_sunbeam_shaft(self, Vector3(34.0, 0.0, 26.0), 15.0, 3.4)
+
 	# =========================================================================
 	# 3. INTERACTABLES, EXITS, CANONICAL QUARRY NPCS & QUESTS (M0-O, M4, M6, S8)
 	# =========================================================================

@@ -43,8 +43,16 @@ static func enforce_hd2d_materials(node: Node) -> void:
 						m.emission_enabled = night_mode
 						m.emission = Color(0.14, 0.44, 0.56)
 						m.emission_energy_multiplier = 0.38 if night_mode else 0.0
-					# 3. Foliage alpha-cutout matte shading
+					# 3. Wind-swaying living foliage shader (World Position Offset sway!)
 					elif "leaf" in mat_name or "bush" in mat_name or "foliage" in mat_name or m.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
+						if m.albedo_texture != null:
+							var wmat := ShaderMaterial.new()
+							wmat.shader = load("res://shaders/hd2d_foliage_wind.gdshader")
+							wmat.set_shader_parameter("albedo_tex", m.albedo_texture)
+							wmat.set_shader_parameter("tint_color", m.albedo_color * Color(0.94, 0.96, 0.88))
+							wmat.set_shader_parameter("wind_strength", 0.10 if "bush" in mat_name else 0.16)
+							mi.set_surface_override_material(s, wmat)
+							continue
 						m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 						m.alpha_scissor_threshold = 0.45
 						m.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -213,22 +221,22 @@ static func create_hd2d_environment(parent: Node3D, is_sanctum: bool = false, is
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 
-	# WARM KEY vs COOL SHADOW FILL — THE #1 OCTOPATH TRAVELER LIGHTING SECRET!
+	# WARM KEY vs COOL SHADOW FILL — Bright, vibrant & crisp Octopath II balance!
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	if is_sanctum:
-		env.ambient_light_color = Color(0.22, 0.30, 0.48)
-		env.ambient_light_energy = 0.48
+		env.ambient_light_color = Color(0.26, 0.35, 0.54)
+		env.ambient_light_energy = 0.56
 	elif not is_night:
-		# Cool slate-blue shadow bounce so shadows feel crisp, deep & chromatic (zero gray mud!)
-		env.ambient_light_color = Color(0.32, 0.44, 0.68)
-		env.ambient_light_energy = 0.42
+		# Cool sky-blue shadow bounce with lifted luminance so shadows are airy & chromatic!
+		env.ambient_light_color = Color(0.40, 0.52, 0.76)
+		env.ambient_light_energy = 0.54
 	else:
-		env.ambient_light_color = Color(0.18, 0.22, 0.38)
-		env.ambient_light_energy = 0.46
+		env.ambient_light_color = Color(0.22, 0.27, 0.45)
+		env.ambient_light_energy = 0.56
 
-	# Modern AgX filmic tonemapper preserves rich golden highlights & deep cool shadows without chalky clipping!
+	# Modern AgX filmic tonemapper with gentle brightness lift
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.tonemap_exposure = 1.04 if not is_night else 1.12
+	env.tonemap_exposure = 1.20 if not is_night else 1.24
 
 	# CRITICAL FOR HD-2D: Screen-Space Ambient Occlusion (grounds every building, stall, crate & sprite!)
 	env.ssao_enabled = true
@@ -285,31 +293,40 @@ static func create_hd2d_environment(parent: Node3D, is_sanctum: bool = false, is
 	env.fog_sky_affect = 0.48
 
 	env.adjustment_enabled = true
-	env.adjustment_brightness = 1.02
-	env.adjustment_contrast = 1.12
-	env.adjustment_saturation = 1.04 if not is_night else 1.10
+	env.adjustment_brightness = 1.06
+	env.adjustment_contrast = 1.10
+	env.adjustment_saturation = 1.06 if not is_night else 1.12
 
 	we.environment = env
 	parent.add_child(we)
 
-	# Raking Golden-Hour Diagonal Sun / Crisp Indigo Moonlight (long sculpted miniature diorama shadows!)
+	# Lightweight ReflectionProbe so daytime leaded glass, fountains, copper roofs & river reflect real sky!
+	var rp := ReflectionProbe.new()
+	rp.name = "DioramaReflectionProbe"
+	rp.position = Vector3(0.0, 12.0, 0.0)
+	rp.size = Vector3(260.0, 60.0, 240.0)
+	rp.intensity = 0.65
+	rp.update_mode = ReflectionProbe.UPDATE_ONCE
+	parent.add_child(rp)
+
+	# Raking Golden-Hour Diagonal Sun / Crisp Indigo Moonlight (lifted brightness + long diorama shadows!)
 	var sun := DirectionalLight3D.new()
 	sun.name = "TwilightSun"
 	if is_sanctum:
 		sun.rotation_degrees = Vector3(-42.0, 32.0, 0.0)
-		sun.light_color = Color(0.62, 0.84, 1.0)
-		sun.light_energy = 1.15
+		sun.light_color = Color(0.66, 0.86, 1.0)
+		sun.light_energy = 1.28
 		sun.light_volumetric_fog_energy = 1.6
 	elif not is_night:
 		sun.rotation_degrees = Vector3(-31.0, -48.0, 0.0)
-		sun.light_color = Color(1.0, 0.84, 0.60)
-		sun.light_energy = 1.78
-		sun.light_volumetric_fog_energy = 1.85
+		sun.light_color = Color(1.0, 0.88, 0.68)
+		sun.light_energy = 2.05
+		sun.light_volumetric_fog_energy = 1.95
 	else:
 		sun.rotation_degrees = Vector3(-34.0, -42.0, 0.0)
-		sun.light_color = Color(0.56, 0.68, 0.98)
-		sun.light_energy = 0.82
-		sun.light_volumetric_fog_energy = 1.4
+		sun.light_color = Color(0.62, 0.74, 1.0)
+		sun.light_energy = 0.98
+		sun.light_volumetric_fog_energy = 1.45
 	sun.shadow_enabled = true
 	sun.shadow_bias = 0.035
 	sun.shadow_blur = 0.65
@@ -426,5 +443,86 @@ static func add_water_surface(parent: Node3D, size: Vector2, pos: Vector3, flow_
 	pm.material = sm
 	mi.mesh = pm
 	mi.position = pos
+	parent.add_child(mi)
+	return mi
+
+
+static func add_chimney_smoke(parent: Node3D, pos: Vector3, scale_mult: float = 1.0, tint: Color = Color(0.90, 0.88, 0.84, 0.44)) -> GPUParticles3D:
+	"""Soft rising 3D billowing chimney smoke / steam plume for living miniature diorama towns."""
+	var p := GPUParticles3D.new()
+	p.position = pos
+	p.amount = 14
+	p.lifetime = 4.6
+	p.preprocess = 3.5
+
+	var pmat := ParticleProcessMaterial.new()
+	pmat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	pmat.emission_sphere_radius = 0.18 * scale_mult
+	pmat.direction = Vector3(0.35, 1.0, -0.15)
+	pmat.spread = 14.0
+	pmat.initial_velocity_min = 0.45 * scale_mult
+	pmat.initial_velocity_max = 0.85 * scale_mult
+	pmat.gravity = Vector3(0.18, 0.12, 0.0)
+	pmat.scale_min = 0.65 * scale_mult
+	pmat.scale_max = 1.55 * scale_mult
+	var grad := Gradient.new()
+	grad.set_color(0, Color(tint.r, tint.g, tint.b, 0.0))
+	grad.add_point(0.18, tint)
+	grad.add_point(0.68, Color(tint.r, tint.g, tint.b, tint.a * 0.55))
+	grad.set_color(grad.get_point_count() - 1, Color(tint.r, tint.g, tint.b, 0.0))
+	var gtex := GradientTexture1D.new()
+	gtex.gradient = grad
+	pmat.color_ramp = gtex
+	p.process_material = pmat
+
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.85 * scale_mult, 0.85 * scale_mult)
+	var m := StandardMaterial3D.new()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.vertex_color_use_as_albedo = true
+	m.albedo_texture = load("res://assets/textures/particle_smoke_puff.png")
+	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	quad.material = m
+	p.draw_pass_1 = quad
+
+	parent.add_child(p)
+	return p
+
+
+static func add_ground_decal(parent: Node3D, pos: Vector3, size_xz: float, tex_path: String, rot_y_deg: float = 0.0, alpha: float = 0.82) -> Decal:
+	"""Projects a native Godot 4 deferred Decal (moss, fallen leaves, dirt wear) onto 3D ground/plazas."""
+	var d := Decal.new()
+	d.position = pos
+	d.rotation_degrees = Vector3(0.0, rot_y_deg, 0.0)
+	d.size = Vector3(size_xz, 1.8, size_xz)
+	d.texture_albedo = load(tex_path)
+	d.albedo_mix = alpha
+	d.upper_fade = 0.35
+	d.lower_fade = 0.35
+	parent.add_child(d)
+	return d
+
+
+static func add_sunbeam_shaft(parent: Node3D, pos: Vector3, height: float = 13.0, width: float = 3.2, col: Color = Color(1.0, 0.90, 0.68, 1.0)) -> MeshInstance3D:
+	"""Soft feathered-edge diagonal golden god-ray light shaft (zero hard cylinder edges!)."""
+	var mi := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = width * 0.55
+	cyl.bottom_radius = width * 1.15
+	cyl.height = height
+	cyl.radial_segments = 20
+	cyl.cap_top = false
+	cyl.cap_bottom = false
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://shaders/hd2d_sunbeam.gdshader")
+	sm.set_shader_parameter("ray_color", col)
+	sm.set_shader_parameter("intensity", 0.11)
+	cyl.material = sm
+	mi.mesh = cyl
+	mi.position = pos + Vector3(0.0, height * 0.42, 0.0)
+	mi.rotation_degrees = Vector3(14.0, 0.0, -26.0)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mi)
 	return mi

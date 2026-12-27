@@ -281,6 +281,31 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 	_scatter_forest_trees()
 	_scatter_grass_tufts()
 
+	# Living Diorama Polish: Rising Chimney Smoke, Deferred Ground Decals & Afternoon Sunbeam Shafts!
+	for sm_pos in [
+		Vector3(-28.0, 9.6, 13.5),  # Oak Barrel Tavern chimney
+		Vector3(-10.1, 6.8, 7.6),   # Plaza West Cottage chimney
+		Vector3(10.5, 7.2, 7.8),    # Plaza East Red-Brick Shop chimney
+		Vector3(51.8, 5.8, 28.8),   # Herbalist Agnes Thatched Cottage chimney
+		Vector3(13.2, 5.8, 22.8),   # South-East Cottage chimney
+	]:
+		HD2DSceneHelper.add_chimney_smoke(self, sm_pos, 1.0)
+	for dec in [
+		[Vector3(0.0, 0.05, 12.2), 6.2, "res://assets/textures/decal_moss_ring.png", 15.0, 0.72],
+		[Vector3(-4.2, 0.05, 9.6), 4.6, "res://assets/textures/decal_fallen_leaves.png", 42.0, 0.86],
+		[Vector3(4.8, 0.05, 14.8), 4.8, "res://assets/textures/decal_fallen_leaves.png", -28.0, 0.84],
+		[Vector3(-5.8, 0.05, 16.5), 3.8, "res://assets/textures/decal_grime_stain.png", 10.0, 0.65],
+		[Vector3(5.6, 0.05, 9.2), 3.6, "res://assets/textures/decal_moss_ring.png", 70.0, 0.62],
+		[Vector3(0.0, 0.05, -5.8), 5.2, "res://assets/textures/decal_fallen_leaves.png", 18.0, 0.82],
+		[Vector3(-24.0, 1.45, 17.5), 4.4, "res://assets/textures/decal_fallen_leaves.png", -35.0, 0.80],
+		[Vector3(21.0, 0.05, 10.2), 4.6, "res://assets/textures/decal_grime_stain.png", 55.0, 0.68],
+	]:
+		HD2DSceneHelper.add_ground_decal(self, dec[0], dec[1], dec[2], dec[3], dec[4])
+	if not _is_night:
+		HD2DSceneHelper.add_sunbeam_shaft(self, Vector3(-1.5, 0.0, 10.5), 14.0, 3.0)
+		HD2DSceneHelper.add_sunbeam_shaft(self, Vector3(2.8, 0.0, 2.5), 13.5, 2.6)
+		HD2DSceneHelper.add_sunbeam_shaft(self, Vector3(-22.0, 1.4, 15.5), 14.0, 3.2)
+
 	# =========================================================================
 	# 5. WAYPOST, NOTICE BOARD, TAVERN REST, BORDER GATES & 6 HIDDEN CHESTS!
 	# =========================================================================

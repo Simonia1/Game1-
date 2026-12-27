@@ -150,6 +150,24 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "w
 	_build_coastal_perimeter()
 	_scatter_port_foliage()
 
+	# Living Harbor Diorama Polish: Chimney Smoke, Quay Moss/Wear Decals & Coastal Afternoon Sunbeams!
+	for sm_pos in [
+		Vector3(-18.4, 8.2, -38.8), # Seafarer's Inn chimney
+		Vector3(26.1, 7.2, -39.2),  # Colin's Red-Brick Lamp Shop chimney
+		Vector3(18.0, 7.0, -23.4),  # Waterfront Shop chimney
+	]:
+		HD2DSceneHelper.add_chimney_smoke(self, sm_pos, 1.0)
+	for dec in [
+		[Vector3(14.0, 0.05, -10.5), 4.8, "res://assets/textures/decal_grime_stain.png", 20.0, 0.68],
+		[Vector3(18.5, 0.05, -13.5), 4.2, "res://assets/textures/decal_moss_ring.png", -40.0, 0.65],
+		[Vector3(9.0, 0.05, -14.2), 4.4, "res://assets/textures/decal_fallen_leaves.png", 35.0, 0.78],
+		[Vector3(-6.0, 0.05, -28.0), 5.6, "res://assets/textures/decal_moss_ring.png", 12.0, 0.68],
+	]:
+		HD2DSceneHelper.add_ground_decal(self, dec[0], dec[1], dec[2], dec[3], dec[4])
+	if not _is_night:
+		HD2DSceneHelper.add_sunbeam_shaft(self, Vector3(14.5, 0.0, -11.5), 14.0, 3.0)
+		HD2DSceneHelper.add_sunbeam_shaft(self, Vector3(-6.0, 0.0, -25.0), 14.0, 3.2)
+
 	# =========================================================================
 	# 3. INTERACTABLES, PHYSICAL EXITS, CANONICAL PORT NPCS & QUESTS
 	# =========================================================================
