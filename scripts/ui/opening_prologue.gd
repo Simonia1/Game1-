@@ -22,6 +22,8 @@ var _title_lbl: Label
 var _caption_frame: OctopathFrame
 var _caption_lbl: Label
 var _hint_lbl: Label
+var _cursor_icon: TextureRect
+var _cursor_t: float = 0.0
 var _skip_btn: Button
 var _fade_veil: ColorRect
 var _font: Font
@@ -40,11 +42,11 @@ func setup(theme_ref: Theme, font_ref: Font) -> void:
 	back.color = Color(0.03, 0.03, 0.04, 1.0)
 	add_child(back)
 
-	# Clipped widescreen illustration viewport (for smooth Ken Burns pan & zoom)
+	# Clipped widescreen illustration viewport
 	var stage_clip := Control.new()
 	stage_clip.clip_contents = true
 	stage_clip.set_anchors_preset(Control.PRESET_FULL_RECT)
-	stage_clip.offset_top = 42
+	stage_clip.offset_top = 24
 	stage_clip.offset_bottom = -172
 	add_child(stage_clip)
 
@@ -56,42 +58,12 @@ func setup(theme_ref: Theme, font_ref: Font) -> void:
 	_bg_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	stage_clip.add_child(_bg_rect)
 
-	# Dark subtle bottom edge gradient for readable top header
+	# Clean cinema top letterbox bar (no cluttered header labels or skip text blocks)
 	var top_bar := ColorRect.new()
 	top_bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	top_bar.offset_bottom = 44
+	top_bar.offset_bottom = 24
 	top_bar.color = Color(0.04, 0.04, 0.05, 1.0)
 	add_child(top_bar)
-
-	_chapter_lbl = Label.new()
-	_chapter_lbl.position = Vector2(28, 10)
-	_chapter_lbl.add_theme_font_size_override("font_size", 16)
-	_chapter_lbl.add_theme_color_override("font_color", Color(0.88, 0.78, 0.56))
-	add_child(_chapter_lbl)
-
-	_title_lbl = Label.new()
-	_title_lbl.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_title_lbl.offset_left = -260
-	_title_lbl.offset_right = 260
-	_title_lbl.offset_top = 6
-	_title_lbl.offset_bottom = 38
-	_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title_lbl.add_theme_font_size_override("font_size", 22)
-	_title_lbl.add_theme_color_override("font_color", Color(0.98, 0.92, 0.76))
-	add_child(_title_lbl)
-
-	_skip_btn = Button.new()
-	_skip_btn.text = "跳过序幕 [Esc]"
-	_skip_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_skip_btn.offset_left = -182
-	_skip_btn.offset_right = -20
-	_skip_btn.offset_top = 6
-	_skip_btn.offset_bottom = 38
-	_skip_btn.add_theme_font_size_override("font_size", 15)
-	_skip_btn.add_theme_color_override("font_color", Color(0.92, 0.86, 0.72))
-	_skip_btn.flat = true
-	_skip_btn.pressed.connect(_finish_prologue)
-	add_child(_skip_btn)
 
 	# Bottom opaque cinema narration box (100% solid pixel brass border, zero glass!)
 	var bot_bar := ColorRect.new()
@@ -135,13 +107,12 @@ func setup(theme_ref: Theme, font_ref: Font) -> void:
 	_caption_lbl.add_theme_constant_override("shadow_offset_y", 2)
 	_caption_frame.add_child(_caption_lbl)
 
-	_hint_lbl = Label.new()
-	_hint_lbl.position = Vector2(640, 106)
-	_hint_lbl.size = Vector2(254, 24)
-	_hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_hint_lbl.add_theme_font_size_override("font_size", 14)
-	_hint_lbl.add_theme_color_override("font_color", Color(0.88, 0.78, 0.56))
-	_caption_frame.add_child(_hint_lbl)
+	_cursor_icon = TextureRect.new()
+	_cursor_icon.texture = load("res://assets/ui/icon_cursor.png")
+	_cursor_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_cursor_icon.position = Vector2(876, 106)
+	_cursor_icon.size = Vector2(22, 14)
+	_caption_frame.add_child(_cursor_icon)
 
 	_fade_veil = ColorRect.new()
 	_fade_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -216,14 +187,17 @@ func play_for_protagonist(pid: String) -> void:
 	_show_slide(0)
 
 
+func _process(delta: float) -> void:
+	if _active and _cursor_icon:
+		_cursor_t += delta * 5.2
+		_cursor_icon.position.y = 106.0 + sin(_cursor_t) * 2.5
+
+
 func _show_slide(i: int) -> void:
 	_idx = i
 	_opened_msec = Time.get_ticks_msec()
 	var s: Dictionary = _slides[_idx]
-	_chapter_lbl.text = str(s["chapter"])
-	_title_lbl.text = str(s["title"])
 	_caption_lbl.text = str(s["text"])
-	_hint_lbl.text = "空格 / 点击 启程" if _idx >= _slides.size() - 1 else "空格 / 点击 继续  (%d/%d)" % [_idx + 1, _slides.size()]
 
 	var ppath: String = str(s.get("portrait", ""))
 	if ppath != "" and ResourceLoader.exists(ppath):
@@ -287,6 +261,5 @@ func _input(event: InputEvent) -> void:
 			return
 	var mb := event as InputEventMouseButton
 	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
-		if not _skip_btn.get_global_rect().has_point(mb.position):
-			get_viewport().set_input_as_handled()
-			_advance()
+		get_viewport().set_input_as_handled()
+		_advance()

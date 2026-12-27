@@ -542,7 +542,8 @@ func _build_ui() -> void:
 	_dlg_body.add_child(_dlg_text)
 
 	_dlg_hint = Label.new()
-	_dlg_hint.text = "空格 继续"
+	_dlg_hint.text = ""
+	_dlg_hint.visible = false
 	_dlg_hint.position = Vector2(526, 94)
 	_dlg_hint.size = Vector2(110, 20)
 	_dlg_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -994,8 +995,7 @@ func _refresh_leader_plaque() -> void:
 func _refresh_time_badge() -> void:
 	if _time_badge_lbl == null:
 		return
-	var zname := GameManager.get_region_name(GameManager.current_zone)
-	_time_badge_lbl.text = "%s  %s" % [GameManager.get_time_label(), zname]
+	_time_badge_lbl.text = GameManager.get_region_name(GameManager.current_zone)
 
 
 func _apply_hud_settings() -> void:
@@ -1127,7 +1127,8 @@ func _on_dialogue_started(speaker: String, lines: Array) -> void:
 	_dlg_speaker.text = speaker
 	_apply_dialogue_portrait(speaker)
 	_dlg_text.text = str(_dlg_lines[0]) if _dlg_lines.size() > 0 else ""
-	_dlg_hint.text = "空格 关闭" if _dlg_lines.size() <= 1 else "空格 继续"
+	_dlg_hint.text = ""
+	_dlg_hint.visible = false
 	if _keys_row:
 		_keys_row.visible = false
 	_dlg_root.visible = true
@@ -1149,7 +1150,8 @@ func _on_dialogue_choices_started(speaker: String, lines: Array, choices: Array)
 	if _dlg_lines.size() <= 1:
 		_show_choice_panel()
 	else:
-		_dlg_hint.text = "空格 继续"
+		_dlg_hint.text = ""
+		_dlg_hint.visible = false
 
 
 func _show_choice_panel() -> void:
@@ -1157,7 +1159,8 @@ func _show_choice_panel() -> void:
 		c.queue_free()
 	_choice_buttons.clear()
 	_choices_showing = true
-	_dlg_hint.text = "点击或按数字键选择"
+	_dlg_hint.text = ""
+	_dlg_hint.visible = false
 
 	var h_needed := 32 + _pending_choices.size() * 44
 	_choice_frame.offset_top = -194 - h_needed
@@ -1257,7 +1260,8 @@ func _input(event: InputEvent) -> void:
 			if _dlg_index >= _dlg_lines.size() - 1 and not _pending_choices.is_empty():
 				_show_choice_panel()
 			else:
-				_dlg_hint.text = "空格 关闭" if _dlg_index >= _dlg_lines.size() - 1 else "空格 继续"
+				_dlg_hint.text = ""
+				_dlg_hint.visible = false
 
 
 func _spawn_damage_number(world_pos: Vector3, amount: int, is_crit: bool, is_heal: bool) -> void:
