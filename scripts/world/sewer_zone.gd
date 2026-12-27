@@ -199,7 +199,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "t
 	player.global_position = spawn_pos
 	player.velocity = Vector3.ZERO
 	cam.set_target(player)
-	AudioManager.play_bgm("bgm_sanctum")
+	AudioManager.play_bgm("bgm_sewer")
 
 
 # =============================================================================

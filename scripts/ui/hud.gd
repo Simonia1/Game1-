@@ -33,6 +33,7 @@ var _compass: OctopathCompass
 var _keys_row: HBoxContainer
 var _time_badge_lbl: Label
 var _menus: GameMenus
+var _prologue: OpeningPrologueCG
 
 var _zone_banner_wrap: Control
 var _zone_banner: Label
@@ -663,6 +664,11 @@ func _build_ui() -> void:
 	_menus.setup(_ui_theme, _serif_font)
 	_menus.player_ref = player_ref
 	root.add_child(_menus)
+
+	# --- CINEMATIC OPENING PROLOGUE CG SEQUENCE ---
+	_prologue = OpeningPrologueCG.new()
+	_prologue.setup(_ui_theme, _serif_font)
+	root.add_child(_prologue)
 
 	# --- SCREEN TRANSITION FADE (Short 0.35s black fade) ---
 	_fade_rect = ColorRect.new()

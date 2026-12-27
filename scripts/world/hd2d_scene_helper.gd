@@ -60,9 +60,14 @@ static func make_matte_texture_mat(tex_path: String, uv_scale: Vector3 = Vector3
 	mat.uv1_triplanar = use_triplanar
 	mat.uv1_world_triplanar = use_triplanar
 	mat.uv1_scale = uv_scale
-	mat.roughness = 0.96
+	mat.roughness = 0.92
 	mat.metallic = 0.0
-	mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	mat.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
+	var norm_path := tex_path.replace(".png", "_normal.png")
+	if ResourceLoader.exists(norm_path):
+		mat.normal_enabled = true
+		mat.normal_texture = load(norm_path)
+		mat.normal_scale = 0.85
 	if emission_path != "" and ResourceLoader.exists(emission_path):
 		mat.emission_enabled = true
 		mat.emission_texture = load(emission_path)
@@ -307,6 +312,15 @@ static func make_terrain_shader_mat(mask_path: String, grass_path: String, dirt_
 	sm.set_shader_parameter("tex_dirt", load(dirt_path))
 	sm.set_shader_parameter("tex_cobble", load(cobble_path))
 	sm.set_shader_parameter("tex_moss", load(moss_path))
+	var ng := grass_path.replace(".png", "_normal.png")
+	var nd := dirt_path.replace(".png", "_normal.png")
+	var nc := cobble_path.replace(".png", "_normal.png")
+	if ResourceLoader.exists(ng):
+		sm.set_shader_parameter("norm_grass", load(ng))
+	if ResourceLoader.exists(nd):
+		sm.set_shader_parameter("norm_dirt", load(nd))
+	if ResourceLoader.exists(nc):
+		sm.set_shader_parameter("norm_cobble", load(nc))
 	sm.set_shader_parameter("terrain_mask", load(mask_path))
 	sm.set_shader_parameter("world_min", wmin)
 	sm.set_shader_parameter("world_size", wsize)

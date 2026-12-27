@@ -36,15 +36,13 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 	# =========================================================================
 	# 1. CONTINUOUS 360m x 320m ORGANIC CURVED-ROAD TERRAIN (ZERO BOXY TILES & ZERO FLOATING EDGES!)
 	# =========================================================================
-	var terrain_mat := ShaderMaterial.new()
-	terrain_mat.shader = load("res://shaders/hd2d_terrain.gdshader")
-	terrain_mat.set_shader_parameter("tex_grass", load("res://assets/textures/grass_natural.png"))
-	terrain_mat.set_shader_parameter("tex_dirt", load("res://assets/textures/dirt_path.png"))
-	terrain_mat.set_shader_parameter("tex_cobble", load("res://assets/textures/cobble_organic.png"))
-	terrain_mat.set_shader_parameter("tex_moss", load("res://assets/textures/grass_twilight.png"))
-	terrain_mat.set_shader_parameter("terrain_mask", load("res://assets/textures/aldervale_terrain_mask.png"))
-	terrain_mat.set_shader_parameter("world_min", Vector2(-180.0, -160.0))
-	terrain_mat.set_shader_parameter("world_size", Vector2(360.0, 320.0))
+	var terrain_mat := HD2DSceneHelper.make_terrain_shader_mat(
+		"res://assets/textures/aldervale_terrain_mask.png",
+		"res://assets/textures/grass_natural.png",
+		"res://assets/textures/dirt_path.png",
+		"res://assets/textures/cobble_organic.png",
+		"res://assets/textures/grass_twilight.png"
+	)
 
 	# South Bank continuous terrain: X = -180..+180, Z = +4.6..+160.0
 	_add_organic_ground_bank("SouthOrganicBank", Vector3(360.0, 0.8, 155.4), Vector3(0.0, -0.4, 82.3), terrain_mat)

@@ -141,6 +141,16 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "w
 	HD2DSceneHelper.add_invisible_wall(self, Vector3(92.0, 3.5, 0.0), Vector3(1.5, 8.0, 160.0))
 	HD2DSceneHelper.add_invisible_wall(self, Vector3(0.0, 2.5, -58.0), Vector3(220.0, 5.0, 1.5))
 	HD2DSceneHelper.add_invisible_wall(self, Vector3(0.0, 2.5, 56.0), Vector3(220.0, 5.0, 1.5))
+	# Dramatic Crenellated Citadel Curtain Walls along North & East Sea-Cliff Perimeter (visible architectural borders!)
+	for nx in [-48.0, -36.0, -24.0, -12.0, 0.0, 12.0, 24.0, 36.0]:
+		HD2DSceneHelper.spawn_glb(self, "res://assets/models/stone_wall_seg.glb", Vector3(nx, 0.0 if nx < -12.0 else 1.4, -50.0), 0.0, Vector3(1.0, 1.3, 1.0), Vector3(6.2, 3.6, 1.0))
+	for ez in [-34.0, -22.0, -10.0, 2.0, 14.0]:
+		HD2DSceneHelper.spawn_glb(self, "res://assets/models/stone_wall_seg.glb", Vector3(88.0, 2.8, ez), 90.0, Vector3(1.0, 1.2, 1.0), Vector3(1.0, 3.2, 6.2))
+	# Extra trees, market stalls & stone colonnades framing the Cathedral Acropolis & Middle Civic Square!
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/tree_emerald.glb", Vector3(44.0, 2.8, -2.0), 30.0, Vector3.ONE * 1.1)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/tree_autumn.glb", Vector3(62.0, 2.8, 4.0), -20.0, Vector3.ONE * 1.15)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/market_stall.glb", Vector3(18.0, 1.44, -2.0), -12.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/cargo_crates.glb", Vector3(46.0, 2.84, 8.0), 15.0, Vector3.ONE)
 	_build_city_perimeter()
 
 	# =========================================================================
@@ -197,7 +207,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "w
 	player.global_position = spawn_pos
 	player.velocity = Vector3.ZERO
 	cam.set_target(player)
-	AudioManager.play_bgm("bgm_village")
+	AudioManager.play_bgm("bgm_city")
 
 
 # =============================================================================

@@ -23,6 +23,11 @@ func _ready() -> void:
 	var files := {
 		"bgm_village": "res://assets/audio/bgm_village.wav",
 		"bgm_sanctum": "res://assets/audio/bgm_sanctum.wav",
+		"bgm_port": "res://assets/audio/bgm_port.wav",
+		"bgm_quarry": "res://assets/audio/bgm_quarry.wav",
+		"bgm_city": "res://assets/audio/bgm_city.wav",
+		"bgm_sewer": "res://assets/audio/bgm_sewer.wav",
+		"bgm_prologue": "res://assets/audio/bgm_prologue.wav",
 		"step_stone": "res://assets/audio/step_stone.wav",
 		"step_wood": "res://assets/audio/step_wood.wav",
 		"step_grass": "res://assets/audio/step_grass.wav",
@@ -76,9 +81,12 @@ func play_bgm(track_name: String) -> void:
 	if not _streams.has(track_name):
 		return
 	_current_bgm = track_name
+	var target_db := _effective_bgm_db()
 	_bgm_player.stream = _streams[track_name]
-	_bgm_player.volume_db = _effective_bgm_db()
+	_bgm_player.volume_db = target_db - 18.0
 	_bgm_player.play()
+	var tw := create_tween()
+	tw.tween_property(_bgm_player, "volume_db", target_db, 0.45)
 
 
 func duck_bgm(duration: float = 0.8) -> void:

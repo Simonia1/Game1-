@@ -141,12 +141,13 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "e
 		if _is_night:
 			_lantern_lights.append(HD2DSceneHelper.add_warm_lantern_light(self, lp + Vector3(0.0, 2.8, 0.0), Color(1.0, 0.74, 0.36), 3.1, 13.0))
 
-	# Natural Perimeter Invisible Colliders + Highland Mountain Cliffs & Pines
+	# Natural Perimeter Invisible Colliders + Highland Mountain Cliffs, Pines & Quarry Grass Tufts
 	HD2DSceneHelper.add_invisible_wall(self, Vector3(-92.0, 2.5, 0.0), Vector3(1.5, 5.0, 180.0))
 	HD2DSceneHelper.add_invisible_wall(self, Vector3(96.0, 2.5, 0.0), Vector3(1.5, 5.0, 180.0))
 	HD2DSceneHelper.add_invisible_wall(self, Vector3(0.0, 2.5, -80.0), Vector3(205.0, 5.0, 1.5))
 	HD2DSceneHelper.add_invisible_wall(self, Vector3(0.0, 2.5, 64.0), Vector3(205.0, 5.0, 1.5))
 	_build_mountain_perimeter()
+	_scatter_quarry_details()
 
 	# =========================================================================
 	# 3. INTERACTABLES, EXITS, CANONICAL QUARRY NPCS & QUESTS (M0-O, M4, M6, S8)
@@ -203,7 +204,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "e
 	player.global_position = spawn_pos
 	player.velocity = Vector3.ZERO
 	cam.set_target(player)
-	AudioManager.play_bgm("bgm_village")
+	AudioManager.play_bgm("bgm_quarry")
 
 
 # =============================================================================
@@ -391,8 +392,35 @@ func _build_mountain_perimeter() -> void:
 	for bp in [
 		Vector3(-20.0, 0.0, 22.0), Vector3(-48.0, 0.0, 24.0), Vector3(26.0, 0.0, 22.0),
 		Vector3(78.0, 0.0, 18.0), Vector3(78.0, 0.0, 38.0), Vector3(32.0, 1.4, -36.0),
+		Vector3(28.0, 0.0, 34.0), Vector3(14.0, 0.0, 26.0), Vector3(38.0, 0.0, 38.0),
 	]:
 		HD2DSceneHelper.spawn_glb(self, "res://assets/models/boulder_cluster.glb", bp, rng.randf_range(0.0, 360.0), Vector3.ONE * rng.randf_range(0.9, 1.35))
+
+
+func _scatter_quarry_details() -> void:
+	# Extra rail tracks leading right through the checkpoint yard & grass tufts along rocky verges!
+	for x in [28.0, 34.0, 40.0]:
+		HD2DSceneHelper.spawn_glb(self, "res://assets/models/mine_track_segment.glb", Vector3(x, 0.02, 28.0), 0.0, Vector3.ONE)
+	var tuft_tex: Texture2D = load("res://assets/textures/grass_tuft.png")
+	if tuft_tex == null:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 8202
+	for rect in [Rect2(-54.0, 22.0, 138.0, 32.0), Rect2(14.0, -72.0, 58.0, 36.0)]:
+		for _i in range(38):
+			var gx := rng.randf_range(rect.position.x, rect.end.x)
+			var gz := rng.randf_range(rect.position.y, rect.end.y)
+			var sp := Sprite3D.new()
+			sp.texture = tuft_tex
+			sp.pixel_size = rng.randf_range(0.025, 0.035)
+			sp.centered = false
+			sp.offset = Vector2(-24, 0)
+			sp.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+			sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+			sp.shaded = true
+			sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+			sp.position = Vector3(gx, 1.42 if gz < -32.0 and gx > 14.0 else 0.02, gz)
+			add_child(sp)
 
 
 func _spawn_npc(pos: Vector3, npc_name: String, frame_idx: int, lines: Array[String], sheet_path: String, cb: Callable = Callable()) -> void:

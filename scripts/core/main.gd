@@ -88,6 +88,8 @@ func _ready() -> void:
 		_hud.hide_title_immediately()
 		if start_ending != "":
 			GameManager.trigger_ending(start_ending)
+		elif start_menu == "prologue":
+			_hud._prologue.play_for_protagonist(start_pov)
 		elif start_menu == "quests":
 			GameManager.start_quest_by_id("bridge_crossing", true)
 			GameManager.start_quest_by_id("moldy_grain", true)
@@ -158,9 +160,16 @@ func _on_new_game_requested(protagonist_id: String) -> void:
 	_player.apply_character(protagonist_id)
 	_player.visible = true
 	_camera.set_title_showcase(false)
-	_load_zone(str(start_info["zone"]), str(start_info["spawn"]))
 	_hud.hide_title_immediately()
-	await _hud.play_fade(0.0, 0.35).finished
+	# Play Illustrated Opening Prologue CG Sequence before dropping into the live 3D world!
+	GameManager.dialogue_active = true
+	_hud._prologue.play_for_protagonist(protagonist_id)
+	await _hud.play_fade(0.0, 0.25).finished
+	await _hud._prologue.finished
+	await _hud.play_fade(1.0, 0.28).finished
+	GameManager.dialogue_active = false
+	_load_zone(str(start_info["zone"]), str(start_info["spawn"]))
+	await _hud.play_fade(0.0, 0.38).finished
 	_is_transitioning = false
 	_hud.show_zone_banner("%s  %s" % [GameManager.get_region_name(str(start_info["zone"])), GameManager.get_time_label()])
 
