@@ -204,7 +204,7 @@ func _build_ui() -> void:
 
 	_status_portrait = TextureRect.new()
 	_status_portrait.texture = load("res://assets/sprites/lyra_portrait.png")
-	_status_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_status_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_status_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_status_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_status_portrait.position = Vector2(8, 8)
@@ -483,19 +483,19 @@ func _build_ui() -> void:
 	_dlg_root.visible = false
 	root.add_child(_dlg_root)
 
-	# Large Fine Illustrated Character Bust Portrait standing beside the dialogue box!
+	# Crisp 3x Integer Nearest-Neighbor Pixel-Art Bust Portrait beside the dialogue box!
 	_dlg_portrait_box = OctopathFrame.new()
 	_dlg_portrait_box.variant = OctopathFrame.Variant.PORTRAIT
-	_dlg_portrait_box.position = Vector2(0, 4)
-	_dlg_portrait_box.size = Vector2(180, 180)
+	_dlg_portrait_box.position = Vector2(12, 16)
+	_dlg_portrait_box.size = Vector2(164, 164)
 	_dlg_root.add_child(_dlg_portrait_box)
 
 	_dlg_portrait = TextureRect.new()
-	_dlg_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_dlg_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_dlg_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_dlg_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_dlg_portrait.position = Vector2(10, 10)
-	_dlg_portrait.size = Vector2(160, 160)
+	_dlg_portrait.size = Vector2(144, 144)
 	_dlg_portrait_box.add_child(_dlg_portrait)
 
 	_dlg_body = OctopathFrame.new()
@@ -773,7 +773,7 @@ func _build_title_and_pov_selector(root: Control) -> void:
 
 		var img := TextureRect.new()
 		img.texture = load(m["portrait"])
-		img.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		img.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		img.custom_minimum_size = Vector2(56, 56)
@@ -801,7 +801,7 @@ func _build_title_and_pov_selector(root: Control) -> void:
 	det.add_child(pframe)
 
 	_pov_detail_portrait = TextureRect.new()
-	_pov_detail_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_pov_detail_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_pov_detail_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_pov_detail_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_pov_detail_portrait.position = Vector2(10, 10)
