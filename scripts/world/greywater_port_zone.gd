@@ -91,12 +91,30 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "w
 	HD2DSceneHelper.add_invisible_wall(self, Vector3(0.0, 2.5, 68.0), Vector3(210.0, 5.0, 1.5))
 
 	# =========================================================================
-	# 2. DISTINCTIVE COASTAL HARBOR ARCHITECTURE (CUSTOM BLENDER PORT KIT!)
+	# 2. DISTINCTIVE COASTAL HARBOR ARCHITECTURE (DENSE HANSEATIC PORT STREETSCAPE!)
 	# =========================================================================
-	# District 2: Customs Stone Bastions & Office (+1.4m Terrace)
+	# District 1: Bustling West River Gate Entry Avenue (replaces empty grass plain around spawn!)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_rowhouse_block.glb", Vector3(-78.0, 0.0, -32.5), 0.0, Vector3(0.96, 0.96, 0.96), Vector3(14.8, 7.5, 5.2))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/salt_warehouse.glb", Vector3(-82.0, 0.0, -11.5), 180.0, Vector3(0.90, 0.90, 0.90), Vector3(9.8, 5.0, 5.4))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_plaza_monument.glb", Vector3(-70.5, 0.04, -15.5), 0.0, Vector3(0.88, 0.88, 0.88), Vector3(3.2, 4.8, 3.2))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stall_fish_port.glb", Vector3(-69.0, 0.04, -27.5), 14.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/market_stall.glb", Vector3(-85.0, 0.04, -26.5), -16.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/cargo_crates.glb", Vector3(-74.5, 0.04, -12.5), 20.0, Vector3.ONE)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/wine_barrel_rack.glb", Vector3(-65.5, 0.04, -12.5), -10.0, Vector3.ONE)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/tree_autumn.glb", Vector3(-91.0, 0.0, -30.0), 25.0, Vector3.ONE * 1.15)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/tree_emerald.glb", Vector3(-68.0, 0.0, -34.5), -20.0, Vector3.ONE * 1.1)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/bush_cluster.glb", Vector3(-67.2, 0.04, -22.5), 10.0, Vector3.ONE * 1.1)
+
+	# District 2: Customs Stone Citadel Terrace (+1.4m, dressed with balustrades & cloister — ZERO bare slab!)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/archive_hall.glb", Vector3(-56.0, 1.4, -38.0), 0.0, Vector3(0.95, 0.95, 0.95), Vector3(9.4, 6.0, 6.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_cloister_arcade.glb", Vector3(-43.0, 1.4, -34.0), -90.0, Vector3(0.88, 0.88, 0.88), Vector3(3.2, 4.4, 12.2))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_bastion_tower.glb", Vector3(-66.0, 1.4, -24.0), 0.0, Vector3(0.85, 0.85, 0.85), Vector3(5.2, 8.0, 5.2))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_bastion_tower.glb", Vector3(-42.0, 1.4, -44.0), 0.0, Vector3(0.85, 0.85, 0.85), Vector3(5.2, 8.0, 5.2))
+	for cbx in [-60.0, -45.0]:
+		HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_terrace_balustrade.glb", Vector3(cbx, 1.4, -23.2), 0.0, Vector3.ONE)
+	for cbz in [-40.0, -32.0]:
+		HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_terrace_balustrade.glb", Vector3(-66.8, 1.4, cbz), 90.0, Vector3.ONE)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_terrace_balustrade.glb", Vector3(-41.2, 1.4, -38.0), 90.0, Vector3.ONE)
 
 	# District 3: Salt Warehouses, Harbor Cranes & Moored Schooners
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/salt_warehouse.glb", Vector3(-28.0, 0.0, -15.5), 0.0, Vector3.ONE, Vector3(10.8, 5.5, 6.0))
@@ -108,27 +126,36 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "w
 	_ships.append(HD2DSceneHelper.spawn_glb(self, "res://assets/models/river_barge.glb", Vector3(14.0, -0.52, 6.2), 90.0, Vector3.ONE))
 	_ships.append(HD2DSceneHelper.spawn_glb(self, "res://assets/models/river_barge.glb", Vector3(-22.0, -0.52, 12.2), 80.0, Vector3.ONE))
 
-	# District 4: Harbor Market Square, Fountain & Seafarer's Inn
+	# District 4: Harbor Market Square, Fountain, Rowhouse Backdrop & Seafarer's Inn
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/fountain.glb", Vector3(-6.0, 0.05, -28.0), 0.0, Vector3.ONE, Vector3(3.4, 2.2, 3.4))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_tavern.glb", Vector3(-16.0, 0.0, -40.0), 12.0, Vector3(1.04, 1.04, 1.04), Vector3(6.6, 5.4, 4.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_rowhouse_block.glb", Vector3(-1.5, 0.0, -47.0), 0.0, Vector3(0.98, 0.98, 0.98), Vector3(15.0, 7.6, 5.2))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stall_fish_port.glb", Vector3(-12.5, 0.05, -26.5), 20.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/market_stall.glb", Vector3(1.5, 0.05, -26.5), -20.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stall_herb_relic.glb", Vector3(-5.5, 0.05, -35.5), 0.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
 
-	# District 5: Lampmaker's Alley & Colin's Red-Brick Copper-Turret Nitre Lamp Shop!
+	# District 5: Dense Lampmaker's Alley & Colin's Red-Brick Copper-Turret Nitre Lamp Shop!
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_lamp_shop.glb", Vector3(24.0, 0.0, -40.5), -8.0, Vector3(1.04, 1.04, 1.04), Vector3(5.2, 4.6, 4.2))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_rowhouse_block.glb", Vector3(41.0, 0.0, -42.5), -14.0, Vector3(0.96, 0.96, 0.96), Vector3(14.8, 7.5, 5.2))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_city_manor.glb", Vector3(12.5, 0.0, -42.0), 10.0, Vector3(0.90, 0.90, 0.90), Vector3(4.8, 4.4, 3.8))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(36.0, 0.0, -34.0), -25.0, Vector3(0.94, 0.94, 0.94), Vector3(4.8, 4.4, 3.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(36.0, 0.0, -32.0), -25.0, Vector3(0.94, 0.94, 0.94), Vector3(4.8, 4.4, 3.8))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_quarry_cabin.glb", Vector3(48.0, 0.0, -24.0), -18.0, Vector3(0.95, 0.95, 0.95), Vector3(4.6, 4.4, 3.6))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_plaza_monument.glb", Vector3(42.0, 0.04, -14.5), 0.0, Vector3(0.86, 0.86, 0.86), Vector3(3.2, 4.8, 3.2))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/wine_barrel_rack.glb", Vector3(29.8, 0.05, -37.2), 12.0, Vector3.ONE)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/cargo_crates.glb", Vector3(18.5, 0.05, -36.8), 35.0, Vector3.ONE)
 
-	# District 8: South Reed Peninsula Stilt Huts, Smuggler Camp & SE Lighthouse
+	# District 8: South Reed Peninsula Stilt Huts, Smuggler Camp & Dressed SE Lighthouse Rocky Headland!
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/reed_stilt_hut.glb", Vector3(-28.0, 0.0, 42.0), 22.0, Vector3.ONE, Vector3(4.8, 4.2, 4.0))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/reed_stilt_hut.glb", Vector3(-12.0, 0.0, 48.0), -18.0, Vector3(0.92, 0.92, 0.92), Vector3(4.4, 4.0, 3.8))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/reed_stilt_hut.glb", Vector3(18.0, 0.0, 32.0), -30.0, Vector3(0.95, 0.95, 0.95), Vector3(4.5, 4.0, 3.8))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/camp_firepit.glb", Vector3(-20.0, 0.05, 44.0), 0.0, Vector3.ONE)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/port_lighthouse.glb", Vector3(70.0, 1.4, 34.0), 0.0, Vector3.ONE, Vector3(5.2, 12.0, 5.2))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(60.0, 1.4, 27.0), -15.0, Vector3(0.90, 0.90, 0.90), Vector3(4.6, 4.2, 3.6))
+	for lbx in [58.0, 66.0, 74.0]:
+		HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_terrace_balustrade.glb", Vector3(lbx, 1.4, 46.5), 0.0, Vector3.ONE)
+		HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_terrace_balustrade.glb", Vector3(lbx, 1.4, 21.5), 0.0, Vector3.ONE)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/tree_emerald.glb", Vector3(58.0, 1.4, 41.0), 25.0, Vector3.ONE * 1.15)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/bush_cluster.glb", Vector3(64.5, 1.44, 41.5), -20.0, Vector3.ONE * 1.2)
 	_beacon_light = HD2DSceneHelper.add_warm_lantern_light(self, Vector3(70.0, 14.5, 34.0), Color(1.0, 0.84, 0.42), 6.5 if _is_night else 2.2, 34.0)
 
 	# Road Gates framing West Highway -> Aldervale & NE Coastal Cliff Road -> Cathedral City

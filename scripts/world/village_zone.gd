@@ -174,9 +174,11 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 	]:
 		HD2DSceneHelper.spawn_glb(self, "res://assets/models/stone_wall_seg.glb", wdef[0], wdef[1], Vector3.ONE, Vector3(6.0, 2.4, 0.8) if wdef[1] == 0.0 else Vector3(0.8, 2.4, 6.0))
 
-	# District 1: South Gate & Old Orchard Cottages (Thatched Rural Cottages!)
+	# District 1: South Gate & Old Orchard Cottages (Cozy Village High Street & Monument!)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_herbalist.glb", Vector3(28.0, 0.0, 49.0), -18.0, Vector3(0.95, 0.95, 0.95), Vector3(5.0, 4.5, 4.0))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_cottage.glb", Vector3(-11.0, 0.0, 48.0), 15.0, Vector3(0.92, 0.92, 0.92), Vector3(4.8, 4.5, 3.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_rowhouse_block.glb", Vector3(-16.0, 0.0, 31.0), 0.0, Vector3(0.90, 0.90, 0.90), Vector3(13.8, 7.0, 4.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_plaza_monument.glb", Vector3(10.0, 0.04, 34.5), 0.0, Vector3(0.84, 0.84, 0.84), Vector3(3.0, 4.5, 3.0))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/wine_barrel_rack.glb", Vector3(22.5, 0.05, 47.0), 25.0, Vector3.ONE)
 
 	# District 2: Dense Central Fountain Plaza & 3 Distinct Specialty Market Stalls!
@@ -255,6 +257,13 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 	_add_flicker_light(Vector3(24.0, 11.2, -42.2), Color(1.0, 0.68, 0.30), 6.2, 22.0)
 	_add_flicker_light(Vector3(42.5, 11.2, -43.5), Color(1.0, 0.68, 0.30), 6.2, 22.0)
 	_add_flicker_light(Vector3(32.5, 6.2, -39.5), Color(1.0, 0.76, 0.42), 5.6, 22.0)
+
+	# Dressed Carved Stone Balustrades & Cloister framing Aldervale's Elevated Terraces (ZERO raw bare slabs!)
+	for tbx in [-40.0, -32.0, -24.0]:
+		HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_terrace_balustrade.glb", Vector3(tbx, 1.4, 28.6), 0.0, Vector3.ONE)
+	for pbx in [22.0, 30.0, 38.0]:
+		HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_terrace_balustrade.glb", Vector3(pbx, 1.4, -14.2), 0.0, Vector3.ONE)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_cloister_arcade.glb", Vector3(42.5, 1.4, -30.5), -90.0, Vector3(0.88, 0.88, 0.88), Vector3(3.2, 4.4, 12.2))
 
 	# District 11: North Bank Village Cluster & Deep Northwood Avenue
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_herbalist.glb", Vector3(-8.5, 0.0, -6.5), 14.0, Vector3(0.92, 0.92, 0.92), Vector3(4.6, 4.4, 3.6))

@@ -86,31 +86,68 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "w
 		_west_gate_blocker.add_child(wc)
 		add_child(_west_gate_blocker)
 
-	# District 1: Outside West Gate — Pilgrim Coach Post Inn & Stables
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_tavern.glb", Vector3(-86.0, 0.0, 8.0), 14.0, Vector3(1.04, 1.04, 1.04), Vector3(6.6, 5.4, 4.8))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/cargo_crates.glb", Vector3(-79.0, 0.04, 11.5), 25.0, Vector3.ONE)
+	# District 1: Outside West Gate — Dense Pilgrim Suburb Street, Coach Post Inn & Market Square!
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_tavern.glb", Vector3(-86.0, 0.0, 8.0), 10.0, Vector3(1.04, 1.04, 1.04), Vector3(6.6, 5.4, 4.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_rowhouse_block.glb", Vector3(-70.0, 0.0, 6.5), 0.0, Vector3(0.96, 0.96, 0.96), Vector3(14.8, 7.5, 5.2))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_rowhouse_block.glb", Vector3(-82.0, 0.0, 32.0), 180.0, Vector3(0.94, 0.94, 0.94), Vector3(14.4, 7.2, 5.0))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_plaza_monument.glb", Vector3(-70.0, 0.04, 26.0), 0.0, Vector3(0.90, 0.90, 0.90), Vector3(3.4, 5.0, 3.4))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/market_stall.glb", Vector3(-68.0, 0.04, 13.0), 12.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stall_herb_relic.glb", Vector3(-92.0, 0.04, 24.0), -18.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/tree_autumn.glb", Vector3(-96.0, 0.0, 11.0), 22.0, Vector3.ONE * 1.15)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/tree_emerald.glb", Vector3(-63.5, 0.0, 27.5), -30.0, Vector3.ONE * 1.10)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/bush_cluster.glb", Vector3(-74.5, 0.04, 12.2), 15.0, Vector3.ONE * 1.1)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/wine_barrel_rack.glb", Vector3(-81.0, 0.04, 11.8), 10.0, Vector3.ONE)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/cargo_crates.glb", Vector3(-78.0, 0.04, 11.5), 25.0, Vector3.ONE)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/timber_road_gate.glb", Vector3(-106.0, 0.0, 18.0), 90.0, Vector3.ONE)
 
-	# District 2: Lower Merchant Quarter (3-Story Noble Townhouses & Specialty Stalls!) & West-Quarter Orphanage
+	# District 2: Dense Lower Merchant Quarter (Continuous Shoulder-to-Shoulder Rowhouse High Street!) & Orphanage Cloister
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/fountain.glb", Vector3(-30.0, 0.05, 20.0), 0.0, Vector3.ONE, Vector3(3.4, 2.2, 3.4))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stall_herb_relic.glb", Vector3(-36.5, 0.05, 22.0), 18.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/market_stall.glb", Vector3(-23.5, 0.05, 22.0), -18.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_city_manor.glb", Vector3(-42.0, 0.0, 32.0), 15.0, Vector3(0.96, 0.96, 0.96), Vector3(5.0, 4.6, 4.0))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_lamp_shop.glb", Vector3(-18.0, 0.0, 32.0), -14.0, Vector3(0.96, 0.96, 0.96), Vector3(5.0, 4.6, 4.0))
-	# West-Quarter Gothic Limestone Orphanage Hall & Cloister Wing (North of Lower Market)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_rowhouse_block.glb", Vector3(-44.0, 0.0, 4.5), 0.0, Vector3(0.98, 0.98, 0.98), Vector3(15.0, 7.8, 5.2))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_rowhouse_block.glb", Vector3(-24.5, 0.0, 4.5), 0.0, Vector3(0.96, 0.96, 0.96), Vector3(14.8, 7.6, 5.2))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_rowhouse_block.glb", Vector3(-30.0, 0.0, 35.5), 180.0, Vector3(0.96, 0.96, 0.96), Vector3(14.8, 7.5, 5.2))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stall_herb_relic.glb", Vector3(-37.5, 0.05, 22.0), 18.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/market_stall.glb", Vector3(-22.5, 0.05, 22.0), -18.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_city_manor.glb", Vector3(-45.5, 0.0, 32.0), 15.0, Vector3(0.96, 0.96, 0.96), Vector3(5.0, 4.6, 4.0))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_lamp_shop.glb", Vector3(-16.0, 0.0, 32.0), -14.0, Vector3(0.96, 0.96, 0.96), Vector3(5.0, 4.6, 4.0))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/tree_autumn.glb", Vector3(-49.0, 0.0, 12.5), 18.0, Vector3.ONE * 1.1)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/tree_emerald.glb", Vector3(-17.0, 0.0, 14.0), -20.0, Vector3.ONE * 1.1)
+	# West-Quarter Gothic Limestone Orphanage Hall & Cloister Courtyard (North of Lower Market)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_priory_hall.glb", Vector3(-32.0, 0.0, -18.0), 4.0, Vector3(1.02, 1.02, 1.02), Vector3(6.4, 5.2, 4.8))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_city_manor.glb", Vector3(-44.0, 0.0, -14.0), 22.0, Vector3(0.88, 0.88, 0.88), Vector3(4.6, 4.4, 3.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_cloister_arcade.glb", Vector3(-32.0, 0.0, -32.0), 0.0, Vector3(1.0, 1.0, 1.0), Vector3(14.0, 5.0, 3.6))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_city_manor.glb", Vector3(-46.0, 0.0, -14.0), 22.0, Vector3(0.88, 0.88, 0.88), Vector3(4.6, 4.4, 3.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_plaza_monument.glb", Vector3(-32.0, 0.04, -5.0), 0.0, Vector3(0.86, 0.86, 0.86), Vector3(3.2, 4.8, 3.2))
 	# Sea-Cliff Watergate Archway on South Cliff Edge (Secret Bypass!)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stone_archway.glb", Vector3(24.0, 0.0, 46.0), 0.0, Vector3.ONE)
 
-	# District 3: Tier 1 (+1.4m) — Audit Archive Hall & Inquisition Garrison
+	# District 3: Tier 1 (+1.4m) — Dressed Civic & Judicial Cloister Plaza (ZERO bare foundation edges!)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/archive_hall.glb", Vector3(4.0, 1.4, -28.0), 0.0, Vector3(1.08, 1.08, 1.08), Vector3(10.8, 6.6, 7.6))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_cloister_arcade.glb", Vector3(-7.0, 1.4, -24.0), 90.0, Vector3(1.0, 1.0, 1.0), Vector3(3.6, 5.0, 14.0))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_cloister_arcade.glb", Vector3(28.0, 1.4, -14.0), -90.0, Vector3(1.0, 1.0, 1.0), Vector3(3.6, 5.0, 14.0))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_rowhouse_block.glb", Vector3(22.0, 1.4, 3.0), 180.0, Vector3(0.92, 0.92, 0.92), Vector3(14.0, 7.2, 4.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_plaza_monument.glb", Vector3(3.5, 1.44, -6.0), 0.0, Vector3(0.92, 0.92, 0.92), Vector3(3.4, 5.2, 3.4))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/watchtower.glb", Vector3(26.0, 1.4, -36.0), -15.0, Vector3(1.05, 1.05, 1.05), Vector3(4.8, 9.5, 4.8))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/fountain.glb", Vector3(14.0, 1.45, -10.0), 0.0, Vector3(0.92, 0.92, 0.92), Vector3(3.2, 2.0, 3.2))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/fountain.glb", Vector3(14.5, 1.45, -12.0), 0.0, Vector3(0.92, 0.92, 0.92), Vector3(3.2, 2.0, 3.2))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/tree_autumn.glb", Vector3(-6.0, 1.4, -10.5), 25.0, Vector3.ONE * 1.12)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/tree_emerald.glb", Vector3(16.0, 1.4, -29.0), -20.0, Vector3.ONE * 1.15)
+	# Carved Stone Terrace Balustrades along Tier 1 South & West edges (open cleanly at stairs!)
+	for bx in [-7.5, -1.0, 15.0, 23.0, 31.0]:
+		HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_terrace_balustrade.glb", Vector3(bx, 1.4, 9.8), 0.0, Vector3.ONE)
+	for bz in [-42.0, -34.0, -26.0, -18.0, 4.5]:
+		HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_terrace_balustrade.glb", Vector3(-11.8, 1.4, bz), 90.0, Vector3.ONE)
 
-	# District 4: Tier 2 (+2.8m) — Monumental Twin-Spire St. Thomas Cathedral facing South over the Tribunal Square!
+	# District 4: Tier 2 (+2.8m) — Monumental Flamechurch-Style Cathedral Acropolis & Cloister Precinct!
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/cathedral_facade.glb", Vector3(54.0, 2.8, -26.0), 0.0, Vector3(1.12, 1.12, 1.12), Vector3(15.0, 14.0, 13.0))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_cloister_arcade.glb", Vector3(43.2, 2.8, -22.0), 90.0, Vector3(0.96, 0.96, 0.96), Vector3(3.5, 4.8, 13.4))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_cloister_arcade.glb", Vector3(74.0, 2.8, -14.0), -90.0, Vector3(1.0, 1.0, 1.0), Vector3(3.6, 5.0, 14.0))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_priory_hall.glb", Vector3(76.0, 2.8, -32.0), -22.0, Vector3(1.0, 1.0, 1.0), Vector3(6.2, 5.2, 4.8))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/archive_hall.glb", Vector3(74.0, 2.8, 12.0), -90.0, Vector3(0.96, 0.96, 0.96), Vector3(7.2, 6.0, 9.6))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_plaza_monument.glb", Vector3(45.5, 2.84, 6.0), 0.0, Vector3(0.90, 0.90, 0.90), Vector3(3.4, 5.0, 3.4))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_plaza_monument.glb", Vector3(62.5, 2.84, 6.0), 0.0, Vector3(0.90, 0.90, 0.90), Vector3(3.4, 5.0, 3.4))
+	# Carved Stone Terrace Balustrades along Tier 2 West & South sea-cliff overlooks (open at stairs!)
+	for bz2 in [-40.0, -32.0, -24.0, -5.0, 11.0, 19.0]:
+		HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_terrace_balustrade.glb", Vector3(40.2, 2.8, bz2), 90.0, Vector3.ONE)
+	for bx2 in [45.0, 61.0, 69.0, 77.0, 85.0]:
+		HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_terrace_balustrade.glb", Vector3(bx2, 2.8, 27.5), 0.0, Vector3.ONE)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/fountain.glb", Vector3(52.0, 2.84, -3.5), 0.0, Vector3(0.95, 0.95, 0.95), Vector3(3.2, 2.0, 3.2))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/ruin_pillar.glb", Vector3(44.5, 2.8, -16.5), 0.0, Vector3.ONE)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/ruin_pillar.glb", Vector3(63.5, 2.8, -16.5), 0.0, Vector3.ONE)

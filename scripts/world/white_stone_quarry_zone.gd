@@ -40,9 +40,15 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "e
 	HD2DSceneHelper.add_ground_slab(self, "SettlingPlateau", Vector3(60.0, 1.4, 46.0), Vector3(44.0, 0.7, -55.0), "res://assets/textures/limestone_dust.png", 0.22, true)
 	HD2DSceneHelper.add_ground_slab(self, "SettlingRetain", Vector3(60.6, 1.44, 0.8), Vector3(44.0, 0.72, -31.8), "res://assets/textures/rock_natural.png", 0.30, false)
 	HD2DSceneHelper.add_aligned_stairs(self, Vector3(22.0, 0.0, -30.2), "N")
-	# Toxic Milky White-Crust Settling Pond Water on Plateau with 3D Ripples!
+	# Toxic Milky White-Crust Settling Pond Water on Plateau with 3D Ripples + Dressed Industrial Rim!
 	HD2DSceneHelper.add_water_surface(self, Vector2(30.0, 20.0), Vector3(46.0, 1.50, -56.0), Vector2(0.5, 0.8), 0.05, 0.58, 0.65)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/sluice_dam.glb", Vector3(46.0, 1.1, -44.5), 90.0, Vector3(0.85, 0.85, 0.85), Vector3(7.6, 3.6, 2.2))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_quarry_cabin.glb", Vector3(28.0, 1.4, -44.0), 18.0, Vector3(0.92, 0.92, 0.92), Vector3(4.5, 4.0, 3.6))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/gas_valve_pipe.glb", Vector3(36.0, 1.4, -44.0), 0.0, Vector3.ONE)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/limestone_terrace_cliff.glb", Vector3(68.0, 1.4, -56.0), -82.0, Vector3.ONE * 1.1)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/limestone_terrace_cliff.glb", Vector3(46.0, 1.4, -74.0), 0.0, Vector3.ONE * 1.15)
+	for sbx in [31.0, 39.0, 47.0, 55.0, 63.0]:
+		HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_terrace_balustrade.glb", Vector3(sbx, 1.4, -32.2), 0.0, Vector3.ONE)
 
 	# Open-Pit Terraced Quarry Basin (West/Center: stepped white limestone walls & rippling sump pool!)
 	HD2DSceneHelper.add_water_surface(self, Vector2(18.0, 14.0), Vector3(-44.0, 0.10, -12.0), Vector2(-0.7, 0.5), 0.045, 0.55, 0.60)
@@ -81,8 +87,16 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "e
 	# Foreman Hal's Stone & Timber Outpost + Guard Yard (Center South)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_watermill.glb", Vector3(4.0, 0.0, 46.0), 8.0, Vector3(0.95, 0.95, 0.95), Vector3(6.0, 5.0, 4.6))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/watchtower.glb", Vector3(54.0, 0.0, 18.0), -25.0, Vector3(0.92, 0.92, 0.92), Vector3(4.2, 8.5, 4.2))
-	# Old Orin's Timber Workshop Shed (East of Checkpoint, safe start for Orin POV!)
+	# Old Orin's Timber Workshop Shed + Dense Quarry Entry Camp Precinct (East of Checkpoint!)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_quarry_cabin.glb", Vector3(68.0, 0.0, 42.0), -20.0, Vector3(1.04, 1.04, 1.04), Vector3(4.8, 4.4, 3.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_quarry_cabin.glb", Vector3(73.0, 0.0, 14.0), 14.0, Vector3(0.96, 0.96, 0.96), Vector3(4.6, 4.2, 3.6))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_quarry_cabin.glb", Vector3(84.0, 0.0, 39.5), -32.0, Vector3(0.92, 0.92, 0.92), Vector3(4.5, 4.0, 3.5))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/market_stall.glb", Vector3(67.0, 0.04, 20.5), 15.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/harbor_crane.glb", Vector3(84.5, 0.0, 22.0), -135.0, Vector3(0.90, 0.90, 0.90), Vector3(2.0, 4.0, 2.0))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/minecart_loaded.glb", Vector3(72.5, 0.04, 33.5), 12.0, Vector3.ONE, Vector3(1.9, 1.5, 1.2))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/wine_barrel_rack.glb", Vector3(75.5, 0.04, 21.5), -12.0, Vector3.ONE)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/tree_emerald.glb", Vector3(61.0, 0.0, 20.5), 18.0, Vector3.ONE * 1.15)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/tree_autumn.glb", Vector3(88.0, 0.0, 17.5), -28.0, Vector3.ONE * 1.15)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/cargo_crates.glb", Vector3(62.5, 0.04, 41.0), 15.0, Vector3.ONE)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/camp_firepit.glb", Vector3(64.0, 0.04, 35.5), 0.0, Vector3.ONE)
 
