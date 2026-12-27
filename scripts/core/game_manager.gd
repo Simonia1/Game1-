@@ -99,7 +99,7 @@ func _init_party_and_bag(protagonist_id: String = "lyra") -> void:
 			"base_def": 5,
 			"weapon": "old_dagger",
 			"charm": "brass_lamp",
-			"skill": "拆验 / 潜听（查暗格、听密谈）",
+			"skill": "拆验 / 潜听",
 			"start_blurb": "从灰水渡口北上讨债的学徒。只想在官兵封镇前要回 60 枚银币、毁掉带铺子印记的走私硝油桶。",
 			"bio": "从灰水渡口北上讨债的学徒，腰间挂着科林铺子里的旧铜灯。"
 		},
@@ -117,9 +117,9 @@ func _init_party_and_bag(protagonist_id: String = "lyra") -> void:
 			"base_def": 4,
 			"weapon": "archive_cane",
 			"charm": "audit_seal",
-			"skill": "核档 / 对质（比对账簿、亮公文压人）",
+			"skill": "核档 / 对质",
 			"start_blurb": "恩师马提亚失联一周，城里传回抗税暴乱急报。她带着搜查令赶赴桤木谷，起初以为全镇都在合谋害人。",
-			"bio": "奉圣多马主教城公文前来查账的文书，随身带着税册抄本。"
+			"bio": "圣多马审计署三十五岁的资深文书，奉公文前来核查旧账与恩师下落。"
 		},
 		{
 			"id": "orin",
@@ -135,7 +135,7 @@ func _init_party_and_bag(protagonist_id: String = "lyra") -> void:
 			"base_def": 6,
 			"weapon": "wrench_hammer",
 			"charm": "",
-			"skill": "水闸 / 做局（关暗渠阀门、买通底层人）",
+			"skill": "水闸 / 做局",
 			"start_blurb": "刚从上游白石矿场逃回来的修泵匠。他想趁官兵到来前把十一年前自己改过的地下气阀全焊死。",
 			"bio": "熟悉全镇水车与地下暗渠结构的老匠人，也在上游矿场修过抽水机。"
 		},
@@ -153,7 +153,7 @@ func _init_party_and_bag(protagonist_id: String = "lyra") -> void:
 			"base_def": 9,
 			"weapon": "guard_halberd",
 			"charm": "bridge_badge",
-			"skill": "威吓 / 盘查（强行搜身、套问老兵与船工）",
+			"skill": "威吓 / 盘查",
 			"start_blurb": "案发夜被副执事威逼帮着搬了尸体，又在夜雾里撞见三年前死去的老班长。他只想弄清底细保命脱身。",
 			"bio": "驻守石桥南端的老兵，三年前曾被迫参与北林封坑。"
 		}
@@ -214,18 +214,18 @@ func start_new_game(protagonist_id: String) -> String:
 				"影响莱拉线核心走向与铺子安危", true)
 		"ada":
 			spawn_id = "default"
-			start_quest("pov_ada", "失联的恩师马提亚", "main", "圣多马审计署",
+			start_quest("pov_ada", "失联的审计司铎", "main", "圣多马审计署",
 				"恩师马提亚来桤木谷查账后整整一周音讯全无，城里却传回抗税暴乱的急报。先去镇上摸清他最后落脚的酒馆与修道院酒窖。",
 				"影响艾达线核心真相与终局公审", true)
 		"vael":
 			spawn_id = "bridge_south"
-			start_quest("pov_vael", "夜雾里的旧铁戟", "main", "石桥夜班",
-				"案发夜被副执事马尔科拉去抬了尸体进修道院酒窖，当时看见后墙砖缝裂开露出旧护矿队铁手套。得弄清马尔科到底打算怎么处置自己。",
+			start_quest("pov_vael", "守桥兵的夜班烂账", "main", "石桥夜班",
+				"案发夜被迫帮副执事马尔科抬尸体进修道院酒窖，退场时把旧守备队黄铜袖扣掉在了酒桶缝里，还瞥见后墙砖缝露出一只旧护矿队铁手套。",
 				"影响维尔生死与是否洗脱帮凶罪名", true)
 		"orin":
 			spawn_id = "mill_sluice"
-			start_quest("pov_orin", "堵死旧气阀与白矿泥", "main", "上游白石矿场见闻",
-				"刚从白石矿场水泵里抠出灰白矿泥并被收走腰牌。赶紧检查桤木谷地下暗渠的三处地气阀，顺便比对暗渠淤泥是不是同一批东西。",
+			start_quest("pov_orin", "三处地气总阀", "main", "上游白石矿场见闻",
+				"刚从白石矿场水泵里抠出灰白矿泥并被收走腰牌。赶紧检查桤木谷地下暗渠的三处地气总阀，顺便比对暗渠淤泥是不是同一批东西。",
 				"影响老奥林线核心真相与古坛决战", true)
 
 	emit_stats()

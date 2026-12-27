@@ -576,7 +576,7 @@ func _on_tavern_rest() -> void:
 
 
 func _on_orin_talk() -> void:
-	GameManager.start_quest("sewer_valves", "地下三处地气阀", "main", "老奥林",
+	GameManager.start_quest("sewer_valves", "三处地气总阀", "main", "老奥林",
 		"桤木谷底下有三条十一年前修好的地气通道，关掉广场、磨坊和北林古坛底下的三处总阀，能切断北林青铜鹿像的蒸汽供能。",
 		"大幅削弱北林古坛青铜鹿像")
 	if GameManager.is_member_in_party("orin"):

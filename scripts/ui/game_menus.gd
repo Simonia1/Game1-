@@ -4,7 +4,7 @@ class_name GameMenus
 ## 100% OPAQUE Handcrafted Pixel-Art JRPG Menus:
 ##  - [M]   Full Parchment Map (Aldervale Surface / Underground Sewer / 5-Region Fast Travel)
 ##  - [Tab] Party Overview (Member Portraits, Stats, Equip Weapons/Charms, Drink Potions)
-##  - [0]   Quest Journal (重要任务·影响结局 vs 普通任务·道具/支线)
+##  - [0]   Quest Journal (重要任务 vs 普通任务)
 ##  - [Esc] Pause Menu + Shared Settings Panel (BGM / SFX / Camera Height / Key Hints)
 
 var player_ref: Node3D
@@ -229,7 +229,7 @@ func _rebuild_fast_travel_buttons() -> void:
 		{"id": "sewer", "name": "地下暗渠", "zone": "sewer", "spawn": "tavern_cellar", "ready": true, "note": "可经暗窖竖梯直入。"},
 		{"id": "port", "name": "灰水渡口", "zone": "", "spawn": "", "ready": false, "note": "下游船班暂歇。"},
 		{"id": "quarry", "name": "白石矿场", "zone": "", "spawn": "", "ready": false, "note": "矿道驿坪盘查甚严。"},
-		{"id": "city", "name": "圣多马城", "zone": "", "spawn": "", "ready": false, "note": "东境官道暂未通车。"},
+		{"id": "city", "name": "圣多马主教城", "zone": "", "spawn": "", "ready": false, "note": "东境官道暂未通车。"},
 	]
 	_travel_note_lbl.text = "点击已抵达的路标可快速前往。"
 	for n in nodes:
@@ -643,7 +643,7 @@ func _refresh_party_ui() -> void:
 
 
 # =============================================================================
-# [0] QUEST JOURNAL PANEL (重要任务·影响结局 vs 普通任务·道具/支线)
+# [0] QUEST JOURNAL PANEL (重要任务 vs 普通任务)
 # =============================================================================
 func _build_quest_overlay() -> void:
 	_quest_panel = OctopathFrame.new()

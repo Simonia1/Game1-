@@ -131,7 +131,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera) -> void:
 		_boss.position = Vector3(-3.6, 0.2, -1.6)
 		_boss.camera_ref = cam
 		add_child(_boss)
-		GameManager.set_objective("击败青铜鹿灵！按 [Shift] 冲刺闪避，用 [J] 挥剑与 [K] 烈焰环反击。")
+		GameManager.set_objective("击倒失控的青铜鹿像！按 [Shift] 冲刺闪避，用 [J] 挥剑与 [K] 烈焰环反击。")
 
 	# Position Lyra facing Aurelion in classic dramatic HD-2D boss composition!
 	player.global_position = Vector3(3.8, 0.3, 2.2)

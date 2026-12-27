@@ -1,95 +1,70 @@
-# Lanternbound: Ashes of the Astral Grove (提灯者：星穹圣林)
+# 《桤木谷 / ALDERVALE》
 
-An **HD-2D Real-Time Fantasy Action-Adventure** built with **Godot 4.8 (Forward+)** and **Blender 4.3**, adopting the iconic *Octopath Traveler*-inspired **HD-2D visual craft** (true 3D pixel-textured worlds + 2D pixel sprites + tilt-shift DoF bokeh + warm/cool lighting & fog) paired with an **original fantasy story and real-time action combat system** (not turn-based).
-
----
-
-## Live In-Engine Screenshots (Godot 4.8 Metal Forward+)
-
-### Aldervale Haven — Twilight Riverside Village
-![Aldervale Haven HD-2D](docs/screenshot_village.png)
-
-### The Eclipse Sanctum — Real-Time Boss Arena (Aurelion, The Eclipse Warden)
-![Eclipse Sanctum HD-2D](docs/screenshot_sanctum.png)
+一款基于 **Godot 4.8 (Forward+)** 与 **Blender 4.3** 打造的 HD-2D 悬疑群像奇幻 RPG。画面参考《八方旅人》的 HD-2D 视觉工艺（真 3D 哑光手绘/像素建筑与地形 + 2D 像素精灵 + 移轴景深与暖冷光雾 + 100% 不透明复古像素 UI），玩法结合实时动作战斗、多视角叙事与高自由度智斗关口。
 
 ---
 
-## HD-2D Visual Pipeline Highlights
+## 核心设计文档
 
-Built following the true HD-2D production workflow:
-
-1. **True 3D Pixel-Textured Architecture (`tools/build_blender_assets.py` -> Blender 4.3 `.glb`)**
-   - Half-timbered cottages & tavern with **dark overhanging eaves** and **warm glowing emissive mullioned windows**
-   - Arched stone bridge, spinning wooden waterwheel, octagonal town fountain, true-3D striped market stalls (perspective-safe from any camera angle), street lanterns, Astral Braziers, ruin pillars, and the glowing Moon-Gate portal
-   - Strict **Nearest-Neighbor pixel filtering** and **matte roughness (`0.88–0.96`)** on cobblestones, stone bricks, wood planks, and grass (zero glossy plastic sheen)
-2. **Curved Bowl-Shaped Layered Foliage 3D Trees**
-   - Real 3D tapered bark trunks & diverging branches topped with staggered, convex bowl-curved pixel-art leaf cluster cards (`tree_emerald.glb`, `tree_autumn.glb`, `tree_blossom.glb`, `bush_cluster.glb`) with alpha-scissor cutout and double-sided shading
-3. **2D Pixel-Art Characters & Colossal Boss (`assets/sprites/`)**
-   - Crisp `Sprite3D` billboards with real dynamic 3D cast shadows (`Lyra` 4-direction walk + combat slash & lantern flare animations, 3 town NPCs, `Hollow Stalker`, `Eclipse Sentinel`, and colossal 160×160 animated boss `Aurelion, The Eclipse Warden`)
-   - Includes `tools/import_nanobanana_sheet.py` for 1-command chroma-key slicing & foot-alignment of Nano Banana 3 generated sheets
-4. **Cinematic HD-2D Camera, Shaders & Atmospheric Audio**
-   - Telephoto `33°` FOV miniature diorama camera with live **Tilt-Shift Depth of Field (`CameraAttributesPractical`)**, exponential twilight mist, ACES Filmic tonemap, soft HDR glow bloom, floating fireflies, custom pixel-sparkle river water (`shaders/hd2d_water.gdshader`), and swirling portal vortex (`shaders/portal_vortex.gdshader`)
-   - Original synthesized fantasy BGM loops (`bgm_village.wav`, `bgm_sanctum.wav`), **4 surface-aware footsteps** (stone, wood, grass, water), combat/spell SFX, and automatic BGM ducking (`-4.5 dB`) on dramatic abilities & boss phases
+- [世界观与剧情总纲 (STORY_BIBLE.md)](docs/STORY_BIBLE.md)
+- [全人物关系、全任务详表与时间轴总纲 (CHARACTERS_AND_QUESTS_MASTER.md)](docs/CHARACTERS_AND_QUESTS_MASTER.md)
+- [灰水流域五区地图规划方案 (REGION_MAPS_PLAN.md)](docs/REGION_MAPS_PLAN.md)
 
 ---
 
-## Original Gameplay & Real-Time Action Combat
+## 实机截图（Godot 4.8 Metal Forward+）
 
-Unlike turn-based JRPGs, *Lanternbound* plays as a fast, tactile **real-time action-adventure**:
+### 桤木谷广场与半写实像素对话立绘
+![桤木谷广场与艾达对话](docs/screenshot_dialogue_ada.png)
 
-| Input | Action |
+### 四主角开局视角选择
+![四主角开局选择](docs/screenshot_pov_portraits.png)
+
+### 手绘复古羊皮纸舆图（镇区 / 地下暗渠 / 灰水流域）
+![桤木谷舆图](docs/screenshot_menu_map.png)
+![地下暗渠蓝图](docs/screenshot_menu_map_sewer.png)
+
+---
+
+## 当前已实装系统
+
+1. **三层立体大地图与自然收口边界**
+   - **桤木谷**（`216m x 180m` 可游玩区，`360m x 320m` 连续地貌，四周由密林、山崖、灰水河、木栅关卡与百年拦水大闸自然收口，无悬空边）
+   - **地下暗渠与地窖**（`88m x 76m` 多厅环通结构，5 处靠墙爬梯直连地表，含走私盐窖、中央塌顶蓄水厅、东侧迂回长廊、北墓道与酒窖案发现场，4 位地下 NPC）
+   - **北林古坛**（失控的青铜鹿像两阶段实时 Boss 战，关停地下三处地气总阀可物理削弱 Boss）
+   - 有机曲线道路混合着色器（`shaders/hd2d_terrain.gdshader`）：圆角碎石广场、不规则圆石路面自然过渡至夯土、苔藓草地与河岸湿砾
+2. **四主角独立开局与可招募队伍**
+   - 任选 **莱拉 / 艾达（35 岁审计文书） / 维尔 / 老奥林** 开局，其余三人以独立 NPC 身份在镇中活动，可邀请入队、拒绝或因选择反目
+3. **手动昼夜系统与事件驱动四阶段**
+   - 仅在橡木桶酒馆手动切换 **白昼 / 深夜**（绝不自动跳时间），真实改变光照、NPC 位置、口风与任务解法
+   - 事件驱动四阶段（`T1 暗流初起` / `T2 风声走漏` / `T3 封口反扑` / `T4 冬至摊牌`），通过告示、残页、炭笔画等环境文本隐性提示世界变化
+4. **完整复古像素 UI 与 16 位角色像素半身像**
+   - 100% 不透明双倍像素边框（零毛玻璃），对话左侧配 `64x64` 半写实像素半身像，支持分支选项与多解法关口
+
+---
+
+## 操作说明
+
+| 按键 | 功能 |
 | :--- | :--- |
-| **`W A S D` / Arrow Keys** | 8-directional 3D movement with surface-aware footsteps |
-| **`J` / Left Click** | **3-Hit Arcane Blade Combo** (scaling damage, crescent slash VFX, micro hitstop, builds Starlight) |
-| **`Space` / `Shift`** | **Astral Blink Dash** (invulnerability frames + cyan-gold ghost afterimage trail) |
-| **`K` / Right Click** | **Lantern Flare** (35 Starlight — cinematic camera sweep, AoE starlight nova stun + ignites nearby Astral Braziers) |
-| **`E` / `Enter`** | Speak with NPCs, rekindle **Astral Braziers** (+HP, +Starlight, weakens Boss), enter **Moon-Gate Portal** |
-| **`Q`** | Cycle 3D diorama camera orbit angle (`-20° / 0° / +20°`) |
-
-### Original Story & Progression
-- You play as **Lyra**, Lantern-Bearer of **Aldervale Haven**, fighting back the **Hollow Eclipse**.
-- Explore the twilight riverside town, speak with **Elder Orin**, **Captain Vael**, and **Sera the Star-Scholar**, battle patrolling **Hollow Stalkers** and **Eclipse Sentinels** across the northern bridge, rekindle **Astral Braziers** (each lit brazier heals you and permanently increases your damage against the Boss), and cross the **Moon-Gate** to defeat **Aurelion, The Eclipse Warden** in a 2-phase real-time boss battle featuring telegraphed star-pillars, radial orb barrages, and antler charges.
-
----
-
-## How to Run Locally
-
-1. Open `/Users/li/Desktop/Game1-/project.godot` in **Godot 4.8** (or any Godot 4.4+ Forward+ build), or launch directly from terminal:
-   ```bash
-   /Users/li/Desktop/downloads/Godot.app/Contents/MacOS/Godot --path /Users/li/Desktop/Game1-
-   ```
-2. *(Optional)* Regenerate textures, sprites, audio, or Blender 3D `.glb` assets from source scripts:
-   ```bash
-   python3 tools/generate_pixel_textures.py
-   python3 tools/generate_hd2d_sprites.py
-   python3 tools/generate_audio.py
-   /Applications/Blender.app/Contents/MacOS/Blender --factory-startup --background --python tools/build_blender_assets.py
-   ```
-3. *(Optional)* Drop in custom **Nano Banana 3** sprite sheets (solid `#FF00FF` background):
-   ```bash
-   python3 tools/import_nanobanana_sheet.py raw_sheet.png assets/sprites/lyra_walk.png --rows 4 --cols 4 --cell 48
-   ```
+| **`W A S D` / 方向键** | 八方向移动（石面/木板/草地/水面脚步声） |
+| **`Shift`** | 冲刺闪避 |
+| **`J` / 鼠标左键** | 三段挥剑连击 |
+| **`K` / 鼠标右键** | 烈焰环范围技 |
+| **`E`** | 交互 / 对话 / 调查线索 / 攀爬暗渠竖梯 / 渡船 / 开箱 |
+| **`Space` / `Enter`** | 推进或结束对话 |
+| **`M`** | 打开舆图卷宗（桤木谷 / 地下暗渠 / 灰水流域传送） |
+| **`Tab`** | 打开队伍总览（切人、换装备、喝药水） |
+| **`0`** | 打开任务面板（区分重要任务与普通任务） |
+| **`Esc`** | 暂停菜单（音量、视角高度、按键提示、返回标题） |
+| **`Q`** | 切换镜头视角偏移 |
 
 ---
 
-## Project Structure
+## 本地运行
 
-```text
-Game1-/
-├── project.godot
-├── scenes/Main.tscn
-├── scripts/
-│   ├── core/          # game_manager.gd, audio_manager.gd, main.gd
-│   ├── player/        # player.gd (real-time combo, blink dash, lantern flare)
-│   ├── enemies/       # enemy_base.gd, boss_aurelion.gd
-│   ├── world/         # hd2d_camera.gd, hd2d_scene_helper.gd, interactable.gd, village_zone.gd, sanctum_zone.gd
-│   └── ui/            # hud.gd (portrait, bars, dialogue, boss HUD, floating damage)
-├── shaders/           # hd2d_water.gdshader, portal_vortex.gdshader
-├── assets/
-│   ├── models/        # 14 Blender 4.3 .glb 3D models (houses, bridge, stall, curved-leaf trees, moon gate...)
-│   ├── textures/      # Matte pixel textures, emissive windows & 512px sanctum mosaic, foliage cards
-│   ├── sprites/       # Pixel-art sprite sheets, boss animation strip, dialogue portrait
-│   └── audio/         # Fantasy BGM loops, 4 surface footsteps, combat & UI SFX
-├── docs/              # Live rendered Godot 4.8 screenshots
-└── tools/             # Blender generator, pixel texture/sprite/audio generators & Nano Banana importer
+直接用 **Godot 4.8** 打开或命令行启动：
+
+```bash
+/Users/li/Desktop/downloads/Godot.app/Contents/MacOS/Godot --path /Users/li/Desktop/Game1-
 ```
