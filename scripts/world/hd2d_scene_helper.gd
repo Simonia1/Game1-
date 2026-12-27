@@ -17,10 +17,29 @@ static func enforce_hd2d_materials(node: Node) -> void:
 					m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 					var mat_name := m.resource_name.to_lower()
 
-					# 1. Realistic Day vs Night Windows & Lantern Glass (NO blinding white squares in daylight!)
+					# 0. Multicolor Gothic Stained-Glass Rose Windows & Lancets (keep jewel texture alive!)
+					if "stainedglass" in mat_name or "rose" in mat_name:
+						m.roughness = 0.22
+						m.metallic = 0.14
+						if not night_mode:
+							m.albedo_color = Color(0.86, 0.84, 0.80)
+							m.emission_enabled = true
+							m.emission_texture = m.albedo_texture
+							m.emission = Color(1.0, 0.92, 0.78)
+							m.emission_energy_multiplier = 0.35
+						else:
+							m.albedo_color = Color(1.0, 0.96, 0.90)
+							m.emission_enabled = true
+							m.emission_texture = m.albedo_texture
+							m.emission = Color(1.0, 0.90, 0.72)
+							m.emission_energy_multiplier = 2.15
+						mi.set_surface_override_material(s, m)
+						continue
+
+					# 1. Realistic Day vs Night Windows & Lantern Glass ONLY (never tint wooden/iron posts!)
 					var is_lamp_or_win: bool = (
-						("window" in mat_name or "lantern" in mat_name or "lamp" in mat_name or "glass" in mat_name or "glow" in mat_name or (m.emission_enabled and m.emission_energy_multiplier > 0.5))
-						and not ("potion" in mat_name or "water" in mat_name or "fire" in mat_name or "flame" in mat_name or "crystal" in mat_name)
+						("window" in mat_name or "lampglass" in mat_name or "lanternglass" in mat_name or "glass" in mat_name or "glow" in mat_name or (m.emission_enabled and m.emission_energy_multiplier > 0.5))
+						and not ("post" in mat_name or "pole" in mat_name or "wood" in mat_name or "iron" in mat_name or "potion" in mat_name or "water" in mat_name or "fire" in mat_name or "flame" in mat_name or "crystal" in mat_name)
 					)
 					if is_lamp_or_win:
 						if not night_mode:

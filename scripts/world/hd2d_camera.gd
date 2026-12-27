@@ -78,19 +78,19 @@ func set_title_showcase(enabled: bool) -> void:
 
 
 func _update_title_orbit(t: float) -> void:
-	# Continuous majestic 360-degree wide-angle rotation around central Aldervale!
-	var center := Vector3(0.0, 2.4, 2.5)
-	var angle := deg_to_rad(-34.0) + t * 0.115
-	var radius := 40.0 + sin(t * 0.16) * 4.5
-	var height := 18.8 + cos(t * 0.21) * 2.2
+	# Continuous majestic 360-degree wide-angle rotation showcasing Stone Bridge, River & NE Rose Abbey!
+	var center := Vector3(5.0, 3.4, -3.5)
+	var angle := deg_to_rad(-28.0) + t * 0.11
+	var radius := 44.0 + sin(t * 0.16) * 4.5
+	var height := 19.2 + cos(t * 0.21) * 2.2
 	global_position = Vector3(
 		center.x + sin(angle) * radius,
 		height,
 		center.z + cos(angle) * radius
 	)
-	var look_pt := center + Vector3(sin(t * 0.14) * 2.4, 0.4, cos(t * 0.14) * 1.8)
+	var look_pt := center + Vector3(sin(t * 0.14) * 2.4, 1.4, cos(t * 0.14) * 1.8)
 	look_at(look_pt, Vector3.UP)
-	_cam_attrs.dof_blur_far_distance = global_position.distance_to(look_pt) + 30.0
+	_cam_attrs.dof_blur_far_distance = global_position.distance_to(look_pt) + 38.0
 
 
 func set_target(node: Node3D, second_target: Node3D = null, second_w: float = 0.0) -> void:

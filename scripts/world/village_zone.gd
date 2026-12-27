@@ -239,11 +239,14 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 	]:
 		HD2DSceneHelper.spawn_glb(self, "res://assets/models/grave_cluster.glb", gp, randf_range(-18.0, 18.0), Vector3.ONE)
 
-	# District 10: North-East Two-Tier Priory Courtyard (+1.4m) & Belltower Summit (+2.8m)
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/chapel_belltower.glb", Vector3(34.5, 2.8, -35.5), 0.0, Vector3(1.12, 1.12, 1.12), Vector3(5.2, 10.0, 5.2))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_priory_hall.glb", Vector3(38.0, 1.4, -19.5), -20.0, Vector3(0.88, 0.88, 0.88), Vector3(4.8, 4.5, 3.8))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_priory_hall.glb", Vector3(19.5, 1.4, -36.5), 18.0, Vector3(0.84, 0.84, 0.84), Vector3(4.6, 4.4, 3.6))
-	_add_flicker_light(Vector3(34.0, 6.8, -31.5), Color(1.0, 0.78, 0.40), 4.0, 15.0)
+	# District 10: North-East Two-Tier Priory Courtyard (+1.4m) & Monumental Rose-Window Abbey Summit (+2.8m!)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/priory_rose_abbey.glb", Vector3(33.5, 2.8, -38.2), -10.0, Vector3(1.12, 1.12, 1.12), Vector3(11.0, 14.0, 10.0))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/bush_cluster.glb", Vector3(26.5, 2.82, -33.2), 20.0, Vector3.ONE * 1.15)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/bush_cluster.glb", Vector3(40.2, 2.82, -33.6), -35.0, Vector3.ONE * 1.15)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_priory_hall.glb", Vector3(38.0, 1.4, -19.5), -20.0, Vector3(0.84, 0.84, 0.84), Vector3(4.8, 4.5, 3.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_priory_hall.glb", Vector3(19.5, 1.4, -36.5), 18.0, Vector3(0.82, 0.82, 0.82), Vector3(4.6, 4.4, 3.6))
+	_add_flicker_light(Vector3(32.5, 9.6, -29.5), Color(1.0, 0.76, 0.42), 5.2, 22.0)
+	_add_flicker_light(Vector3(36.0, 14.8, -32.0), Color(0.95, 0.74, 0.44), 4.2, 20.0)
 
 	# District 11: North Bank Village Cluster & Deep Northwood Avenue
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_herbalist.glb", Vector3(-8.5, 0.0, -6.5), 14.0, Vector3(0.92, 0.92, 0.92), Vector3(4.6, 4.4, 3.6))
