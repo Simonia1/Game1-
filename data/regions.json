@@ -1,0 +1,64 @@
+{
+  "regions": [
+    {
+      "id": "quarry",
+      "name": "白石矿场",
+      "map_tab": 4,
+      "map_texture": "res://assets/ui/map_white_stone_quarry.png",
+      "default_spawn": "east_gate",
+      "province_pos": [106, 188],
+      "label_offset": [-24, -16],
+      "summary": "西山上游露天白石灰岩矿坑，设有骡车关隘、抽水泵房与山后封闭沉降池。"
+    },
+    {
+      "id": "village",
+      "name": "桤木谷",
+      "map_tab": 0,
+      "map_texture": "res://assets/ui/map_aldervale.png",
+      "default_spawn": "default",
+      "province_pos": [322, 226],
+      "label_offset": [-20, 24],
+      "summary": "灰水河中游沉砂河湾与百年拦水大闸所在的河谷老镇。"
+    },
+    {
+      "id": "sewer",
+      "name": "地下暗渠",
+      "map_tab": 1,
+      "map_texture": "res://assets/ui/map_sewer.png",
+      "default_spawn": "tavern_cellar",
+      "province_pos": [322, 244],
+      "label_offset": [-24, 24],
+      "summary": "贯通桤木谷酒馆、磨坊、墓园、瞭望塔与修道院酒窖的地下暗渠与地窖网。"
+    },
+    {
+      "id": "sanctum",
+      "name": "北林古坛",
+      "map_tab": 2,
+      "map_texture": "res://assets/ui/map_northwood_priory.png",
+      "default_spawn": "default",
+      "province_pos": [370, 104],
+      "label_offset": [-36, 26],
+      "summary": "北林深处的旧修道院山谷与地热古坛，失控的青铜鹿像镇守于此。"
+    },
+    {
+      "id": "port",
+      "name": "灰水渡口",
+      "map_tab": 3,
+      "map_texture": "res://assets/ui/map_greywater_port.png",
+      "default_spawn": "west_road",
+      "province_pos": [465, 258],
+      "label_offset": [-24, 26],
+      "summary": "灰水河入海商港，包含海关、盐仓、修灯巷、走私船坞与旧灯塔。"
+    },
+    {
+      "id": "city",
+      "name": "圣多马主教城",
+      "map_tab": 5,
+      "map_texture": "res://assets/ui/map_st_thomas_city.png",
+      "default_spawn": "west_gate",
+      "province_pos": [564, 118],
+      "label_offset": [-38, 32],
+      "summary": "东境海崖上的三层教区主城，审计署、孤儿院、财务官邸与大教堂坐落于此。"
+    }
+  ]
+}

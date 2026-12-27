@@ -1,0 +1,180 @@
+{
+  "quests": {
+    "pov_lyra": {
+      "title": "六十枚银币与空油桶",
+      "category": "main",
+      "giver": "师父科林",
+      "stage": 1,
+      "reward_hint": "影响莱拉线核心走向与修灯铺安危",
+      "summary": "先在灰水渡口稳住病重师父科林的修灯铺，再北上桤木谷找修道院结清 60 枚银币硝油欠账并毁掉带铺子火漆印的空油桶。"
+    },
+    "pov_ada": {
+      "title": "失联的审计司铎",
+      "category": "main",
+      "giver": "圣多马审计署",
+      "stage": 1,
+      "reward_hint": "影响艾达线核心真相与终局公审",
+      "summary": "在圣多马审计署核对被裁切掉的旧调防档案，携搜查令西行入桤木谷查明恩师马提亚失联与遇害的真正内幕。"
+    },
+    "pov_vael": {
+      "title": "守桥兵的夜班烂账",
+      "category": "main",
+      "giver": "石桥夜班",
+      "stage": 1,
+      "reward_hint": "影响维尔生死与是否洗脱帮凶罪名",
+      "summary": "案发夜被迫帮副执事马尔科抬尸体进修道院酒窖，退场时把旧守备队黄铜袖扣掉在了酒桶缝里，必须赶在被人发觉前摸清真相脱身。"
+    },
+    "pov_orin": {
+      "title": "三处地气总阀",
+      "category": "main",
+      "giver": "上游白石矿场见闻",
+      "stage": 1,
+      "reward_hint": "削弱北林古坛青铜鹿像并揭开排污源头",
+      "summary": "在白石矿场抽水泵里掏出与桤木谷暗渠完全一样的白蚀矿泥并被矿监哈尔收走腰牌。须赶回桤木谷关停地下三处地气总阀并查明上游沉降池。"
+    },
+    "bridge_crossing": {
+      "title": "石桥过河的抉择",
+      "category": "main",
+      "giver": "卫兵维尔",
+      "stage": 1,
+      "reward_hint": "影响维尔入队、镇上风声与主教城盘查",
+      "summary": "石桥南端守兵维尔拦住了去路。可贿赂、亮公文威吓、直接打晕，或另寻暗渠、渡船与东木桥绕行。"
+    },
+    "martha_cup": {
+      "title": "酒馆里的残酒银杯",
+      "category": "main",
+      "giver": "老板娘玛莎",
+      "stage": 1,
+      "reward_hint": "证伪毒酒死因的关键物证",
+      "summary": "查清案发夜马提亚喝下的温红酒真相。可花银币买下、答应重查她亡夫沉船案换取，或深夜潜入地下暗窖暗格偷取。"
+    },
+    "priory_cellar": {
+      "title": "反锁的修道院酒窖",
+      "category": "main",
+      "giver": "巴尔多院长 / 暗渠线索",
+      "stage": 2,
+      "reward_hint": "四线汇聚核心现场，坐实三棱银锥真死因",
+      "summary": "设法进入反锁的修道院地下酒窖，勘查翻倒红酒桶、黄铜袖扣与砌死乱葬砖墙，并与墓园掘墓人尤里核对真正致命伤。"
+    },
+    "quarry_fugitive": {
+      "title": "矿坑逃兵的口信与同源比对",
+      "category": "main",
+      "giver": "老霍克",
+      "stage": 2,
+      "reward_hint": "取得上游白蚀矿渣样本，证实河谷淤泥同源",
+      "summary": "从地下蓄水厅逃矿工老霍克手里取得白石矿渣样本，结合东侧百年拦水大闸与白石矿场沉降池坐实同源铁证。"
+    },
+    "port_oil_ledger": {
+      "title": "渡口十一年硝油底账",
+      "category": "main",
+      "giver": "修灯铺老板科林",
+      "stage": 2,
+      "reward_hint": "彻底击碎范伦丁假神迹招天谴的栽赃",
+      "summary": "在灰水渡口保住科林修灯铺，取出十一年间发往桤木谷修道院的硝油底账原件。"
+    },
+    "quarry_archive": {
+      "title": "白石矿场密档与沉降池",
+      "category": "main",
+      "giver": "老奥林 / 老霍克",
+      "stage": 3,
+      "reward_hint": "拿到七人护矿队调令存根与排污改道铁证",
+      "summary": "突破白石矿场铁链关隘，查勘山后封闭沉降池，并从矿监哈尔手中逼出或窃取真死伤名录与排污改道图。"
+    },
+    "city_valentin_order": {
+      "title": "主教城档案库与范伦丁密令",
+      "category": "main",
+      "giver": "圣多马审计署",
+      "stage": 3,
+      "reward_hint": "截获范伦丁封谷灭口亲笔密令",
+      "summary": "进入圣多马主教城审计档案库与财务侧翼，核对五年前被裁切的旧档，并截获范伦丁发给马尔科的灭口密令。"
+    },
+    "solstice_showdown": {
+      "title": "冬至大审与灰水摊牌",
+      "category": "main",
+      "giver": "圣堂裁判官卡西乌斯",
+      "stage": 4,
+      "reward_hint": "按手头铁证、活口证人与抉择进入五大结局",
+      "summary": "冬至教区大审在圣多马大教堂广场开启。带着搜集到的铁证与证人直面裁判官卡西乌斯与财务大司铎范伦丁，决定桤木谷的命运。"
+    },
+    "toby_sketches": {
+      "title": "墙角的炭笔画",
+      "category": "side",
+      "giver": "哑童托比",
+      "stage": 1,
+      "reward_hint": "获得染血审计印戒（内藏双签批文）",
+      "summary": "安抚并保护目击案发夜石桥的哑童托比，取回马提亚临终塞给他的染血黄铜审计印戒。"
+    },
+    "moldy_grain": {
+      "title": "发霉的救济麦",
+      "category": "side",
+      "giver": "塞巴斯蒂安 / 瘦子皮特",
+      "stage": 1,
+      "reward_hint": "揭露磨坊掺灰暗账并获强效清毒散",
+      "summary": "查清难民营穷人吃了磨坊低价黑麦饼发病的原因，截住瘦子皮特或在深夜码头堵住格雷格。"
+    },
+    "martha_husband": {
+      "title": "沉河的盐船",
+      "category": "side",
+      "giver": "老板娘玛莎",
+      "stage": 1,
+      "reward_hint": "获得玛莎全面庇护与格雷格把柄",
+      "summary": "去灰水渡口盐仓核查五年前旧货运底单，查明玛莎亡夫当年究竟因何沉船。"
+    },
+    "six_graves": {
+      "title": "六块无名木牌",
+      "category": "side",
+      "giver": "猎户凯勒",
+      "stage": 1,
+      "reward_hint": "揭开凯勒真身并获北境精钢装备",
+      "summary": "追查北岸墓园六块无名木牌与暗渠六具护矿兵骸骨，并把遗物送回灰水渡口家属。"
+    },
+    "smuggler_oil": {
+      "title": "暗渠走私单",
+      "category": "side",
+      "giver": "瘸腿巴克",
+      "stage": 1,
+      "reward_hint": "解锁暗渠黑市补给与十一年硝油旁证",
+      "summary": "在地下西盐窖与瘸腿巴克交涉，查清十一年前修道院硝油走私链条。"
+    },
+    "rusty_crowbar": {
+      "title": "锈门铁撬棍",
+      "category": "side",
+      "giver": "小雀",
+      "stage": 1,
+      "reward_hint": "从暗渠直接撬开修道院酒窖单向铁栅门",
+      "summary": "在地下中央蓄水厅向孤儿小雀购得生锈撬棍并打听托比夜里的躲藏暗号。"
+    },
+    "gavin_betrayal": {
+      "title": "黑市硝油与断指师兄",
+      "category": "side",
+      "giver": "修灯铺老板科林",
+      "stage": 2,
+      "reward_hint": "保住硝油底账并获火油弹补给",
+      "summary": "灰水渡口的师兄加文欠下赌债，盗卖硝油配方并企图向税官举报科林铺子，必须设法化解。"
+    },
+    "quarry_survivor": {
+      "title": "塌方坑里的活口",
+      "category": "side",
+      "giver": "老霍克",
+      "stage": 2,
+      "reward_hint": "救出被关工具窑的矿工活口，指认哈尔藏账暗格",
+      "summary": "在白石矿场工具窑找到一年前塌方的幸存矿工，打破矿监哈尔的封口局。"
+    },
+    "orphanage_grant": {
+      "title": "被退回的孤儿院拨款",
+      "category": "side",
+      "giver": "老院长修女",
+      "stage": 2,
+      "reward_hint": "获赠马提亚未拆封遗嘱信，补强冬至公审说服力",
+      "summary": "调查圣多马城西孤儿院断炊风波，查清五年前马提亚被迫副署批文的隐情。"
+    },
+    "lead_silver_coins": {
+      "title": "缺斤两的铅芯银币",
+      "category": "side",
+      "giver": "渡口商贩 / 审计署",
+      "stage": 2,
+      "reward_hint": "递交卡西乌斯可大幅提升裁判官信任度",
+      "summary": "追查灰水渡口与主教城商路流通的铅芯镀银假币，决定捅给卡西乌斯还是私下敲诈换取通行证与银币。"
+    }
+  }
+}

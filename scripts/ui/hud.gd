@@ -8,6 +8,7 @@ class_name GameHUD
 ## - Interactive Dialogue Choices + [M] Map / [Tab] Party / [0] Quests / [Esc] Pause
 
 signal new_game_requested(protagonist_id: String)
+signal continue_game_requested()
 
 var camera_ref: Camera3D
 var player_ref: Node3D
@@ -67,6 +68,7 @@ var _choices_showing: bool = false
 # Title Screen & 4-POV Selector
 var _title_overlay: Control
 var _title_main_box: Control
+var _continue_btn: Button
 var _pov_select_panel: OctopathFrame
 var _pov_selected_id: String = "lyra"
 var _pov_card_btns: Dictionary = {}
@@ -78,8 +80,11 @@ var _pov_detail_meta: Label
 
 # End & Fade Overlays
 var _end_overlay: Control
+var _end_frame: OctopathFrame
 var _end_title: Label
 var _end_sub: Label
+var _end_body: Label
+var _end_stats_lbl: Label
 var _fade_rect: ColorRect
 var _float_layer: Control
 
@@ -107,6 +112,8 @@ func _ready() -> void:
 	GameManager.toast_requested.connect(show_toast)
 	GameManager.damage_number_requested.connect(_spawn_damage_number)
 	GameManager.game_state_changed.connect(_on_game_state_changed)
+	GameManager.ending_triggered.connect(_on_ending_triggered)
+	GameManager.world_stage_changed.connect(func(_s): _refresh_time_badge())
 
 	GameManager.emit_stats()
 	_refresh_leader_plaque()
@@ -563,51 +570,93 @@ func _build_ui() -> void:
 	_build_title_and_pov_selector(root)
 
 	# =========================================================================
-	# 8. END OVERLAY
+	# 8. END / ENDING EPILOGUE & RUN STATISTICS OVERLAY
 	# =========================================================================
 	_end_overlay = Control.new()
 	_end_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_end_overlay.visible = false
 	root.add_child(_end_overlay)
 
+	var end_dim := ColorRect.new()
+	end_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	end_dim.color = Color(0.03, 0.03, 0.04, 0.72)
+	_end_overlay.add_child(end_dim)
+
 	var ecenter := CenterContainer.new()
 	ecenter.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_end_overlay.add_child(ecenter)
 
-	var eframe := OctopathFrame.new()
-	eframe.variant = OctopathFrame.Variant.BRASS
-	eframe.custom_minimum_size = Vector2(440, 214)
-	ecenter.add_child(eframe)
+	_end_frame = OctopathFrame.new()
+	_end_frame.variant = OctopathFrame.Variant.BRASS
+	_end_frame.custom_minimum_size = Vector2(680, 440)
+	ecenter.add_child(_end_frame)
 
 	var evbox := VBoxContainer.new()
-	evbox.position = Vector2(32, 30)
-	evbox.size = Vector2(376, 154)
-	evbox.add_theme_constant_override("separation", 14)
-	eframe.add_child(evbox)
+	evbox.position = Vector2(36, 28)
+	evbox.size = Vector2(608, 384)
+	evbox.add_theme_constant_override("separation", 10)
+	_end_frame.add_child(evbox)
 
 	_end_title = Label.new()
 	_end_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_style_pixel_label(_end_title, 28, Color(0.98, 0.88, 0.60))
+	_style_pixel_label(_end_title, 28, Color(0.98, 0.88, 0.58))
 	evbox.add_child(_end_title)
 
 	_end_sub = Label.new()
 	_end_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_end_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_style_pixel_label(_end_sub, 15, Color(0.93, 0.90, 0.84))
+	_style_pixel_label(_end_sub, 15, Color(0.95, 0.84, 0.62))
 	evbox.add_child(_end_sub)
 
+	var ep_frame := OctopathFrame.new()
+	ep_frame.variant = OctopathFrame.Variant.PARCHMENT
+	ep_frame.custom_minimum_size = Vector2(608, 178)
+	evbox.add_child(ep_frame)
+
+	_end_body = Label.new()
+	_end_body.position = Vector2(20, 16)
+	_end_body.size = Vector2(568, 146)
+	_end_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_style_pixel_label(_end_body, 14, Color(0.18, 0.13, 0.09), Color(0.94, 0.88, 0.72, 0.5))
+	ep_frame.add_child(_end_body)
+
+	_end_stats_lbl = Label.new()
+	_end_stats_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_end_stats_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_style_pixel_label(_end_stats_lbl, 13, Color(0.88, 0.86, 0.78))
+	evbox.add_child(_end_stats_lbl)
+
+	var ebtn_row := HBoxContainer.new()
+	ebtn_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	ebtn_row.add_theme_constant_override("separation", 18)
+	evbox.add_child(ebtn_row)
+
 	var retry_btn := Button.new()
-	retry_btn.text = "返回桤木谷"
-	retry_btn.custom_minimum_size = Vector2(188, 48)
-	retry_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_style_btn(retry_btn, 16)
+	retry_btn.text = "返回主菜单"
+	retry_btn.custom_minimum_size = Vector2(180, 44)
+	_style_btn(retry_btn, 15)
 	retry_btn.pressed.connect(func():
 		AudioManager.play_sfx("ui_blip", -3.0)
 		_end_overlay.visible = false
-		GameManager.reset_run()
-		GameManager.travel_to("village")
+		GameManager.return_to_title_requested.emit()
 	)
-	evbox.add_child(retry_btn)
+	ebtn_row.add_child(retry_btn)
+
+	var reload_btn := Button.new()
+	reload_btn.text = "读取上次存档"
+	reload_btn.custom_minimum_size = Vector2(180, 44)
+	_style_btn(reload_btn, 15)
+	reload_btn.pressed.connect(func():
+		AudioManager.play_sfx("ui_blip", -3.0)
+		if GameManager.has_save_file():
+			_end_overlay.visible = false
+			GameManager.load_save_requested.emit()
+		else:
+			_end_overlay.visible = false
+			GameManager.reset_run()
+			GameManager.travel_to("village")
+	)
+	ebtn_row.add_child(reload_btn)
 
 	# --- [M] MAP, [Tab] PARTY, [0] QUESTS, [Esc] PAUSE & SETTINGS ---
 	_menus = GameMenus.new()
@@ -690,7 +739,13 @@ func _build_title_and_pov_selector(root: Control) -> void:
 		_title_main_box.visible = false
 		_pov_select_panel.visible = true
 		_refresh_pov_selector()
-	var on_load := func(): show_toast("存档功能将在后续版本开放，敬请期待。")
+	var on_load := func():
+		if GameManager.has_save_file():
+			_title_overlay.visible = false
+			_gameplay_hud.visible = true
+			continue_game_requested.emit()
+		else:
+			show_toast("尚未找到本地存档，请先开始新旅途。")
 	var on_settings := func(): _menus.open_settings(false)
 	var on_quit := func(): get_tree().quit()
 	var btn_defs := [
@@ -699,7 +754,8 @@ func _build_title_and_pov_selector(root: Control) -> void:
 		["游戏设置", on_settings],
 		["离开游戏", on_quit],
 	]
-	for bd in btn_defs:
+	for idx in range(btn_defs.size()):
+		var bd: Array = btn_defs[idx]
 		var b := Button.new()
 		b.text = bd[0]
 		b.custom_minimum_size = Vector2(254, 36)
@@ -711,6 +767,8 @@ func _build_title_and_pov_selector(root: Control) -> void:
 			cb.call()
 		)
 		mvbox.add_child(b)
+		if idx == 1:
+			_continue_btn = b
 
 	# Subtle scenic caption in bottom-right corner
 	var cap_lbl := Label.new()
@@ -872,10 +930,12 @@ func _refresh_pov_selector() -> void:
 		var sp := "res://assets/ui/btn_hover.png" if pid == _pov_selected_id else "res://assets/ui/btn_normal.png"
 		btn.add_theme_stylebox_override("normal", _make_pixel_button_style(sp, 6))
 	var m := _find_member_by_id(_pov_selected_id)
+	var start_info := GameManager.get_start_zone_and_spawn(_pov_selected_id)
+	var start_region := GameManager.get_region_name(str(start_info["zone"]))
 	_pov_detail_portrait.texture = load(m["portrait"])
 	_pov_detail_name.text = m["name"]
-	var start_time := "开局时段：深夜（石桥夜班）" if _pov_selected_id == "vael" else "开局时段：白昼"
-	_pov_detail_role.text = "%s  |  %s" % [m["role"], start_time]
+	var start_time := "深夜" if bool(start_info["night"]) else "白昼"
+	_pov_detail_role.text = "%s  |  起点：%s（%s）" % [m["role"], start_region, start_time]
 	_pov_detail_blurb.text = m["start_blurb"]
 	_pov_detail_meta.text = "专长：%s" % m["skill"]
 
@@ -889,6 +949,14 @@ func show_title_screen() -> void:
 	_title_overlay.visible = true
 	_title_main_box.visible = true
 	_pov_select_panel.visible = false
+	if _continue_btn:
+		if GameManager.has_save_file():
+			var s := GameManager.get_save_summary()
+			_continue_btn.text = "继续旅途（%s %s）" % [s.get("protagonist", ""), s.get("zone", "")]
+			_continue_btn.modulate = Color.WHITE
+		else:
+			_continue_btn.text = "继续旅途"
+			_continue_btn.modulate = Color(0.68, 0.66, 0.62, 1.0)
 
 
 func hide_title_immediately() -> void:
@@ -911,11 +979,7 @@ func _refresh_leader_plaque() -> void:
 func _refresh_time_badge() -> void:
 	if _time_badge_lbl == null:
 		return
-	var zname := "桤木谷"
-	if GameManager.current_zone == "sewer":
-		zname = "地下暗渠"
-	elif GameManager.current_zone == "sanctum":
-		zname = "北林古坛"
+	var zname := GameManager.get_region_name(GameManager.current_zone)
 	_time_badge_lbl.text = "%s  %s" % [GameManager.get_time_label(), zname]
 
 
@@ -1002,6 +1066,18 @@ func _resolve_speaker_portrait(speaker: String) -> String:
 		return "res://assets/portraits/hawk.png"
 	if "小雀" in speaker:
 		return "res://assets/portraits/sparrow.png"
+	if "科林" in speaker:
+		return "res://assets/portraits/colin.png"
+	if "加文" in speaker:
+		return "res://assets/portraits/gavin.png"
+	if "哈尔" in speaker:
+		return "res://assets/portraits/hal.png"
+	if "范伦丁" in speaker:
+		return "res://assets/portraits/valentin.png"
+	if "卡西乌斯" in speaker:
+		return "res://assets/portraits/cassius.png"
+	if "修女" in speaker or "孤儿院" in speaker:
+		return "res://assets/portraits/nun.png"
 	return ""
 
 
@@ -1193,9 +1269,33 @@ func _spawn_damage_number(world_pos: Vector3, amount: int, is_crit: bool, is_hea
 func _on_game_state_changed(state: String) -> void:
 	if state == "game_over":
 		_end_title.text = "旅途暂歇"
-		_end_sub.text = "伤势过重，先退回桤木谷休整吧。"
+		_end_sub.text = "伤势过重，先退回休整再查吧。"
+		_end_body.text = "你可以读取上次保存的进度，或返回主菜单重新规划行动路线。记得按 [Tab] 喝药水补给、或在酒馆切回白昼避开暗伏。"
+		_end_stats_lbl.text = "当前区域：%s  |  已收集线索：%d 条  |  持有银币：%d 枚" % [
+			GameManager.get_region_name(GameManager.current_zone), GameManager.clues_found.size(), GameManager.silver_coins
+		]
 		_end_overlay.visible = true
-	elif state == "victory":
-		_end_title.text = "古林重明"
-		_end_sub.text = "青铜鹿像归于沉寂，冬至大审的日子越来越近。"
-		_end_overlay.visible = true
+
+
+func _on_ending_triggered(ed: Dictionary) -> void:
+	AudioManager.play_sfx("victory", -2.0)
+	_menus.close_all()
+	_dlg_root.visible = false
+	_choice_frame.visible = false
+	_end_title.text = "%s  %s" % [str(ed.get("code", "终局")), str(ed.get("title", ""))]
+	_end_sub.text = str(ed.get("subtitle", ""))
+	_end_body.text = str(ed.get("epilogue", ""))
+	var st: Dictionary = ed.get("stats", {})
+	var wits: Array = st.get("witnesses", [])
+	_end_stats_lbl.text = "主角：%s  |  核心铁证：%d 项（总线索 %d 条）  |  完成任务：%d/%d\n同行队伍：%d 人  |  关停气阀：%d/3  |  青铜鹿像：%s  |  存活证人：%d 人" % [
+		str(st.get("protagonist", "")),
+		int(st.get("evidence_count", 0)),
+		int(st.get("total_clues", 0)),
+		int(st.get("completed_quests", 0)),
+		int(st.get("total_quests", 0)),
+		int(st.get("party_count", 1)),
+		int(st.get("valves_closed", 0)),
+		"已击倒" if bool(st.get("boss_defeated", false)) else "未击倒",
+		wits.size(),
+	]
+	_end_overlay.visible = true

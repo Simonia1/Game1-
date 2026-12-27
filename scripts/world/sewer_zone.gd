@@ -429,7 +429,12 @@ func _on_tavern_eavesdrop() -> void:
 
 
 func _on_murder_barrel() -> void:
+	GameManager.start_quest_by_id("priory_cellar", true)
 	GameManager.advance_world_stage(2)
+	GameManager.record_clue("murder_cufflink", "酒窖桶缝里的旧守备队黄铜袖扣")
+	GameManager.update_quest("priory_cellar", "勘查翻倒红酒桶、旧守备队黄铜袖扣与沾白灰的运酒暗门，四条调查线正式汇聚。", "completed")
+	if GameManager.has_quest("pov_vael"):
+		GameManager.update_quest("pov_vael", "找回掉在酒桶缝里的黄铜袖扣，并发现了直通石桥北坡的白灰鞋印。", "completed")
 	GameManager.start_dialogue("翻倒的红酒桶", [
 		"酒桶边上留着暗红酒渍，酒桶缝里卡着一枚旧守备队黄铜袖扣。",
 		"酒窖正门确实从外面反锁着，东边酒架后头有道沾着白灰鞋印的运酒暗门，直通石桥北坡。"

@@ -171,20 +171,21 @@ static func create_hd2d_environment(parent: Node3D, is_sanctum: bool = false, is
 		env.ambient_light_color = Color(0.26, 0.34, 0.50)
 		env.ambient_light_energy = 0.62
 	elif not is_night:
-		env.ambient_light_color = Color(0.78, 0.80, 0.84)
-		env.ambient_light_energy = 0.92
+		# Rich atmospheric Octopath autumn-highland daylight (warm sun + deep shadow contrast, zero washout!)
+		env.ambient_light_color = Color(0.62, 0.66, 0.74)
+		env.ambient_light_energy = 0.58
 	else:
 		env.ambient_light_color = Color(0.28, 0.28, 0.42)
 		env.ambient_light_energy = 0.64
 
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 1.05 if not is_night else 1.08
+	env.tonemap_exposure = 0.90 if not is_night else 1.06
 
 	env.glow_enabled = true
-	env.glow_intensity = 0.38 if (not is_night and not is_sanctum) else 0.68
-	env.glow_strength = 0.65 if (not is_night and not is_sanctum) else 0.85
-	env.glow_bloom = 0.14 if (not is_night and not is_sanctum) else 0.22
-	env.glow_hdr_threshold = 0.92 if (not is_night and not is_sanctum) else 0.85
+	env.glow_intensity = 0.26 if (not is_night and not is_sanctum) else 0.68
+	env.glow_strength = 0.55 if (not is_night and not is_sanctum) else 0.85
+	env.glow_bloom = 0.10 if (not is_night and not is_sanctum) else 0.22
+	env.glow_hdr_threshold = 1.05 if (not is_night and not is_sanctum) else 0.85
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 
 	env.fog_enabled = true
@@ -215,9 +216,9 @@ static func create_hd2d_environment(parent: Node3D, is_sanctum: bool = false, is
 		sun.light_color = Color(0.68, 0.86, 1.0)
 		sun.light_energy = 0.95
 	elif not is_night:
-		sun.rotation_degrees = Vector3(-52.0, -38.0, 0.0)
-		sun.light_color = Color(1.0, 0.94, 0.82)
-		sun.light_energy = 1.55
+		sun.rotation_degrees = Vector3(-44.0, -36.0, 0.0)
+		sun.light_color = Color(1.0, 0.90, 0.74)
+		sun.light_energy = 1.18
 	else:
 		sun.rotation_degrees = Vector3(-42.0, -32.0, 0.0)
 		sun.light_color = Color(0.74, 0.78, 0.96)
@@ -228,3 +229,85 @@ static func create_hd2d_environment(parent: Node3D, is_sanctum: bool = false, is
 	parent.add_child(sun)
 
 	return we
+
+
+static func add_aligned_stairs(parent: Node3D, pos: Vector3, ascend_dir: String) -> void:
+	var glb_rot_y := 0.0
+	var ramp_sz := Vector3(3.8, 0.30, 4.2)
+	var ramp_rot := Vector3.ZERO
+	var ramp_off := Vector3(0.0, 0.56, 0.0)
+	match ascend_dir:
+		"N":
+			glb_rot_y = 0.0
+			ramp_sz = Vector3(3.8, 0.30, 4.2)
+			ramp_rot = Vector3(deg_to_rad(20.5), 0.0, 0.0)
+			ramp_off = Vector3(0.0, 0.56, 0.05)
+		"S":
+			glb_rot_y = 180.0
+			ramp_sz = Vector3(3.8, 0.30, 4.2)
+			ramp_rot = Vector3(deg_to_rad(-20.5), 0.0, 0.0)
+			ramp_off = Vector3(0.0, 0.56, -0.05)
+		"W":
+			glb_rot_y = 90.0
+			ramp_sz = Vector3(4.2, 0.30, 3.8)
+			ramp_rot = Vector3(0.0, 0.0, deg_to_rad(-20.5))
+			ramp_off = Vector3(0.05, 0.56, 0.0)
+		"E":
+			glb_rot_y = -90.0
+			ramp_sz = Vector3(4.2, 0.30, 3.8)
+			ramp_rot = Vector3(0.0, 0.0, deg_to_rad(20.5))
+			ramp_off = Vector3(-0.05, 0.56, 0.0)
+	spawn_glb(parent, "res://assets/models/stone_stairs.glb", pos, glb_rot_y, Vector3.ONE)
+	var body := StaticBody3D.new()
+	body.position = pos + ramp_off
+	body.rotation = ramp_rot
+	var col := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = ramp_sz
+	col.shape = box
+	body.add_child(col)
+	parent.add_child(body)
+
+
+static func add_invisible_wall(parent: Node3D, pos: Vector3, sz: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.position = pos
+	var col := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = sz
+	col.shape = box
+	body.add_child(col)
+	parent.add_child(body)
+
+
+static func add_organic_terrain_slab(parent: Node3D, name_str: String, size: Vector3, pos: Vector3, mat: ShaderMaterial, with_col: bool = true) -> Node3D:
+	var root: Node3D = StaticBody3D.new() if with_col else Node3D.new()
+	root.name = name_str
+	root.position = pos
+	var mi := MeshInstance3D.new()
+	var box_mesh := BoxMesh.new()
+	box_mesh.size = size
+	mi.mesh = box_mesh
+	mi.material_override = mat
+	root.add_child(mi)
+	if with_col:
+		var col := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = size
+		col.shape = shape
+		root.add_child(col)
+	parent.add_child(root)
+	return root
+
+
+static func make_terrain_shader_mat(mask_path: String, grass_path: String, dirt_path: String, cobble_path: String, moss_path: String, wmin: Vector2 = Vector2(-180.0, -160.0), wsize: Vector2 = Vector2(360.0, 320.0)) -> ShaderMaterial:
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://shaders/hd2d_terrain.gdshader")
+	sm.set_shader_parameter("tex_grass", load(grass_path))
+	sm.set_shader_parameter("tex_dirt", load(dirt_path))
+	sm.set_shader_parameter("tex_cobble", load(cobble_path))
+	sm.set_shader_parameter("tex_moss", load(moss_path))
+	sm.set_shader_parameter("terrain_mask", load(mask_path))
+	sm.set_shader_parameter("world_min", wmin)
+	sm.set_shader_parameter("world_size", wsize)
+	return sm

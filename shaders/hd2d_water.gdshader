@@ -46,8 +46,9 @@ void fragment() {
 	col = mix(col, vec3(0.76, 0.90, 0.94), foam * 0.65);
 
 	ALBEDO = col;
-	ROUGHNESS = 0.22;
-	METALLIC = 0.08;
-	EMISSION = col * (0.18 + glint * 0.45 + warm_glint * 0.35);
-	ALPHA = 0.93;
+	ROUGHNESS = 0.65;
+	METALLIC = 0.0;
+	SPECULAR = 0.15;
+	EMISSION = col * (0.14 + glint * 0.36 + warm_glint * 0.28);
+	ALPHA = 0.94;
 }

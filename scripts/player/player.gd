@@ -78,6 +78,31 @@ func _ready() -> void:
 	lantern_light.omni_range = 7.5
 	lantern_light.omni_attenuation = 1.6
 	add_child(lantern_light)
+	apply_character(GameManager.selected_protagonist_id)
+
+
+func apply_character(pid: String) -> void:
+	var cd := GameManager.get_character_data(pid)
+	var wpath := str(cd.get("walk_sheet", "res://assets/sprites/lyra_walk.png"))
+	var cpath := str(cd.get("combat_sheet", "res://assets/sprites/lyra_combat.png"))
+	if ResourceLoader.exists(wpath):
+		walk_tex = load(wpath)
+	else:
+		walk_tex = load("res://assets/sprites/lyra_walk.png")
+	if ResourceLoader.exists(cpath):
+		combat_tex = load(cpath)
+	else:
+		combat_tex = load("res://assets/sprites/lyra_combat.png")
+	if sprite:
+		sprite.texture = walk_tex
+		sprite.hframes = 4
+		sprite.vframes = 4
+		sprite.offset = Vector2(-24, 0)
+		sprite.frame = _walk_row * 4
+	if lantern_light and cd.has("lantern_color"):
+		var lc: Array = cd["lantern_color"]
+		if lc.size() >= 3:
+			lantern_light.light_color = Color(float(lc[0]), float(lc[1]), float(lc[2]))
 
 
 func _physics_process(delta: float) -> void:
@@ -98,8 +123,11 @@ func _physics_process(delta: float) -> void:
 		_hit_flash_timer -= delta
 		sprite.modulate = Color(1.8, 0.55, 0.55) if _hit_flash_timer > 0.0 else Color.WHITE
 
-	# Soft lantern flicker
-	lantern_light.light_energy = 1.02 + sin(Time.get_ticks_msec() * 0.008) * 0.14
+	# Soft lantern flicker at night / underground / sanctum ONLY (never blow out faces in daylight!)
+	var dark_zone := GameManager.is_night or GameManager.current_zone == "sewer" or GameManager.current_zone == "sanctum"
+	lantern_light.visible = dark_zone
+	if dark_zone:
+		lantern_light.light_energy = 0.95 + sin(Time.get_ticks_msec() * 0.008) * 0.12
 
 	if GameManager.dialogue_active or GameManager.menu_open:
 		velocity.x = 0.0
@@ -212,15 +240,23 @@ func _apply_gravity_and_move(delta: float) -> void:
 	else:
 		velocity.y = -0.2
 	move_and_slide()
-	# Safety rescue: never let player stay trapped below ground or in river channel
-	if global_position.y < -0.55:
-		if GameManager.current_zone == "village":
-			var safe_z := 6.0 if global_position.z >= 1.5 else -2.8
-			global_position = Vector3(clampf(global_position.x, -78.0, 78.0), 0.35, safe_z)
-		elif GameManager.current_zone == "sewer":
-			global_position = Vector3(-19.5, 0.35, 13.8)
-		else:
-			global_position = Vector3(0.0, 0.35, 6.0)
+	# Safety rescue: never let player stay trapped below ground or in deep water
+	var rescue_y := -3.4 if GameManager.current_zone == "quarry" else -0.55
+	if global_position.y < rescue_y:
+		match GameManager.current_zone:
+			"village":
+				var safe_z := 6.0 if global_position.z >= 1.5 else -2.8
+				global_position = Vector3(clampf(global_position.x, -78.0, 78.0), 0.35, safe_z)
+			"sewer":
+				global_position = Vector3(-19.5, 0.35, 13.8)
+			"port":
+				global_position = Vector3(-6.0, 0.4, -18.0)
+			"quarry":
+				global_position = Vector3(26.0, 0.4, 34.0)
+			"city":
+				global_position = Vector3(-34.0, 0.4, 18.0)
+			_:
+				global_position = Vector3(0.0, 0.35, 6.0)
 		velocity = Vector3.ZERO
 
 
@@ -395,7 +431,7 @@ func _perform_lantern_flare() -> void:
 
 
 func take_damage(amount: int, knockback: Vector3 = Vector3.ZERO) -> void:
-	if _invuln_timer > 0.0 or GameManager.game_over or GameManager.boss_defeated:
+	if _invuln_timer > 0.0 or GameManager.game_over or GameManager.active_ending_id != "":
 		return
 	_invuln_timer = 0.65
 	_hit_flash_timer = 0.22
@@ -425,9 +461,12 @@ func _update_interactables() -> void:
 
 
 func _detect_surface() -> String:
-	# 4-surface footstep system matching the video tutorial (stone / wood / grass / water)
-	if GameManager.current_zone == "sanctum":
-		return "stone"
+	# 4-surface footstep system (stone / wood / grass / water)
+	match GameManager.current_zone:
+		"sanctum", "quarry", "city":
+			return "stone"
+		"port":
+			return "wood" if abs(global_position.z) < 12.0 else "stone"
 	var p := global_position
 	# Wooden dock/mill side near waterwheel
 	if p.x > 6.5 and p.z > -1.0 and p.z < 5.0:

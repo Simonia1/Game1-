@@ -21,6 +21,10 @@ var _travel_note_lbl: Label
 var _tex_map_aldervale: Texture2D
 var _tex_map_sewer: Texture2D
 var _tex_map_province: Texture2D
+var _tex_map_port: Texture2D
+var _tex_map_quarry: Texture2D
+var _tex_map_city: Texture2D
+var _tex_map_sanctum: Texture2D
 
 # [Tab] Party
 var _party_panel: OctopathFrame
@@ -76,6 +80,10 @@ func setup(theme_ref: Theme, font_ref: Font) -> void:
 	_tex_map_aldervale = load("res://assets/ui/map_aldervale.png")
 	_tex_map_sewer = load("res://assets/ui/map_sewer.png")
 	_tex_map_province = load("res://assets/ui/map_province.png")
+	_tex_map_port = load("res://assets/ui/map_greywater_port.png")
+	_tex_map_quarry = load("res://assets/ui/map_white_stone_quarry.png")
+	_tex_map_city = load("res://assets/ui/map_st_thomas_city.png")
+	_tex_map_sanctum = load("res://assets/ui/map_northwood_priory.png")
 	_build_map_overlay()
 	_build_party_overlay()
 	_build_quest_overlay()
@@ -137,7 +145,7 @@ func _build_map_overlay() -> void:
 	_style_lbl(title, 20, Color(0.98, 0.90, 0.66))
 	_map_panel.add_child(title)
 
-	var tabs := ["桤木谷", "地下暗渠", "灰水流域"]
+	var tabs := ["当前区域", "地下暗渠", "灰水流域"]
 	var tab_row := HBoxContainer.new()
 	tab_row.position = Vector2(150, 14)
 	tab_row.add_theme_constant_override("separation", 10)
@@ -224,23 +232,23 @@ func _rebuild_fast_travel_buttons() -> void:
 		c.queue_free()
 
 	var nodes := [
-		{"id": "village", "name": "桤木谷", "zone": "village", "spawn": "default", "ready": true, "note": "已记下石碑路标。"},
-		{"id": "sanctum", "name": "北林古坛", "zone": "sanctum", "spawn": "", "ready": true, "note": "已记下石阶路标。"},
-		{"id": "sewer", "name": "地下暗渠", "zone": "sewer", "spawn": "tavern_cellar", "ready": true, "note": "可经暗窖竖梯直入。"},
-		{"id": "port", "name": "灰水渡口", "zone": "", "spawn": "", "ready": false, "note": "下游船班暂歇。"},
-		{"id": "quarry", "name": "白石矿场", "zone": "", "spawn": "", "ready": false, "note": "矿道驿坪盘查甚严。"},
-		{"id": "city", "name": "圣多马主教城", "zone": "", "spawn": "", "ready": false, "note": "东境官道暂未通车。"},
+		{"id": "village", "name": "桤木谷", "zone": "village", "spawn": "default", "note": "已记下石碑路标。"},
+		{"id": "sewer", "name": "地下暗渠", "zone": "sewer", "spawn": "tavern_cellar", "note": "可经暗窖竖梯直入。"},
+		{"id": "sanctum", "name": "北林古坛", "zone": "sanctum", "spawn": "", "note": "须先从桤木谷北林抵达古坛解锁路标。"},
+		{"id": "port", "name": "灰水渡口", "zone": "port", "spawn": "west_road", "note": "从桤木谷东境官道或码头坐船抵达后解锁。"},
+		{"id": "quarry", "name": "白石矿场", "zone": "quarry", "spawn": "east_gate", "note": "从桤木谷西山矿道抵达后解锁。"},
+		{"id": "city", "name": "圣多马主教城", "zone": "city", "spawn": "west_gate", "note": "从灰水渡口东北海岸石道抵达后解锁。"},
 	]
-	_travel_note_lbl.text = "点击已抵达的路标可快速前往。"
+	_travel_note_lbl.text = "点击已抵达的路标可快速前往，也可步行穿过边境关卡或乘船。"
 	for n in nodes:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(110, 32)
 		b.clip_text = true
-		var unlocked: bool = bool(n["ready"]) and (GameManager.unlocked_waypoints.has(n["id"]) or n["id"] == "village" or n["id"] == "sewer")
+		var unlocked: bool = GameManager.unlocked_waypoints.has(n["id"]) or n["id"] == "village" or n["id"] == "sewer"
 		b.text = n["name"]
 		_style_btn(b, 12)
 		if not unlocked:
-			b.modulate = Color(0.72, 0.70, 0.66, 1.0)
+			b.modulate = Color(0.68, 0.66, 0.62, 1.0)
 		var nd: Dictionary = n
 		var is_ok: bool = unlocked
 		b.pressed.connect(func():
@@ -284,6 +292,82 @@ func draw_map_board(c: Control) -> void:
 	var ink := Color(0.16, 0.11, 0.07, 1.0)
 
 	if _map_tab == 0:
+		var z := GameManager.current_zone
+		if z == "port":
+			if _tex_map_port:
+				c.draw_texture_rect(_tex_map_port, Rect2(Vector2.ZERO, Vector2(w, h)), false)
+			var to_port := func(wx: float, wz: float) -> Vector2:
+				return Vector2(
+					clampf(((wx + 116.0) / 232.0) * (w - 28.0) + 14.0, 14.0, w - 14.0),
+					clampf(((wz + 96.0) / 192.0) * (h - 24.0) + 12.0, 14.0, h - 14.0)
+				)
+			for lb in [
+				["海关大楼", Vector2(-52.0, -34.0)], ["盐仓码头", Vector2(-28.0, -10.0)],
+				["集市广场", Vector2(-6.0, -28.0)], ["科林修灯铺", Vector2(24.0, -36.0)],
+				["木制旋桥", Vector2(0.0, 2.0)], ["走私船坞", Vector2(-28.0, 44.0)],
+				["海岬旧灯塔", Vector2(66.0, 34.0)], ["西去桤木谷", Vector2(-92.0, -22.0)],
+				["东北往主教城", Vector2(82.0, -56.0)],
+			]:
+				_draw_map_label(c, to_port.call(lb[1].x, lb[1].y) + Vector2(-24, 4), lb[0], 11)
+			if player_ref and is_instance_valid(player_ref):
+				var pp: Vector2 = to_port.call(player_ref.global_position.x, player_ref.global_position.z)
+				c.draw_rect(Rect2(pp - Vector2(6, 6), Vector2(12, 12)), ink, true)
+				c.draw_rect(Rect2(pp - Vector2(4, 4), Vector2(8, 8)), Color(0.88, 0.20, 0.18), true)
+			return
+		elif z == "quarry":
+			if _tex_map_quarry:
+				c.draw_texture_rect(_tex_map_quarry, Rect2(Vector2.ZERO, Vector2(w, h)), false)
+			var to_q := func(wx: float, wz: float) -> Vector2:
+				return Vector2(
+					clampf(((wx + 112.0) / 224.0) * (w - 28.0) + 14.0, 14.0, w - 14.0),
+					clampf(((wz + 94.0) / 188.0) * (h - 24.0) + 12.0, 14.0, h - 14.0)
+				)
+			for lb in [
+				["露天阶梯矿坑", Vector2(-42.0, -12.0)], ["封死旧晶窟", Vector2(6.0, -20.0)],
+				["山后封闭沉降池", Vector2(44.0, -56.0)], ["抽水泵房", Vector2(12.0, 6.0)],
+				["矿工木屋与工具窑", Vector2(-26.0, 36.0)], ["监工哨所", Vector2(4.0, 44.0)],
+				["老奥林工棚", Vector2(34.0, 44.0)], ["采石铁链关隘", Vector2(62.0, 26.0)],
+				["东往桤木谷", Vector2(88.0, 26.0)],
+			]:
+				_draw_map_label(c, to_q.call(lb[1].x, lb[1].y) + Vector2(-26, 4), lb[0], 11)
+			if player_ref and is_instance_valid(player_ref):
+				var pp: Vector2 = to_q.call(player_ref.global_position.x, player_ref.global_position.z)
+				c.draw_rect(Rect2(pp - Vector2(6, 6), Vector2(12, 12)), ink, true)
+				c.draw_rect(Rect2(pp - Vector2(4, 4), Vector2(8, 8)), Color(0.88, 0.20, 0.18), true)
+			return
+		elif z == "city":
+			if _tex_map_city:
+				c.draw_texture_rect(_tex_map_city, Rect2(Vector2.ZERO, Vector2(w, h)), false)
+			var to_c := func(wx: float, wz: float) -> Vector2:
+				return Vector2(
+					clampf(((wx + 124.0) / 248.0) * (w - 28.0) + 14.0, 14.0, w - 14.0),
+					clampf(((wz + 102.0) / 204.0) * (h - 24.0) + 12.0, 14.0, h - 14.0)
+				)
+			for lb in [
+				["朝圣者车马驿", Vector2(-92.0, 18.0)], ["西城门盘查口", Vector2(-58.0, 18.0)],
+				["下城商会集市", Vector2(-28.0, 24.0)], ["城西孤儿院", Vector2(-28.0, -14.0)],
+				["审计署档案库", Vector2(4.0, -24.0)], ["审讯团兵营", Vector2(22.0, -34.0)],
+				["海崖水门暗道", Vector2(28.0, 46.0)], ["圣多马大教堂", Vector2(62.0, -18.0)],
+				["财务侧翼官邸", Vector2(68.0, 14.0)],
+			]:
+				_draw_map_label(c, to_c.call(lb[1].x, lb[1].y) + Vector2(-26, 4), lb[0], 11)
+			if player_ref and is_instance_valid(player_ref):
+				var pp: Vector2 = to_c.call(player_ref.global_position.x, player_ref.global_position.z)
+				c.draw_rect(Rect2(pp - Vector2(6, 6), Vector2(12, 12)), ink, true)
+				c.draw_rect(Rect2(pp - Vector2(4, 4), Vector2(8, 8)), Color(0.88, 0.20, 0.18), true)
+			return
+		elif z == "sanctum":
+			if _tex_map_sanctum:
+				c.draw_texture_rect(_tex_map_sanctum, Rect2(Vector2.ZERO, Vector2(w, h)), false)
+			_draw_map_label(c, Vector2(w * 0.44, h * 0.36), "北林古坛", 13)
+			_draw_map_label(c, Vector2(w * 0.44, h * 0.78), "南返桤木谷", 12)
+			if player_ref and is_instance_valid(player_ref):
+				var px := clampf(((player_ref.global_position.x + 22.0) / 44.0) * (w * 0.5) + w * 0.25, 20.0, w - 20.0)
+				var py := clampf(((player_ref.global_position.z + 22.0) / 44.0) * (h * 0.5) + h * 0.25, 20.0, h - 20.0)
+				c.draw_rect(Rect2(Vector2(px - 6, py - 6), Vector2(12, 12)), ink, true)
+				c.draw_rect(Rect2(Vector2(px - 4, py - 4), Vector2(8, 8)), Color(0.88, 0.20, 0.18), true)
+			return
+
 		if _tex_map_aldervale:
 			c.draw_texture_rect(_tex_map_aldervale, Rect2(Vector2.ZERO, Vector2(w, h)), false)
 		# Exact 1:1 coordinate parity with our expanded 216m x 180m 3-tier Aldervale!
@@ -393,11 +477,11 @@ func draw_map_board(c: Control) -> void:
 			_draw_map_label(c, gl[1], gl[0], 11)
 
 		var regions := [
-			["白石矿场", Vector2(106, 188), false, false, Vector2(-24, -16)],
+			["白石矿场", Vector2(106, 188), GameManager.unlocked_waypoints.has("quarry"), GameManager.current_zone == "quarry", Vector2(-24, -16)],
 			["桤木谷", Vector2(322, 226), true, GameManager.current_zone == "village", Vector2(-20, 24)],
 			["北林旧修道院", Vector2(370, 104), GameManager.unlocked_waypoints.has("sanctum"), GameManager.current_zone == "sanctum", Vector2(-36, 26)],
-			["灰水渡口", Vector2(465, 258), false, false, Vector2(-24, 26)],
-			["圣多马主教城", Vector2(564, 118), false, false, Vector2(-38, 32)],
+			["灰水渡口", Vector2(465, 258), GameManager.unlocked_waypoints.has("port"), GameManager.current_zone == "port", Vector2(-24, 26)],
+			["圣多马主教城", Vector2(564, 118), GameManager.unlocked_waypoints.has("city"), GameManager.current_zone == "city", Vector2(-38, 32)],
 		]
 		for rg in regions:
 			var pt: Vector2 = rg[1]
@@ -858,17 +942,31 @@ func _build_pause_overlay() -> void:
 	var on_return_title := func():
 		close_all()
 		GameManager.return_to_title_requested.emit()
+	var on_save := func():
+		var ppos := player_ref.global_position if (player_ref and is_instance_valid(player_ref)) else Vector3.ZERO
+		GameManager.save_game(ppos)
+	var on_load := func():
+		if GameManager.has_save_file():
+			close_all()
+			GameManager.load_save_requested.emit()
+		else:
+			GameManager.toast_requested.emit("尚未找到存档。")
 	var items := [
 		["继续旅途", func(): close_all()],
+		["保存进度  [F5]", on_save],
+		["读取进度  [F9]", on_load],
 		["游戏设置", func(): open_settings(true)],
-		["保存进度", func(): GameManager.toast_requested.emit("存档功能将在后续版本开放。")],
 		["返回主菜单", on_return_title],
 		["退出游戏", func(): get_tree().quit()],
 	]
+	_pause_panel.offset_top = -222
+	_pause_panel.offset_bottom = 222
+	vbox.size = Vector2(288, 344)
+	vbox.add_theme_constant_override("separation", 9)
 	for it in items:
 		var b := Button.new()
 		b.text = it[0]
-		b.custom_minimum_size = Vector2(288, 44)
+		b.custom_minimum_size = Vector2(288, 42)
 		_style_btn(b, 15)
 		var cb: Callable = it[1]
 		b.pressed.connect(func():
@@ -906,19 +1004,23 @@ func _build_settings_overlay() -> void:
 
 	_bgm_val_lbl = _add_setting_row(vbox, "背景音乐", func(delta_step: int):
 		AudioManager.set_bgm_volume(AudioManager.bgm_volume + float(delta_step) * 0.1)
+		GameManager.save_settings()
 		_refresh_settings_ui()
 	)
 	_sfx_val_lbl = _add_setting_row(vbox, "音效音量", func(delta_step: int):
 		AudioManager.set_sfx_volume(AudioManager.sfx_volume + float(delta_step) * 0.1)
+		GameManager.save_settings()
 		_refresh_settings_ui()
 	)
 	_cam_val_lbl = _add_setting_row(vbox, "视角高度", func(delta_step: int):
 		GameManager.camera_height_preset = (GameManager.camera_height_preset + delta_step + 3) % 3
+		GameManager.save_settings()
 		GameManager.settings_changed.emit()
 		_refresh_settings_ui()
 	)
 	_hints_val_lbl = _add_setting_row(vbox, "按键提示", func(_delta_step: int):
 		GameManager.show_key_hints = not GameManager.show_key_hints
+		GameManager.save_settings()
 		GameManager.settings_changed.emit()
 		_refresh_settings_ui()
 	)

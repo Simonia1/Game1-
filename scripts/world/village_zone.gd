@@ -216,6 +216,11 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 		[Vector3(-44.0, 0.0, 36.5), 40.0],
 	]:
 		HD2DSceneHelper.spawn_glb(self, "res://assets/models/pilgrim_tent.glb", tp[0], tp[1], Vector3.ONE, Vector3(3.0, 2.0, 2.4))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/camp_firepit.glb", Vector3(-31.0, 0.04, 36.0), 0.0, Vector3.ONE)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/cargo_crates.glb", Vector3(-52.0, 0.04, 9.2), 18.0, Vector3.ONE)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/cargo_crates.glb", Vector3(24.5, 0.04, 15.8), -22.0, Vector3.ONE)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/cargo_crates.glb", Vector3(-8.5, 0.04, 16.5), 32.0, Vector3.ONE)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/camp_firepit.glb", Vector3(64.0, 0.04, -5.0), 0.0, Vector3.ONE)
 	_add_flicker_light(Vector3(-31.0, 1.8, 36.0), Color(1.0, 0.62, 0.26), 3.4, 12.0)
 
 	# District 6: Dense East Waterwheel Mill Yard & Granary Alley
@@ -292,8 +297,8 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 	_spawn_custom(Vector3(-3.2, 0.08, 7.6), "桤木谷石碑路标", "查看石碑路标", _on_waypost, Color(0.45, 0.88, 1.0))
 	_spawn_custom(Vector3(3.4, 0.08, 9.2), "镇公所木牌布告", "阅读木牌布告", _on_notice_board, Color(0.96, 0.84, 0.48))
 	_spawn_custom(Vector3(-26.8, 1.48, 15.8), "橡木桶酒馆客房", "在酒馆歇息", _on_tavern_rest, Color(1.0, 0.78, 0.42))
-	_spawn_custom(Vector3(-91.5, 0.08, 11.2), "西山矿道铁链关卡", "查看西山矿道", _on_west_border, Color(0.86, 0.80, 0.64))
-	_spawn_custom(Vector3(91.5, 0.08, 11.5), "东境官道木栅关卡", "查看东境官道", _on_east_border, Color(0.86, 0.80, 0.64))
+	_spawn_custom(Vector3(-91.5, 0.08, 11.2), "西山矿道铁链关卡", "沿西山矿道前往 白石矿场", _on_west_border, Color(0.95, 0.84, 0.50))
+	_spawn_custom(Vector3(91.5, 0.08, 11.5), "东境官道木栅关卡", "沿东境官道前往 灰水渡口", _on_east_border, Color(0.95, 0.84, 0.50))
 	_spawn_custom(Vector3(85.5, 0.08, 6.2), "百年石砌拦水大闸", "查看拦水大闸", _on_sluice_dam_inspect, Color(0.55, 0.88, 0.96))
 
 	# 6 Hidden Exploration Loot Chests rewarding verticality & back-alley exploration!
@@ -529,18 +534,21 @@ func _spawn_dynamic_npcs() -> void:
 
 
 func _on_west_border() -> void:
-	GameManager.start_dialogue("西山矿道界碑", ["通往上游白石矿场的骡车道。近来关隘拉了铁链，闲车一律不准上山。"])
+	GameManager.travel_to("quarry", "east_gate")
 
 
 func _on_east_border() -> void:
-	GameManager.start_dialogue("东境官道木栅关卡", ["沿灰水河东下可抵灰水渡口与圣多马主教城。河道起雾，顺水货船暂歇。"])
+	GameManager.travel_to("port", "west_road")
 
 
 func _on_sluice_dam_inspect() -> void:
 	GameManager.record_clue("sluice_dam_silt", "东侧石砌大闸的灰白沉砂")
-	GameManager.start_dialogue("百年石砌拦水大闸", [
+	var lines: Array[String] = [
 		"这座两百年前修的石闸挡住了大半河沙。闸门北侧的滞水湾底下沉积着厚厚一层细白矿泥，翻过闸顶流往东边灰水渡口的表层水反而清亮得多。"
-	])
+	]
+	if GameManager.world_stage >= 3:
+		lines.append("（闸墩石缝里刚被人凿出几个新孔，塞着油布包——看来范伦丁真打算在冬至夜炸毁大闸淹镇毁证！）")
+	GameManager.start_dialogue("百年石砌拦水大闸", lines)
 
 
 func _on_waypost() -> void:
@@ -732,6 +740,17 @@ func _on_martha_talk() -> void:
 				"查清真相或可换得玛莎信任")
 			GameManager.start_dialogue("老板娘玛莎", ["格雷格总拿我丈夫走私盐淹死的事压我……可我男人水性好得很，哪能平白淹死在浅湾里？你要是下灰水渡口，帮我留意一下盐仓五年前的运单。"])
 		m_opts.append({"label": "打听她亡夫五年前沉船的旧事", "callback": cb_husb})
+	if GameManager.world_flags.get("martha_husband_solved", false) and not GameManager.world_flags.get("martha_reward_given", false):
+		var cb_deliver := func():
+			GameManager.world_flags["martha_reward_given"] = true
+			GameManager.world_flags["martha_ally"] = true
+			GameManager.add_silver(40)
+			GameManager.add_item("lime_tonic", 2)
+			GameManager.start_dialogue("老板娘玛莎", [
+				"（她死死攥着灰水渡口盐仓旧货单的抄本，眼圈瞬间红了）我就知道我男人不是走私盐的贼……是格雷格那个畜生买凶沉的船！",
+				"这四十枚银币和两包清毒散你收着。从今晚起，酒馆后屋随时替你藏人——托比那孩子我也照看稳妥了，冬至公审我第一个出面指认格雷格！"
+			])
+		m_opts.insert(0, {"label": "把渡口盐仓五年前真实货单交给玛莎", "callback": cb_deliver})
 	m_opts.append({"label": "先聊到这儿", "callback": Callable()})
 	GameManager.start_dialogue_with_choices("老板娘玛莎", m_lines, m_opts)
 
@@ -796,7 +815,15 @@ func _on_keller_talk() -> void:
 		var k_lines: Array[String] = [
 			"（他压低帽檐，粗布围住下半张脸，左手腕紧紧缠着几圈厚麻布，嗓音像砂纸一样哑）夜里别举着明火往北林深处凑，那些穿旧甲的家伙只追热气。"
 		]
-		if not GameManager.world_flags.get("keller_salve_given", false):
+		if GameManager.clues_found.has("ossuary_wall") and not GameManager.world_flags.get("keller_revealed", false):
+			GameManager.world_flags["keller_revealed"] = true
+			GameManager.record_clue("roland_identity", "凯勒即失踪三年的护矿兵罗兰")
+			k_lines = [
+				"（见你拿出地下砖墙里抄录的六名护矿兵编号，他沉默了许久，缓缓扯下粗布巾露出一道炭灰烫伤的旧疤）",
+				"……三年前被押进乱葬坑的是七个人。老产婆阿格尼丝把我从灰土里刨出来时，嗓子和脸都毁了。我怕连累渡口那丫头，才一直躲在林子里没敢认她。",
+				"两周前塞进马提亚司铎邮袋里的矿粉和调防回执，是我请阿格尼丝帮着夹进去的。把那六个弟兄的编号带回灰水渡口交给遗属吧。"
+			]
+		elif not GameManager.world_flags.get("keller_salve_given", false):
 			GameManager.world_flags["keller_salve_given"] = true
 			GameManager.add_item("herb_salve", 1)
 			if pid == "lyra" or GameManager.is_member_in_party("lyra"):
@@ -811,6 +838,27 @@ func _on_keller_talk() -> void:
 
 
 func _on_baldo_talk() -> void:
+	GameManager.start_quest_by_id("priory_cellar", false)
+	var can_persuade := GameManager.clues_found.has("silver_cup") or GameManager.selected_protagonist_id == "ada" or GameManager.is_member_in_party("ada") or GameManager.selected_protagonist_id == "lyra"
+	if not GameManager.shortcuts_unlocked.has("sewer_cellar_gate") and can_persuade:
+		var cb_persuade := func():
+			GameManager.shortcuts_unlocked["sewer_cellar_gate"] = true
+			GameManager.shortcuts_unlocked["priory_front_gate"] = true
+			if GameManager.selected_protagonist_id == "lyra" and not GameManager.world_flags.get("baldo_debt_paid", false):
+				GameManager.world_flags["baldo_debt_paid"] = true
+				GameManager.add_silver(60)
+				GameManager.update_quest("pov_lyra", "巴尔多院长结清了 60 枚硝油银币欠账并交出酒窖钥匙，但酒窖后墙的秘密已藏不住了。", "")
+			GameManager.update_quest("priory_cellar", "说服巴尔多院长交出修道院正门与地下酒窖铁栅门钥匙。", "")
+			GameManager.start_dialogue("巴尔多院长", [
+				"……罢了，事到如今我也瞒不住了。铁栅门钥匙你拿去，酒窖里马提亚司铎遇害的现场我一根指头没动过。若能洗脱我杀害钦差的冤枉，就算把我假神迹的丑事抖出去我也认了！"
+			])
+		GameManager.start_dialogue_with_choices("巴尔多院长", [
+			"马提亚司铎生前查账查得太细，偏偏死在我院里的酒窖，我真是百口莫辩！地窖砖墙后头这几天又在刮砖头了……"
+		], [
+			{"label": "摊牌稳住巴尔多，和平索要修道院与酒窖钥匙", "callback": cb_persuade},
+			{"label": "先不惊动他", "callback": Callable()}
+		])
+		return
 	if _is_night:
 		GameManager.start_dialogue("巴尔多院长", [
 			"你听见没？地窖砖墙后头又在刮砖头了……老奥林拿木楔顶根本撑不了几天。",
@@ -818,8 +866,7 @@ func _on_baldo_talk() -> void:
 		])
 	else:
 		GameManager.start_dialogue("巴尔多院长", [
-			"马提亚司铎生前查账查得太细，偏偏死在我院里的酒窖，我真是百口莫辩。",
-			"修道院正面铁栅门我让人锁上了，你能绕到后崖上来倒真有本事。"
+			"酒窖与正门铁栅我已经放开了。真凶绝不是我，马提亚绝不是喝假酒撞死的！"
 		])
 
 
@@ -847,16 +894,11 @@ func _on_agnes_talk() -> void:
 
 
 func _on_roderick_talk() -> void:
-	if _is_night:
-		GameManager.start_dialogue("船老大罗德", [
-			"夜里河雾正好遮眼。站在码头边按 [E]，三篙就能撑你去北岸乱石滩，顺着石阶还能爬上西北高地那座旧瞭望塔。",
-			"格雷格那家伙今晚出高价想买夜船逃去灰水渡口，你俩要算账自己算，别把血溅我船板上。"
-		])
-	else:
-		GameManager.start_dialogue("船老大罗德", [
-			"要过河？站在码头边上按 [E] 就行。跑船的只认银币，不认人。",
-			"想看镇上谁半夜鬼鬼祟祟想跑路，去酒馆睡到天黑再来码头蹲着准没错。"
-		])
+	var intro := "夜里河雾正好遮眼。格雷格今晚出高价想买夜船逃去灰水渡口，你俩要算账自己算，别把血溅我船板上。" if _is_night else "要过河去北岸？站在码头边上按 [E] 就行。要是打算顺流南下回灰水渡口，我随时能起锚。"
+	GameManager.start_dialogue_with_choices("船老大罗德", [intro], [
+		{"label": "乘平底船顺流前往 灰水渡口码头", "callback": func(): GameManager.travel_to("port", "pier")},
+		{"label": "先留在桤木谷", "callback": Callable()}
+	])
 
 
 func _add_organic_ground_bank(name_str: String, size: Vector3, pos: Vector3, mat: ShaderMaterial) -> void:
