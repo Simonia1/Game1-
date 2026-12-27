@@ -46,6 +46,10 @@ var _boss_bar_fill: TextureRect
 
 # Dialogue Window & Interactive Choice Stack
 var _dlg_root: Control
+var _dlg_portrait_box: OctopathFrame
+var _dlg_portrait: TextureRect
+var _dlg_body: OctopathFrame
+var _dlg_name_tab: OctopathFrame
 var _dlg_speaker: Label
 var _dlg_text: Label
 var _dlg_cursor: TextureRect
@@ -200,7 +204,7 @@ func _build_ui() -> void:
 
 	_status_portrait = TextureRect.new()
 	_status_portrait.texture = load("res://assets/sprites/lyra_portrait.png")
-	_status_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_status_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_status_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_status_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_status_portrait.position = Vector2(8, 8)
@@ -468,57 +472,72 @@ func _build_ui() -> void:
 	boss_trough.add_child(_boss_bar_fill)
 
 	# =========================================================================
-	# 6. 100% OPAQUE RPG DIALOGUE WINDOW & BRANCHING CHOICE STACK
+	# 6. 100% OPAQUE RPG DIALOGUE WINDOW + ILLUSTRATED BUST PORTRAIT & CHOICES
 	# =========================================================================
 	_dlg_root = Control.new()
 	_dlg_root.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_dlg_root.offset_left = -350
-	_dlg_root.offset_right = 350
-	_dlg_root.offset_top = -182
-	_dlg_root.offset_bottom = -22
+	_dlg_root.offset_left = -436
+	_dlg_root.offset_right = 436
+	_dlg_root.offset_top = -208
+	_dlg_root.offset_bottom = -20
 	_dlg_root.visible = false
 	root.add_child(_dlg_root)
 
-	var dlg_body := OctopathFrame.new()
-	dlg_body.variant = OctopathFrame.Variant.BRASS
-	dlg_body.position = Vector2(0, 30)
-	dlg_body.size = Vector2(700, 126)
-	_dlg_root.add_child(dlg_body)
+	# Large Fine Illustrated Character Bust Portrait standing beside the dialogue box!
+	_dlg_portrait_box = OctopathFrame.new()
+	_dlg_portrait_box.variant = OctopathFrame.Variant.PORTRAIT
+	_dlg_portrait_box.position = Vector2(0, 4)
+	_dlg_portrait_box.size = Vector2(180, 180)
+	_dlg_root.add_child(_dlg_portrait_box)
 
-	var name_tab := OctopathFrame.new()
-	name_tab.variant = OctopathFrame.Variant.PARCHMENT
-	name_tab.position = Vector2(20, 0)
-	name_tab.size = Vector2(200, 38)
-	_dlg_root.add_child(name_tab)
+	_dlg_portrait = TextureRect.new()
+	_dlg_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_dlg_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_dlg_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_dlg_portrait.position = Vector2(10, 10)
+	_dlg_portrait.size = Vector2(160, 160)
+	_dlg_portrait_box.add_child(_dlg_portrait)
+
+	_dlg_body = OctopathFrame.new()
+	_dlg_body.variant = OctopathFrame.Variant.BRASS
+	_dlg_body.position = Vector2(188, 52)
+	_dlg_body.size = Vector2(684, 132)
+	_dlg_root.add_child(_dlg_body)
+
+	_dlg_name_tab = OctopathFrame.new()
+	_dlg_name_tab.variant = OctopathFrame.Variant.PARCHMENT
+	_dlg_name_tab.position = Vector2(206, 20)
+	_dlg_name_tab.size = Vector2(210, 38)
+	_dlg_root.add_child(_dlg_name_tab)
 
 	_dlg_speaker = Label.new()
 	_dlg_speaker.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_dlg_speaker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_dlg_speaker.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_style_pixel_label(_dlg_speaker, 15, Color(0.18, 0.13, 0.08), Color(0.94, 0.88, 0.72, 0.75))
-	name_tab.add_child(_dlg_speaker)
+	_dlg_name_tab.add_child(_dlg_speaker)
 
 	_dlg_text = Label.new()
-	_dlg_text.position = Vector2(28, 22)
-	_dlg_text.size = Vector2(644, 78)
+	_dlg_text.position = Vector2(26, 20)
+	_dlg_text.size = Vector2(632, 82)
 	_dlg_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_style_pixel_label(_dlg_text, 16, Color(0.96, 0.94, 0.88))
-	dlg_body.add_child(_dlg_text)
+	_dlg_body.add_child(_dlg_text)
 
 	_dlg_hint = Label.new()
 	_dlg_hint.text = "空格 继续"
-	_dlg_hint.position = Vector2(540, 88)
+	_dlg_hint.position = Vector2(526, 94)
 	_dlg_hint.size = Vector2(110, 20)
 	_dlg_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_style_pixel_label(_dlg_hint, 12, Color(0.88, 0.78, 0.56))
-	dlg_body.add_child(_dlg_hint)
+	_dlg_body.add_child(_dlg_hint)
 
 	_dlg_cursor = TextureRect.new()
 	_dlg_cursor.texture = load("res://assets/ui/icon_cursor.png")
 	_dlg_cursor.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_dlg_cursor.position = Vector2(656, 92)
+	_dlg_cursor.position = Vector2(642, 98)
 	_dlg_cursor.size = Vector2(22, 14)
-	dlg_body.add_child(_dlg_cursor)
+	_dlg_body.add_child(_dlg_cursor)
 
 	# Interactive Choice Stack (opens cleanly above dialogue window)
 	_choice_frame = OctopathFrame.new()
@@ -754,7 +773,7 @@ func _build_title_and_pov_selector(root: Control) -> void:
 
 		var img := TextureRect.new()
 		img.texture = load(m["portrait"])
-		img.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		img.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		img.custom_minimum_size = Vector2(56, 56)
@@ -782,7 +801,7 @@ func _build_title_and_pov_selector(root: Control) -> void:
 	det.add_child(pframe)
 
 	_pov_detail_portrait = TextureRect.new()
-	_pov_detail_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_pov_detail_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_pov_detail_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_pov_detail_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_pov_detail_portrait.position = Vector2(10, 10)
@@ -950,6 +969,63 @@ func _on_boss_status(active: bool, bname: String, hp: float, max_hp: float, phas
 		_boss_bar_fill.texture = _tex_boss_p1 if phase == 1 else _tex_boss_p2
 
 
+func _resolve_speaker_portrait(speaker: String) -> String:
+	if "莱拉" in speaker:
+		return "res://assets/portraits/lyra.png"
+	if "艾达" in speaker:
+		return "res://assets/portraits/ada.png"
+	if "维尔" in speaker:
+		return "res://assets/portraits/vael.png"
+	if "奥林" in speaker:
+		return "res://assets/portraits/orin.png"
+	if "玛莎" in speaker:
+		return "res://assets/portraits/martha.png"
+	if "格雷格" in speaker:
+		return "res://assets/portraits/greg.png"
+	if "巴尔多" in speaker:
+		return "res://assets/portraits/baldo.png"
+	if "马尔科" in speaker:
+		return "res://assets/portraits/marco.png"
+	if "阿格尼丝" in speaker:
+		return "res://assets/portraits/agnes.png"
+	if "罗德" in speaker:
+		return "res://assets/portraits/roderick.png"
+	if "托比" in speaker:
+		return "res://assets/portraits/toby.png"
+	if "凯勒" in speaker or "罗兰" in speaker:
+		return "res://assets/portraits/keller.png"
+	if "尤里" in speaker:
+		return "res://assets/portraits/yuri.png"
+	if "巴克" in speaker:
+		return "res://assets/portraits/buck.png"
+	if "霍克" in speaker:
+		return "res://assets/portraits/hawk.png"
+	if "小雀" in speaker:
+		return "res://assets/portraits/sparrow.png"
+	return ""
+
+
+func _apply_dialogue_portrait(speaker: String) -> void:
+	var ppath := _resolve_speaker_portrait(speaker)
+	if ppath != "" and ResourceLoader.exists(ppath):
+		_dlg_portrait.texture = load(ppath)
+		_dlg_portrait_box.visible = true
+		_dlg_body.position = Vector2(188, 52)
+		_dlg_body.size = Vector2(684, 132)
+		_dlg_name_tab.position = Vector2(206, 20)
+		_dlg_text.size = Vector2(632, 82)
+		_dlg_hint.position = Vector2(526, 94)
+		_dlg_cursor.position = Vector2(642, 98)
+	else:
+		_dlg_portrait_box.visible = false
+		_dlg_body.position = Vector2(86, 52)
+		_dlg_body.size = Vector2(700, 132)
+		_dlg_name_tab.position = Vector2(106, 20)
+		_dlg_text.size = Vector2(648, 82)
+		_dlg_hint.position = Vector2(540, 94)
+		_dlg_cursor.position = Vector2(656, 98)
+
+
 func _on_dialogue_started(speaker: String, lines: Array) -> void:
 	_pending_choices = []
 	_choices_showing = false
@@ -958,8 +1034,11 @@ func _on_dialogue_started(speaker: String, lines: Array) -> void:
 	_dlg_index = 0
 	_dlg_opened_msec = Time.get_ticks_msec()
 	_dlg_speaker.text = speaker
+	_apply_dialogue_portrait(speaker)
 	_dlg_text.text = str(_dlg_lines[0]) if _dlg_lines.size() > 0 else ""
 	_dlg_hint.text = "空格 关闭" if _dlg_lines.size() <= 1 else "空格 继续"
+	if _keys_row:
+		_keys_row.visible = false
 	_dlg_root.visible = true
 
 
@@ -971,7 +1050,10 @@ func _on_dialogue_choices_started(speaker: String, lines: Array, choices: Array)
 	_dlg_index = 0
 	_dlg_opened_msec = Time.get_ticks_msec()
 	_dlg_speaker.text = speaker
+	_apply_dialogue_portrait(speaker)
 	_dlg_text.text = str(_dlg_lines[0]) if _dlg_lines.size() > 0 else ""
+	if _keys_row:
+		_keys_row.visible = false
 	_dlg_root.visible = true
 	if _dlg_lines.size() <= 1:
 		_show_choice_panel()
@@ -1018,6 +1100,8 @@ func _select_choice(cb: Callable) -> void:
 	_choice_frame.visible = false
 	_pending_choices = []
 	_dlg_root.visible = false
+	if _keys_row:
+		_keys_row.visible = GameManager.show_key_hints
 	GameManager.end_dialogue()
 	if cb.is_valid():
 		cb.call()
@@ -1028,6 +1112,8 @@ func _close_dialogue() -> void:
 	_choice_frame.visible = false
 	_pending_choices = []
 	_dlg_root.visible = false
+	if _keys_row:
+		_keys_row.visible = GameManager.show_key_hints
 	GameManager.end_dialogue()
 
 

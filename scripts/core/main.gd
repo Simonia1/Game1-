@@ -97,6 +97,14 @@ func _ready() -> void:
 			_hud._menus.open_party()
 		elif start_menu == "pause":
 			_hud._menus.open_pause()
+		elif start_menu == "dialogue":
+			GameManager.start_dialogue("卫兵维尔", [
+				"站住。副执事马尔科交代过，眼下冬至大审将近，生面孔过石桥一律盘查登记。要么按老规矩意思一下，要么乖乖回南岸呆着。"
+			])
+		elif start_menu == "dialogue_ada":
+			GameManager.start_dialogue("文书艾达", [
+				"我奉圣多马审计署公文来查马提亚司铎失联一案。你要是手里有修道院或酒馆的实情，不妨摊开来说。"
+			])
 		_capture_and_quit(screenshot_path)
 		return
 

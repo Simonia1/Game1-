@@ -461,7 +461,7 @@ func _build_party_overlay() -> void:
 	mid.add_child(pbox)
 
 	_detail_portrait = TextureRect.new()
-	_detail_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_detail_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_detail_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_detail_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_detail_portrait.position = Vector2(10, 10)
