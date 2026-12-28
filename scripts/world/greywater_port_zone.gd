@@ -93,10 +93,12 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "w
 	# =========================================================================
 	# 2. DISTINCTIVE COASTAL HARBOR ARCHITECTURE (DENSE HANSEATIC PORT STREETSCAPE!)
 	# =========================================================================
-	# District 1: Bustling West River Gate Entry Avenue (replaces empty grass plain around spawn!)
+	# District 1: Bustling West River Gate Entry Avenue (tall rowhouses on NORTH, open waterfront parapet & crates on SOUTH so Octopath camera sees clearly!)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_rowhouse_block.glb", Vector3(-78.0, 0.0, -32.5), 0.0, Vector3(0.96, 0.96, 0.96), Vector3(14.8, 7.5, 5.2))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/salt_warehouse.glb", Vector3(-82.0, 0.0, -11.5), 180.0, Vector3(0.90, 0.90, 0.90), Vector3(9.8, 5.0, 5.4))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_plaza_monument.glb", Vector3(-70.5, 0.04, -15.5), 0.0, Vector3(0.88, 0.88, 0.88), Vector3(3.2, 4.8, 3.2))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/salt_warehouse.glb", Vector3(-92.0, 0.0, -34.0), 14.0, Vector3(0.88, 0.88, 0.88), Vector3(9.4, 5.0, 5.2))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_terrace_balustrade.glb", Vector3(-84.0, 0.0, -9.5), 0.0, Vector3.ONE)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_terrace_balustrade.glb", Vector3(-76.0, 0.0, -9.5), 0.0, Vector3.ONE)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_plaza_monument.glb", Vector3(-69.5, 0.04, -14.5), 0.0, Vector3(0.86, 0.86, 0.86), Vector3(3.2, 4.8, 3.2))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stall_fish_port.glb", Vector3(-69.0, 0.04, -27.5), 14.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/market_stall.glb", Vector3(-85.0, 0.04, -26.5), -16.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/cargo_crates.glb", Vector3(-74.5, 0.04, -12.5), 20.0, Vector3.ONE)
@@ -194,6 +196,11 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "w
 	if not _is_night:
 		HD2DSceneHelper.add_sunbeam_shaft(self, Vector3(14.5, 0.0, -11.5), 14.0, 3.0)
 		HD2DSceneHelper.add_sunbeam_shaft(self, Vector3(-6.0, 0.0, -25.0), 14.0, 3.2)
+		HD2DSceneHelper.add_sunbeam_shaft(self, Vector3(-76.0, 0.0, -22.0), 14.0, 3.0)
+	# Octopath Traveler II Canalbrine-style overhead festoon lantern strings across Port Avenue & Market!
+	HD2DSceneHelper.add_lantern_string(self, Vector3(-84.0, 4.6, -29.0), Vector3(-68.0, 4.8, -22.0), 7, 0.95)
+	HD2DSceneHelper.add_lantern_string(self, Vector3(-14.0, 4.8, -32.0), Vector3(2.0, 4.8, -26.0), 7, 1.0)
+	HD2DSceneHelper.add_lantern_string(self, Vector3(16.0, 4.8, -36.0), Vector3(32.0, 4.8, -32.0), 6, 0.95)
 
 	# =========================================================================
 	# 3. INTERACTABLES, PHYSICAL EXITS, CANONICAL PORT NPCS & QUESTS

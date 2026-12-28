@@ -86,11 +86,12 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "w
 		_west_gate_blocker.add_child(wc)
 		add_child(_west_gate_blocker)
 
-	# District 1: Outside West Gate — Dense Pilgrim Suburb Street, Coach Post Inn & Market Square!
+	# District 1: Outside West Gate — Dense Pilgrim Suburb Street (tall rowhouses on NORTH, low plaza/stalls on SOUTH so Octopath camera stays 100% clear!)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_tavern.glb", Vector3(-86.0, 0.0, 8.0), 10.0, Vector3(1.04, 1.04, 1.04), Vector3(6.6, 5.4, 4.8))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_rowhouse_block.glb", Vector3(-70.0, 0.0, 6.5), 0.0, Vector3(0.96, 0.96, 0.96), Vector3(14.8, 7.5, 5.2))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_rowhouse_block.glb", Vector3(-82.0, 0.0, 32.0), 180.0, Vector3(0.94, 0.94, 0.94), Vector3(14.4, 7.2, 5.0))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_plaza_monument.glb", Vector3(-70.0, 0.04, 26.0), 0.0, Vector3(0.90, 0.90, 0.90), Vector3(3.4, 5.0, 3.4))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_terrace_balustrade.glb", Vector3(-84.0, 0.0, 27.5), 0.0, Vector3.ONE)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_terrace_balustrade.glb", Vector3(-76.0, 0.0, 27.5), 0.0, Vector3.ONE)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_plaza_monument.glb", Vector3(-68.0, 0.04, 27.0), 0.0, Vector3(0.88, 0.88, 0.88), Vector3(3.4, 5.0, 3.4))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/market_stall.glb", Vector3(-68.0, 0.04, 13.0), 12.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stall_herb_relic.glb", Vector3(-92.0, 0.04, 24.0), -18.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/tree_autumn.glb", Vector3(-96.0, 0.0, 11.0), 22.0, Vector3.ONE * 1.15)
@@ -104,7 +105,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "w
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/fountain.glb", Vector3(-30.0, 0.05, 20.0), 0.0, Vector3.ONE, Vector3(3.4, 2.2, 3.4))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_rowhouse_block.glb", Vector3(-44.0, 0.0, 4.5), 0.0, Vector3(0.98, 0.98, 0.98), Vector3(15.0, 7.8, 5.2))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_rowhouse_block.glb", Vector3(-24.5, 0.0, 4.5), 0.0, Vector3(0.96, 0.96, 0.96), Vector3(14.8, 7.6, 5.2))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_rowhouse_block.glb", Vector3(-30.0, 0.0, 35.5), 180.0, Vector3(0.96, 0.96, 0.96), Vector3(14.8, 7.5, 5.2))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_rowhouse_block.glb", Vector3(-30.0, 0.0, 42.0), 180.0, Vector3(0.94, 0.94, 0.94), Vector3(14.4, 7.2, 5.0))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/stall_herb_relic.glb", Vector3(-37.5, 0.05, 22.0), 18.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/market_stall.glb", Vector3(-22.5, 0.05, 22.0), -18.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/house_city_manor.glb", Vector3(-45.5, 0.0, 32.0), 15.0, Vector3(0.96, 0.96, 0.96), Vector3(5.0, 4.6, 4.0))
@@ -123,7 +124,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "w
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/archive_hall.glb", Vector3(4.0, 1.4, -28.0), 0.0, Vector3(1.08, 1.08, 1.08), Vector3(10.8, 6.6, 7.6))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_cloister_arcade.glb", Vector3(-7.0, 1.4, -24.0), 90.0, Vector3(1.0, 1.0, 1.0), Vector3(3.6, 5.0, 14.0))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_cloister_arcade.glb", Vector3(28.0, 1.4, -14.0), -90.0, Vector3(1.0, 1.0, 1.0), Vector3(3.6, 5.0, 14.0))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_rowhouse_block.glb", Vector3(22.0, 1.4, 3.0), 180.0, Vector3(0.92, 0.92, 0.92), Vector3(14.0, 7.2, 4.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_rowhouse_block.glb", Vector3(22.0, 1.4, -44.0), 0.0, Vector3(0.92, 0.92, 0.92), Vector3(14.0, 7.2, 4.8))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_plaza_monument.glb", Vector3(3.5, 1.44, -6.0), 0.0, Vector3(0.92, 0.92, 0.92), Vector3(3.4, 5.2, 3.4))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/watchtower.glb", Vector3(26.0, 1.4, -36.0), -15.0, Vector3(1.05, 1.05, 1.05), Vector3(4.8, 9.5, 4.8))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/fountain.glb", Vector3(14.5, 1.45, -12.0), 0.0, Vector3(0.92, 0.92, 0.92), Vector3(3.2, 2.0, 3.2))
@@ -200,6 +201,11 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "w
 	if not _is_night:
 		HD2DSceneHelper.add_sunbeam_shaft(self, Vector3(52.0, 2.8, -11.0), 15.0, 3.6)
 		HD2DSceneHelper.add_sunbeam_shaft(self, Vector3(-30.0, 0.0, 19.0), 14.0, 3.0)
+		HD2DSceneHelper.add_sunbeam_shaft(self, Vector3(-78.0, 0.0, 16.0), 14.0, 3.0)
+	# Octopath Traveler II overhead festoon lantern strings across Cathedral City Streets & Plazas!
+	HD2DSceneHelper.add_lantern_string(self, Vector3(-86.0, 4.8, 12.0), Vector3(-68.0, 4.8, 12.0), 7, 1.0)
+	HD2DSceneHelper.add_lantern_string(self, Vector3(-42.0, 5.0, 14.0), Vector3(-20.0, 5.0, 14.0), 8, 1.15)
+	HD2DSceneHelper.add_lantern_string(self, Vector3(44.5, 7.6, -12.0), Vector3(63.5, 7.6, -12.0), 7, 1.10)
 
 	# =========================================================================
 	# 3. INTERACTABLES, PHYSICAL EXITS, CANONICAL CITY NPCS & WINTER SOLSTICE SHOWDOWN

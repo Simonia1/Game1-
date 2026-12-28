@@ -2,7 +2,7 @@ extends Camera3D
 class_name HD2DCamera
 
 @export var target_path: NodePath
-@export var base_offset: Vector3 = Vector3(0.0, 12.2, 18.2)
+@export var base_offset: Vector3 = Vector3(0.0, 9.4, 19.6)
 @export var follow_speed: float = 6.5
 
 var target: Node3D
@@ -23,18 +23,18 @@ var _cam_attrs: CameraAttributesPractical
 
 
 func _ready() -> void:
-	fov = 34.0
+	fov = 30.0
 	near = 0.2
 	far = 360.0
 
 	_cam_attrs = CameraAttributesPractical.new()
 	_cam_attrs.dof_blur_far_enabled = true
 	_cam_attrs.dof_blur_far_distance = 22.0
-	_cam_attrs.dof_blur_far_transition = 12.0
+	_cam_attrs.dof_blur_far_transition = 9.5
 	_cam_attrs.dof_blur_near_enabled = true
-	_cam_attrs.dof_blur_near_distance = 8.0
-	_cam_attrs.dof_blur_near_transition = 4.5
-	_cam_attrs.dof_blur_amount = 0.135
+	_cam_attrs.dof_blur_near_distance = 9.5
+	_cam_attrs.dof_blur_near_transition = 4.2
+	_cam_attrs.dof_blur_amount = 0.22
 	attributes = _cam_attrs
 
 	GameManager.settings_changed.connect(_apply_camera_preset)
@@ -47,14 +47,15 @@ func _ready() -> void:
 func _apply_camera_preset() -> void:
 	match GameManager.camera_height_preset:
 		0:
-			base_offset = Vector3(0.0, 10.2, 16.4)
-			fov = 35.0
+			base_offset = Vector3(0.0, 8.2, 18.0)
+			fov = 31.0
 		2:
-			base_offset = Vector3(0.0, 14.4, 21.0)
-			fov = 33.0
+			base_offset = Vector3(0.0, 11.8, 21.8)
+			fov = 30.0
 		_:
-			base_offset = Vector3(0.0, 12.2, 18.2)
-			fov = 34.0
+			# Authentic Octopath Traveler II low-angle diorama perspective (shows tall facades, bridges & rich parallax!)
+			base_offset = Vector3(0.0, 9.4, 19.6)
+			fov = 30.0
 
 
 func set_title_showcase(enabled: bool) -> void:
@@ -73,8 +74,8 @@ func set_title_showcase(enabled: bool) -> void:
 	else:
 		far = 360.0
 		_cam_attrs.dof_blur_near_enabled = true
-		_cam_attrs.dof_blur_far_transition = 12.0
-		_cam_attrs.dof_blur_amount = 0.135
+		_cam_attrs.dof_blur_far_transition = 9.5
+		_cam_attrs.dof_blur_amount = 0.22
 		_apply_camera_preset()
 
 
@@ -166,8 +167,8 @@ func _process(delta: float) -> void:
 	global_position = global_position.lerp(desired_pos, clamp(delta * follow_speed, 0.0, 1.0))
 
 	var dist := global_position.distance_to(focus_pt)
-	_cam_attrs.dof_blur_far_distance = dist + 8.5 + 34.0 * _vista_blend
-	_cam_attrs.dof_blur_near_distance = max(3.5, dist - 6.8)
+	_cam_attrs.dof_blur_far_distance = dist + 6.5 + 34.0 * _vista_blend
+	_cam_attrs.dof_blur_near_distance = max(4.2, dist - 5.2)
 
 	var shake_vec := Vector3.ZERO
 	if _shake_trauma > 0.001:

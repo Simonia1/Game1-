@@ -41,33 +41,40 @@ static func enforce_hd2d_materials(node: Node) -> void:
 						and not ("post" in mat_name or "pole" in mat_name or "wood" in mat_name or "iron" in mat_name or "potion" in mat_name or "water" in mat_name or "fire" in mat_name or "flame" in mat_name or "crystal" in mat_name)
 					)
 					if is_lamp_or_win:
-						if not night_mode:
-							m.albedo_texture = null
-							m.albedo_color = Color(0.16, 0.22, 0.28)
-							m.roughness = 0.20
-							m.metallic = 0.35
-							m.emission_enabled = false
-							m.emission_energy_multiplier = 0.0
+						if not night_mode and ("window" in mat_name):
+							# Octopath II warm sunlit leaded glass with subtle cozy interior glow!
+							m.albedo_color = Color(0.54, 0.42, 0.28)
+							m.roughness = 0.22
+							m.metallic = 0.28
+							m.emission_enabled = true
+							m.emission = Color(1.0, 0.72, 0.34)
+							m.emission_energy_multiplier = 0.38
+						elif not night_mode:
+							# Practical street & bridge lanterns glow softly warm amber even in golden afternoon (Canalbrine style!)
+							m.albedo_color = Color(1.0, 0.82, 0.48)
+							m.emission_enabled = true
+							m.emission = Color(1.0, 0.70, 0.30)
+							m.emission_energy_multiplier = 1.45
 						else:
 							m.albedo_color = Color(1.0, 0.78, 0.42)
 							m.emission_enabled = true
 							m.emission = Color(1.0, 0.62, 0.22)
-							m.emission_energy_multiplier = 1.65
-					# 2. Deep weathered reflective fountain water (NEVER flat plastic cyan!)
+							m.emission_energy_multiplier = 2.05
+					# 2. Deep weathered reflective fountain water (Octopath ink-teal!)
 					elif "fountainwater" in mat_name or "water" in mat_name:
-						m.albedo_color = Color(0.09, 0.26, 0.34)
-						m.roughness = 0.18
-						m.metallic = 0.08
+						m.albedo_color = Color(0.03, 0.14, 0.19)
+						m.roughness = 0.14
+						m.metallic = 0.10
 						m.emission_enabled = night_mode
 						m.emission = Color(0.14, 0.44, 0.56)
-						m.emission_energy_multiplier = 0.38 if night_mode else 0.0
+						m.emission_energy_multiplier = 0.42 if night_mode else 0.0
 					# 3. Wind-swaying living foliage shader (World Position Offset sway!)
 					elif "leaf" in mat_name or "bush" in mat_name or "foliage" in mat_name or m.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
 						if m.albedo_texture != null:
 							var wmat := ShaderMaterial.new()
 							wmat.shader = load("res://shaders/hd2d_foliage_wind.gdshader")
 							wmat.set_shader_parameter("albedo_tex", m.albedo_texture)
-							wmat.set_shader_parameter("tint_color", m.albedo_color * Color(0.94, 0.96, 0.88))
+							wmat.set_shader_parameter("tint_color", m.albedo_color * Color(0.76, 0.78, 0.68))
 							wmat.set_shader_parameter("wind_strength", 0.10 if "bush" in mat_name else 0.16)
 							mi.set_surface_override_material(s, wmat)
 							continue
@@ -75,22 +82,30 @@ static func enforce_hd2d_materials(node: Node) -> void:
 						m.alpha_scissor_threshold = 0.45
 						m.cull_mode = BaseMaterial3D.CULL_DISABLED
 						m.roughness = 0.94
-						m.albedo_color = m.albedo_color * Color(0.92, 0.94, 0.86)
-					# 4. Cohesive weathered Octopath earth-tone patina across walls, bricks, awnings & roofs!
+						m.albedo_color = m.albedo_color * Color(0.76, 0.78, 0.68)
+					# 4. Rich Octopath Traveler II antique sepia-stone patina + specular fizz on masonry!
 					else:
 						if m.emission_energy_multiplier <= 0.1:
-							m.roughness = max(m.roughness, 0.90)
+							if "stone" in mat_name or "brick" in mat_name or "flagstone" in mat_name or "cobble" in mat_name or "limestone" in mat_name:
+								m.roughness = 0.68
+								m.metallic_specular = 0.42
+							else:
+								m.roughness = max(m.roughness, 0.88)
 						if "redbrick" in mat_name or "brick" in mat_name:
-							m.albedo_color = m.albedo_color * Color(0.82, 0.76, 0.72)
+							m.albedo_color = m.albedo_color * Color(0.80, 0.66, 0.56)
+						elif "terracotta" in mat_name:
+							m.albedo_color = m.albedo_color * Color(0.92, 0.72, 0.56)
 						elif "awning" in mat_name:
-							m.albedo_color = m.albedo_color * Color(0.84, 0.80, 0.74)
+							m.albedo_color = m.albedo_color * Color(0.76, 0.70, 0.62)
 						elif "copper" in mat_name:
-							m.albedo_color = m.albedo_color * Color(0.80, 0.86, 0.82)
-							m.roughness = 0.74
+							m.albedo_color = m.albedo_color * Color(0.68, 0.78, 0.72)
+							m.roughness = 0.58
 						elif "cream" in mat_name or "plaster" in mat_name or "ochre" in mat_name or "limestone" in mat_name:
-							m.albedo_color = m.albedo_color * Color(0.92, 0.88, 0.82)
+							m.albedo_color = m.albedo_color * Color(0.76, 0.70, 0.60)
 						elif "slate" in mat_name or "roof" in mat_name:
-							m.albedo_color = m.albedo_color * Color(0.88, 0.88, 0.86)
+							m.albedo_color = m.albedo_color * Color(0.74, 0.72, 0.68)
+						else:
+							m.albedo_color = m.albedo_color * Color(0.78, 0.74, 0.68)
 					mi.set_surface_override_material(s, m)
 	for child in node.get_children():
 		enforce_hd2d_materials(child)
@@ -127,14 +142,16 @@ static func make_matte_texture_mat(tex_path: String, uv_scale: Vector3 = Vector3
 	mat.uv1_triplanar = use_triplanar
 	mat.uv1_world_triplanar = use_triplanar
 	mat.uv1_scale = uv_scale
-	mat.roughness = 0.90
+	mat.albedo_color = Color(0.76, 0.71, 0.63)
+	mat.roughness = 0.64
+	mat.metallic_specular = 0.40
 	mat.metallic = 0.0
 	mat.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
 	var norm_path := tex_path.replace(".png", "_normal.png")
 	if ResourceLoader.exists(norm_path):
 		mat.normal_enabled = true
 		mat.normal_texture = load(norm_path)
-		mat.normal_scale = 0.38
+		mat.normal_scale = 0.62
 	if emission_path != "" and ResourceLoader.exists(emission_path):
 		mat.emission_enabled = true
 		mat.emission_texture = load(emission_path)
@@ -229,61 +246,62 @@ static func create_hd2d_environment(parent: Node3D, is_sanctum: bool = false, is
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 
-	# WARM KEY vs COOL SHADOW FILL — Bright, vibrant & crisp Octopath II balance!
+	# TRUE OCTOPATH TRAVELER II CHIAROSCURO: Deep cool-slate shadow fill vs rich golden raking sunlight!
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	if is_sanctum:
-		env.ambient_light_color = Color(0.26, 0.35, 0.54)
-		env.ambient_light_energy = 0.56
+		env.ambient_light_color = Color(0.18, 0.26, 0.42)
+		env.ambient_light_energy = 0.36
 	elif not is_night:
-		# Cool sky-blue shadow bounce with lifted luminance so shadows are airy & chromatic!
-		env.ambient_light_color = Color(0.40, 0.52, 0.76)
-		env.ambient_light_energy = 0.54
+		# Deep cool-umber shadow bounce so every building base, archway & stair step has dramatic miniature depth!
+		env.ambient_light_color = Color(0.24, 0.28, 0.40)
+		env.ambient_light_energy = 0.26
 	else:
-		env.ambient_light_color = Color(0.22, 0.27, 0.45)
-		env.ambient_light_energy = 0.56
+		env.ambient_light_color = Color(0.16, 0.20, 0.36)
+		env.ambient_light_energy = 0.38
 
-	# Modern AgX filmic tonemapper with gentle brightness lift
+	# Modern AgX filmic tonemapper calibrated for rich jewel-like Canalbrine chiaroscuro (zero chalky washout!)
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.tonemap_exposure = 1.20 if not is_night else 1.24
+	env.tonemap_exposure = 1.02 if not is_night else 1.16
 
-	# CRITICAL FOR HD-2D: Screen-Space Ambient Occlusion (grounds every building, stall, crate & sprite!)
+	# HEAVY MINIATURE-DIORAMA SSAO (grounds every stone stair, bridge arch, stall, crate & pixel character!)
 	env.ssao_enabled = true
-	env.ssao_radius = 1.65
-	env.ssao_intensity = 2.65
-	env.ssao_power = 1.75
-	env.ssao_detail = 0.65
+	env.ssao_radius = 1.85
+	env.ssao_intensity = 3.20
+	env.ssao_power = 2.05
+	env.ssao_detail = 0.72
 	env.ssao_horizon = 0.08
-	env.ssao_light_affect = 0.25
+	env.ssao_light_affect = 0.42
 
-	# Screen-Space Indirect Lighting (soft real-time bounced warm/cool diorama color bleed!)
+	# Screen-Space Indirect Lighting (rich warm-terracotta & cool-water bounced color!)
 	env.ssil_enabled = true
 	env.ssil_radius = 4.5
-	env.ssil_intensity = 0.85
+	env.ssil_intensity = 0.95
 	env.ssil_sharpness = 0.90
 
-	# Atmospheric Volumetric Fog + Distance Haze (tangible diorama air & golden light scattering!)
+	# Atmospheric Volumetric Fog + Distance Haze (tangible golden-hour sunlit air!)
 	env.volumetric_fog_enabled = true
 	env.volumetric_fog_length = 78.0
-	env.volumetric_fog_anisotropy = 0.58
-	env.volumetric_fog_gi_inject = 1.15
+	env.volumetric_fog_anisotropy = 0.62
+	env.volumetric_fog_gi_inject = 1.25
 	if is_sanctum:
 		env.volumetric_fog_density = 0.022
 		env.volumetric_fog_albedo = Color(0.28, 0.48, 0.62)
 		env.volumetric_fog_emission = Color(0.03, 0.07, 0.11)
 	elif not is_night:
-		env.volumetric_fog_density = 0.0038
-		env.volumetric_fog_albedo = Color(0.92, 0.94, 0.98)
-		env.volumetric_fog_emission = Color(0.02, 0.025, 0.03)
+		env.volumetric_fog_density = 0.0042
+		env.volumetric_fog_albedo = Color(0.98, 0.88, 0.72)
+		env.volumetric_fog_emission = Color(0.02, 0.016, 0.012)
 	else:
 		env.volumetric_fog_density = 0.016
 		env.volumetric_fog_albedo = Color(0.32, 0.38, 0.58)
 		env.volumetric_fog_emission = Color(0.02, 0.02, 0.05)
 
+	# Dreamy Square Enix HD-2D Golden Bloom on sunlit terracotta roofs, lanterns & water glints!
 	env.glow_enabled = true
-	env.glow_intensity = 0.36 if (not is_night and not is_sanctum) else 0.72
-	env.glow_strength = 0.68 if (not is_night and not is_sanctum) else 0.88
-	env.glow_bloom = 0.14 if (not is_night and not is_sanctum) else 0.24
-	env.glow_hdr_threshold = 1.02 if (not is_night and not is_sanctum) else 0.86
+	env.glow_intensity = 0.58 if (not is_night and not is_sanctum) else 0.78
+	env.glow_strength = 0.88 if (not is_night and not is_sanctum) else 0.94
+	env.glow_bloom = 0.24 if (not is_night and not is_sanctum) else 0.28
+	env.glow_hdr_threshold = 0.84 if (not is_night and not is_sanctum) else 0.80
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 
 	env.fog_enabled = true
@@ -292,19 +310,18 @@ static func create_hd2d_environment(parent: Node3D, is_sanctum: bool = false, is
 		env.fog_light_color = Color(0.11, 0.20, 0.30)
 		env.fog_density = 0.014
 	elif not is_night:
-		# Crisp airy mountain aerial perspective so the blue sky & fluffy clouds NEVER wash out!
-		env.fog_light_color = Color(0.62, 0.78, 0.94)
+		env.fog_light_color = Color(0.56, 0.68, 0.80)
 		env.fog_density = 0.0024
 	else:
-		env.fog_light_color = Color(0.14, 0.15, 0.25)
+		env.fog_light_color = Color(0.12, 0.13, 0.22)
 		env.fog_density = 0.012
-	env.fog_light_energy = 0.95
+	env.fog_light_energy = 0.92
 	env.fog_sky_affect = 0.05 if not is_night else 0.48
 
 	env.adjustment_enabled = true
-	env.adjustment_brightness = 1.06
-	env.adjustment_contrast = 1.10
-	env.adjustment_saturation = 1.06 if not is_night else 1.12
+	env.adjustment_brightness = 0.98
+	env.adjustment_contrast = 1.22
+	env.adjustment_saturation = 1.16 if not is_night else 1.14
 
 	we.environment = env
 	parent.add_child(we)
@@ -314,28 +331,28 @@ static func create_hd2d_environment(parent: Node3D, is_sanctum: bool = false, is
 	rp.name = "DioramaReflectionProbe"
 	rp.position = Vector3(0.0, 12.0, 0.0)
 	rp.size = Vector3(260.0, 60.0, 240.0)
-	rp.intensity = 0.65
+	rp.intensity = 0.75
 	rp.update_mode = ReflectionProbe.UPDATE_ONCE
 	parent.add_child(rp)
 
-	# Raking Golden-Hour Diagonal Sun / Crisp Indigo Moonlight (lifted brightness + long diorama shadows!)
+	# Dramatic Low Golden-Hour Diagonal Sun (long raking Canalbrine shadows!) / Crisp Indigo Moonlight
 	var sun := DirectionalLight3D.new()
 	sun.name = "TwilightSun"
 	if is_sanctum:
 		sun.rotation_degrees = Vector3(-42.0, 32.0, 0.0)
 		sun.light_color = Color(0.66, 0.86, 1.0)
-		sun.light_energy = 1.28
+		sun.light_energy = 1.32
 		sun.light_volumetric_fog_energy = 1.6
 	elif not is_night:
-		sun.rotation_degrees = Vector3(-31.0, -48.0, 0.0)
-		sun.light_color = Color(1.0, 0.88, 0.68)
-		sun.light_energy = 2.05
-		sun.light_volumetric_fog_energy = 1.95
+		sun.rotation_degrees = Vector3(-25.0, -54.0, 0.0)
+		sun.light_color = Color(1.0, 0.80, 0.48)
+		sun.light_energy = 2.48
+		sun.light_volumetric_fog_energy = 2.25
 	else:
-		sun.rotation_degrees = Vector3(-34.0, -42.0, 0.0)
-		sun.light_color = Color(0.62, 0.74, 1.0)
-		sun.light_energy = 0.98
-		sun.light_volumetric_fog_energy = 1.45
+		sun.rotation_degrees = Vector3(-32.0, -44.0, 0.0)
+		sun.light_color = Color(0.56, 0.68, 1.0)
+		sun.light_energy = 0.96
+		sun.light_volumetric_fog_energy = 1.50
 	sun.shadow_enabled = true
 	sun.shadow_bias = 0.035
 	sun.shadow_blur = 0.65
@@ -527,7 +544,7 @@ static func add_sunbeam_shaft(parent: Node3D, pos: Vector3, height: float = 13.0
 	var sm := ShaderMaterial.new()
 	sm.shader = load("res://shaders/hd2d_sunbeam.gdshader")
 	sm.set_shader_parameter("ray_color", col)
-	sm.set_shader_parameter("intensity", 0.11)
+	sm.set_shader_parameter("intensity", 0.17)
 	cyl.material = sm
 	mi.mesh = cyl
 	mi.position = pos + Vector3(0.0, height * 0.42, 0.0)
@@ -535,3 +552,85 @@ static func add_sunbeam_shaft(parent: Node3D, pos: Vector3, height: float = 13.0
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mi)
 	return mi
+
+
+static func add_lantern_string(parent: Node3D, p_start: Vector3, p_end: Vector3, num_bulbs: int = 7, sag: float = 0.95) -> Node3D:
+	"""Octopath Traveler II Canalbrine-style overhead catenary festoon lantern string draped between buildings/lamps!"""
+	var root := Node3D.new()
+	root.name = "FestoonLanternString"
+	parent.add_child(root)
+
+	var wire_mat := StandardMaterial3D.new()
+	wire_mat.albedo_color = Color(0.10, 0.09, 0.08)
+	wire_mat.roughness = 0.92
+
+	var bulb_mat := StandardMaterial3D.new()
+	bulb_mat.albedo_color = Color(1.0, 0.88, 0.56)
+	bulb_mat.emission_enabled = true
+	bulb_mat.emission = Color(1.0, 0.76, 0.34)
+	bulb_mat.emission_energy_multiplier = 2.4
+
+	var cap_mat := StandardMaterial3D.new()
+	cap_mat.albedo_color = Color(0.16, 0.14, 0.12)
+	cap_mat.roughness = 0.75
+
+	var steps := num_bulbs + 1
+	var prev_pt := p_start
+	for i in range(1, steps + 1):
+		var t := float(i) / float(steps)
+		var pt := p_start.lerp(p_end, t)
+		pt.y -= sin(t * PI) * sag
+		# Thin dark iron cable segment
+		var seg_vec := pt - prev_pt
+		var seg_len := seg_vec.length()
+		if seg_len > 0.02:
+			var wire := MeshInstance3D.new()
+			var cm := CylinderMesh.new()
+			cm.top_radius = 0.022
+			cm.bottom_radius = 0.022
+			cm.height = seg_len
+			cm.radial_segments = 5
+			cm.material = wire_mat
+			wire.mesh = cm
+			wire.position = (prev_pt + pt) * 0.5
+			var up_dir := seg_vec.normalized()
+			var right := up_dir.cross(Vector3.UP)
+			if right.length() < 0.01:
+				right = Vector3.RIGHT
+			else:
+				right = right.normalized()
+			var fwd := right.cross(up_dir).normalized()
+			wire.basis = Basis(right, up_dir, fwd)
+			wire.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			root.add_child(wire)
+		# Hanging miniature warm amber lantern bulb at interior nodes
+		if i < steps:
+			var bulb := MeshInstance3D.new()
+			var sm := SphereMesh.new()
+			sm.radius = 0.12
+			sm.height = 0.24
+			sm.radial_segments = 8
+			sm.rings = 5
+			sm.material = bulb_mat
+			bulb.mesh = sm
+			bulb.position = pt + Vector3(0.0, -0.18, 0.0)
+			bulb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			root.add_child(bulb)
+
+			var cap := MeshInstance3D.new()
+			var capm := CylinderMesh.new()
+			capm.top_radius = 0.05
+			capm.bottom_radius = 0.13
+			capm.height = 0.10
+			capm.radial_segments = 6
+			capm.material = cap_mat
+			cap.mesh = capm
+			cap.position = pt + Vector3(0.0, -0.06, 0.0)
+			cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			root.add_child(cap)
+		prev_pt = pt
+
+	# One central warm glow pool beneath the festoon string
+	var mid := p_start.lerp(p_end, 0.5) + Vector3(0.0, -sag - 0.6, 0.0)
+	add_warm_lantern_light(root, mid, Color(1.0, 0.78, 0.42), 2.2 if not GameManager.is_night else 3.6, 11.5)
+	return root

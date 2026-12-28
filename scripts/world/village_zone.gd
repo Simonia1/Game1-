@@ -328,6 +328,10 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 		HD2DSceneHelper.add_sunbeam_shaft(self, Vector3(-1.5, 0.0, 10.5), 14.0, 3.0)
 		HD2DSceneHelper.add_sunbeam_shaft(self, Vector3(2.8, 0.0, 2.5), 13.5, 2.6)
 		HD2DSceneHelper.add_sunbeam_shaft(self, Vector3(-22.0, 1.4, 15.5), 14.0, 3.2)
+	# Octopath Traveler II Canalbrine-style overhead festoon lantern strings across Stone Bridge & Plaza!
+	HD2DSceneHelper.add_lantern_string(self, Vector3(-8.2, 4.6, 8.2), Vector3(8.2, 4.6, 8.2), 7, 1.05)
+	HD2DSceneHelper.add_lantern_string(self, Vector3(-5.2, 4.4, 16.5), Vector3(5.6, 4.4, 16.5), 6, 0.85)
+	HD2DSceneHelper.add_lantern_string(self, Vector3(-7.0, 4.6, -4.5), Vector3(7.0, 4.6, -4.5), 6, 0.90)
 
 	# =========================================================================
 	# 5. WAYPOST, NOTICE BOARD, TAVERN REST, BORDER GATES & 6 HIDDEN CHESTS!
