@@ -169,20 +169,23 @@ func setup_clue(clue_id: String, title_text: String, lines: Array[String], glow_
 	on_interact_cb = cb
 	interact_radius = 2.8
 
-	# Subtle floating pixel glint marker so players spot inspectable evidence/grates cleanly
+	# Subtle Octopath-style floating sparkle crystal (no ground shadow blob!)
 	_brazier_flame = MeshInstance3D.new()
 	var sm := SphereMesh.new()
-	sm.radius = 0.14
-	sm.height = 0.28
+	sm.radius = 0.075
+	sm.height = 0.22
+	sm.radial_segments = 4
+	sm.rings = 2
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.albedo_color = glow_col
 	mat.emission_enabled = true
 	mat.emission = glow_col
-	mat.emission_energy_multiplier = 3.2
+	mat.emission_energy_multiplier = 2.6
 	sm.material = mat
 	_brazier_flame.mesh = sm
-	_brazier_flame.position = Vector3(0.0, 1.05, 0.0)
+	_brazier_flame.position = Vector3(0.0, 0.92, 0.0)
+	_brazier_flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_brazier_flame)
 	_build_prompt(2.1)
 
@@ -247,17 +250,20 @@ func setup_custom(title_text: String, prompt: String, cb: Callable, glow_col: Co
 
 	_brazier_flame = MeshInstance3D.new()
 	var sm := SphereMesh.new()
-	sm.radius = 0.14
-	sm.height = 0.28
+	sm.radius = 0.075
+	sm.height = 0.22
+	sm.radial_segments = 4
+	sm.rings = 2
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.albedo_color = glow_col
 	mat.emission_enabled = true
 	mat.emission = glow_col
-	mat.emission_energy_multiplier = 2.8
+	mat.emission_energy_multiplier = 2.4
 	sm.material = mat
 	_brazier_flame.mesh = sm
-	_brazier_flame.position = Vector3(0.0, 1.1, 0.0)
+	_brazier_flame.position = Vector3(0.0, 0.95, 0.0)
+	_brazier_flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_brazier_flame)
 	_build_prompt(2.2)
 

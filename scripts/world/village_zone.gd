@@ -442,11 +442,15 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 # =============================================================================
 func _build_east_drawbridge() -> void:
 	var lowered: bool = GameManager.shortcuts_unlocked.has("east_drawbridge")
-	# Bridge deck (lies flat when lowered, tilted up vertically at north bank when raised!)
-	_drawbridge_deck = HD2DSceneHelper.add_ground_slab(self, "EastDrawbridgeDeck", Vector3(3.6, 0.26, 8.4), Vector3(44.0, -0.05, 1.5), "res://assets/textures/wood_planks.png", 0.55, lowered)
+	# Stone drawbridge gate-piers framing the north bank abutment so raised deck reads as medieval architecture
+	HD2DSceneHelper.add_ground_slab(self, "DrawbridgePierL", Vector3(1.1, 4.6, 1.3), Vector3(41.8, 2.0, -1.6), "res://assets/textures/stone_brick.png", 0.50, true)
+	HD2DSceneHelper.add_ground_slab(self, "DrawbridgePierR", Vector3(1.1, 4.6, 1.3), Vector3(46.2, 2.0, -1.6), "res://assets/textures/stone_brick.png", 0.50, true)
+	HD2DSceneHelper.add_ground_slab(self, "DrawbridgeLintel", Vector3(5.8, 0.75, 1.45), Vector3(44.0, 4.45, -1.6), "res://assets/textures/stone_brick.png", 0.50, false)
+	# Bridge deck (lies flat when lowered, tilted neatly inside the stone gate-piers when raised!)
+	_drawbridge_deck = HD2DSceneHelper.add_ground_slab(self, "EastDrawbridgeDeck", Vector3(3.4, 0.26, 7.6), Vector3(44.0, -0.05, 1.5), "res://assets/textures/wood_planks.png", 0.55, lowered)
 	if not lowered:
-		_drawbridge_deck.position = Vector3(44.0, 3.5, -1.6)
-		_drawbridge_deck.rotation.x = deg_to_rad(72.0)
+		_drawbridge_deck.position = Vector3(44.0, 2.75, -1.45)
+		_drawbridge_deck.rotation.x = deg_to_rad(56.0)
 		# Invisible blocker across the open river gap until lowered
 		_drawbridge_blocker = StaticBody3D.new()
 		_drawbridge_blocker.position = Vector3(44.0, 1.2, 1.5)

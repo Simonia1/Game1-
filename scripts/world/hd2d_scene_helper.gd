@@ -35,6 +35,18 @@ static func enforce_hd2d_materials(node: Node) -> void:
 						mi.set_surface_override_material(s, m)
 						continue
 
+					# 0b. Hand-Pixeled Octopath Architectural Facades (preserve crisp artwork & glowing warm window emission mask!)
+					if "facade" in mat_name:
+						m.roughness = 0.72
+						m.metallic_specular = 0.36
+						m.albedo_color = Color(0.84, 0.80, 0.74)
+						if m.emission_texture != null:
+							m.emission_enabled = true
+							m.emission = Color(1.0, 0.84, 0.52)
+							m.emission_energy_multiplier = 1.15 if not night_mode else 2.25
+						mi.set_surface_override_material(s, m)
+						continue
+
 					# 1. Realistic Day vs Night Windows & Lantern Glass ONLY (never tint wooden/iron posts!)
 					var is_lamp_or_win: bool = (
 						("window" in mat_name or "lampglass" in mat_name or "lanternglass" in mat_name or "glass" in mat_name or "glow" in mat_name or (m.emission_enabled and m.emission_energy_multiplier > 0.5))
@@ -544,10 +556,10 @@ static func add_sunbeam_shaft(parent: Node3D, pos: Vector3, height: float = 13.0
 	var sm := ShaderMaterial.new()
 	sm.shader = load("res://shaders/hd2d_sunbeam.gdshader")
 	sm.set_shader_parameter("ray_color", col)
-	sm.set_shader_parameter("intensity", 0.17)
+	sm.set_shader_parameter("intensity", 0.085)
 	cyl.material = sm
 	mi.mesh = cyl
-	mi.position = pos + Vector3(0.0, height * 0.42, 0.0)
+	mi.position = pos + Vector3(0.0, height * 0.48 + 0.4, 0.0)
 	mi.rotation_degrees = Vector3(14.0, 0.0, -26.0)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mi)

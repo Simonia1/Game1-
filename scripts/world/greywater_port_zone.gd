@@ -110,7 +110,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "w
 	# District 2: Customs Stone Citadel Terrace (+1.4m, dressed with balustrades & cloister — ZERO bare slab!)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/archive_hall.glb", Vector3(-56.0, 1.4, -38.0), 0.0, Vector3(0.95, 0.95, 0.95), Vector3(9.4, 6.0, 6.8))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_cloister_arcade.glb", Vector3(-43.0, 1.4, -34.0), -90.0, Vector3(0.88, 0.88, 0.88), Vector3(3.2, 4.4, 12.2))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_bastion_tower.glb", Vector3(-66.0, 1.4, -24.0), 0.0, Vector3(0.85, 0.85, 0.85), Vector3(5.2, 8.0, 5.2))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_bastion_tower.glb", Vector3(-62.5, 1.4, -26.5), 0.0, Vector3(0.85, 0.85, 0.85), Vector3(5.2, 8.0, 5.2))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_bastion_tower.glb", Vector3(-42.0, 1.4, -44.0), 0.0, Vector3(0.85, 0.85, 0.85), Vector3(5.2, 8.0, 5.2))
 	for cbx in [-60.0, -45.0]:
 		HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_terrace_balustrade.glb", Vector3(cbx, 1.4, -23.2), 0.0, Vector3.ONE)
