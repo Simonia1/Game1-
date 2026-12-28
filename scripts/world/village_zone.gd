@@ -212,6 +212,8 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = ""
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/cargo_crates.glb", Vector3(-52.0, 0.04, 9.2), 18.0, Vector3.ONE)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/cargo_crates.glb", Vector3(24.5, 0.04, 15.8), -22.0, Vector3.ONE)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/cargo_crates.glb", Vector3(-8.5, 0.04, 16.5), 32.0, Vector3.ONE)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/medieval_wagon.glb", Vector3(8.8, 0.04, 21.0), -118.0, Vector3.ONE, Vector3(2.2, 1.8, 4.0))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/medieval_wagon.glb", Vector3(-11.5, 0.04, 34.0), 74.0, Vector3.ONE, Vector3(2.2, 1.8, 4.0))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/camp_firepit.glb", Vector3(64.0, 0.04, -5.0), 0.0, Vector3.ONE)
 	_add_flicker_light(Vector3(-31.0, 1.8, 36.0), Color(1.0, 0.62, 0.26), 3.4, 12.0)
 

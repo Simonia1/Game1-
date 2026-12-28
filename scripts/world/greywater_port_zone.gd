@@ -103,6 +103,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "w
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/market_stall.glb", Vector3(-85.0, 0.04, -26.5), -16.0, Vector3.ONE, Vector3(2.8, 2.4, 1.4))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/cargo_crates.glb", Vector3(-74.5, 0.04, -12.5), 20.0, Vector3.ONE)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/wine_barrel_rack.glb", Vector3(-65.5, 0.04, -12.5), -10.0, Vector3.ONE)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/medieval_wagon.glb", Vector3(-84.0, 0.04, -16.5), 82.0, Vector3.ONE, Vector3(2.2, 1.8, 4.0))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/tree_autumn.glb", Vector3(-91.0, 0.0, -30.0), 25.0, Vector3.ONE * 1.15)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/tree_emerald.glb", Vector3(-68.0, 0.0, -34.5), -20.0, Vector3.ONE * 1.1)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/bush_cluster.glb", Vector3(-67.2, 0.04, -22.5), 10.0, Vector3.ONE * 1.1)
@@ -118,9 +119,9 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "w
 		HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_terrace_balustrade.glb", Vector3(-66.8, 1.4, cbz), 90.0, Vector3.ONE)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_terrace_balustrade.glb", Vector3(-41.2, 1.4, -38.0), 90.0, Vector3.ONE)
 
-	# District 3: Salt Warehouses, Harbor Cranes & Moored Schooners
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/salt_warehouse.glb", Vector3(-28.0, 0.0, -15.5), 0.0, Vector3.ONE, Vector3(10.8, 5.5, 6.0))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/salt_warehouse.glb", Vector3(-13.5, 0.0, -15.5), 0.0, Vector3(0.92, 0.92, 0.92), Vector3(10.0, 5.2, 5.6))
+	# District 3: Salt Warehouses (west of Market Square so Inn & Fountain vista to the waterfront stays 100% open!)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/salt_warehouse.glb", Vector3(-34.0, 0.0, -16.5), 0.0, Vector3(0.95, 0.95, 0.95), Vector3(10.2, 5.4, 5.8))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/salt_warehouse.glb", Vector3(-29.0, 0.0, -40.0), 8.0, Vector3(0.92, 0.92, 0.92), Vector3(10.0, 5.2, 5.6))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/harbor_crane.glb", Vector3(24.0, 0.0, -7.2), 180.0, Vector3.ONE, Vector3(2.0, 4.0, 2.0))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/harbor_crane.glb", Vector3(41.0, 0.0, -7.2), 170.0, Vector3.ONE, Vector3(2.0, 4.0, 2.0))
 	_ships.append(HD2DSceneHelper.spawn_glb(self, "res://assets/models/coastal_schooner.glb", Vector3(-22.0, -0.52, 0.8), 8.0, Vector3(0.95, 0.95, 0.95)))

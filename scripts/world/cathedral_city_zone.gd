@@ -99,6 +99,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "w
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/bush_cluster.glb", Vector3(-74.5, 0.04, 12.2), 15.0, Vector3.ONE * 1.1)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/wine_barrel_rack.glb", Vector3(-81.0, 0.04, 11.8), 10.0, Vector3.ONE)
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/cargo_crates.glb", Vector3(-78.0, 0.04, 11.5), 25.0, Vector3.ONE)
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/medieval_wagon.glb", Vector3(-88.5, 0.04, 21.5), 102.0, Vector3.ONE, Vector3(2.2, 1.8, 4.0))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/timber_road_gate.glb", Vector3(-106.0, 0.0, 18.0), 90.0, Vector3.ONE)
 
 	# District 2: Dense Lower Merchant Quarter (Continuous Shoulder-to-Shoulder Rowhouse High Street!) & Orphanage Cloister
@@ -125,7 +126,7 @@ func build_zone(player: PlayerController, cam: HD2DCamera, spawn_id: String = "w
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_cloister_arcade.glb", Vector3(-7.0, 1.4, -24.0), 90.0, Vector3(1.0, 1.0, 1.0), Vector3(3.6, 5.0, 14.0))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_cloister_arcade.glb", Vector3(28.0, 1.4, -14.0), -90.0, Vector3(1.0, 1.0, 1.0), Vector3(3.6, 5.0, 14.0))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_rowhouse_block.glb", Vector3(22.0, 1.4, -44.0), 0.0, Vector3(0.92, 0.92, 0.92), Vector3(14.0, 7.2, 4.8))
-	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_plaza_monument.glb", Vector3(3.5, 1.44, -6.0), 0.0, Vector3(0.92, 0.92, 0.92), Vector3(3.4, 5.2, 3.4))
+	HD2DSceneHelper.spawn_glb(self, "res://assets/models/city_plaza_monument.glb", Vector3(15.5, 1.44, -22.0), 0.0, Vector3(0.90, 0.90, 0.90), Vector3(3.4, 5.2, 3.4))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/watchtower.glb", Vector3(26.0, 1.4, -36.0), -15.0, Vector3(1.05, 1.05, 1.05), Vector3(4.8, 9.5, 4.8))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/fountain.glb", Vector3(14.5, 1.45, -12.0), 0.0, Vector3(0.92, 0.92, 0.92), Vector3(3.2, 2.0, 3.2))
 	HD2DSceneHelper.spawn_glb(self, "res://assets/models/tree_autumn.glb", Vector3(-6.0, 1.4, -10.5), 25.0, Vector3.ONE * 1.12)
