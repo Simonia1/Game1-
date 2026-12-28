@@ -53,7 +53,15 @@ static func enforce_hd2d_materials(node: Node) -> void:
 						and not ("post" in mat_name or "pole" in mat_name or "wood" in mat_name or "iron" in mat_name or "potion" in mat_name or "water" in mat_name or "fire" in mat_name or "flame" in mat_name or "crystal" in mat_name)
 					)
 					if is_lamp_or_win:
-						if not night_mode and ("window" in mat_name):
+						if "windowglass" in mat_name:
+							# Quaternius CC0 recessed mullioned window glass with warm cozy candlelit interior glow!
+							m.albedo_color = Color(0.96, 0.78, 0.42)
+							m.roughness = 0.22
+							m.metallic = 0.14
+							m.emission_enabled = true
+							m.emission = Color(1.0, 0.74, 0.30)
+							m.emission_energy_multiplier = 0.85 if not night_mode else 2.20
+						elif not night_mode and ("window" in mat_name):
 							# Octopath II warm sunlit leaded glass with subtle cozy interior glow!
 							m.albedo_color = Color(0.54, 0.42, 0.28)
 							m.roughness = 0.22
@@ -80,8 +88,17 @@ static func enforce_hd2d_materials(node: Node) -> void:
 						m.emission_enabled = night_mode
 						m.emission = Color(0.14, 0.44, 0.56)
 						m.emission_energy_multiplier = 0.42 if night_mode else 0.0
-					# 3. Wind-swaying living foliage shader (World Position Offset sway!)
-					elif "leaf" in mat_name or "bush" in mat_name or "foliage" in mat_name or m.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
+					# 3. Wind-swaying living foliage & crisp CC0 climbing ivy vines!
+					elif "vine" in mat_name or "leaf" in mat_name or "bush" in mat_name or "foliage" in mat_name or m.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
+						if "vine" in mat_name:
+							m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+							m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+							m.alpha_scissor_threshold = 0.45
+							m.cull_mode = BaseMaterial3D.CULL_DISABLED
+							m.roughness = 0.92
+							m.albedo_color = m.albedo_color * Color(0.92, 0.94, 0.88)
+							mi.set_surface_override_material(s, m)
+							continue
 						if m.albedo_texture != null:
 							var wmat := ShaderMaterial.new()
 							wmat.shader = load("res://shaders/hd2d_foliage_wind.gdshader")
@@ -95,7 +112,11 @@ static func enforce_hd2d_materials(node: Node) -> void:
 						m.cull_mode = BaseMaterial3D.CULL_DISABLED
 						m.roughness = 0.94
 						m.albedo_color = m.albedo_color * Color(0.76, 0.78, 0.68)
-					# 4. Rich Octopath Traveler II antique sepia-stone patina + specular fizz on masonry!
+					# 4. Preserve genuine CC0 Quaternius & Kenney hand-crafted palettes cleanly (zero muddy darkening!)
+					elif mat_name.begins_with("mi_") or "colormap" in mat_name or "cobblestone" in mat_name or "planks" in mat_name or "barrel" in mat_name or "details" in mat_name or "roof" == mat_name or "fence" == mat_name:
+						m.roughness = max(m.roughness, 0.78)
+						m.albedo_color = m.albedo_color * Color(0.96, 0.95, 0.92)
+					# 5. Antique weathered patina for remaining custom landmarks
 					else:
 						if m.emission_energy_multiplier <= 0.1:
 							if "stone" in mat_name or "brick" in mat_name or "flagstone" in mat_name or "cobble" in mat_name or "limestone" in mat_name:
@@ -264,56 +285,56 @@ static func create_hd2d_environment(parent: Node3D, is_sanctum: bool = false, is
 		env.ambient_light_color = Color(0.18, 0.26, 0.42)
 		env.ambient_light_energy = 0.36
 	elif not is_night:
-		# Deep cool-umber shadow bounce so every building base, archway & stair step has dramatic miniature depth!
-		env.ambient_light_color = Color(0.24, 0.28, 0.40)
-		env.ambient_light_energy = 0.26
+		# Clean sunlit sky bounce so human-crafted CC0 architecture reads crisp & vivid (zero muddy black!)
+		env.ambient_light_color = Color(0.40, 0.46, 0.58)
+		env.ambient_light_energy = 0.45
 	else:
 		env.ambient_light_color = Color(0.16, 0.20, 0.36)
 		env.ambient_light_energy = 0.38
 
-	# Modern AgX filmic tonemapper calibrated for rich jewel-like Canalbrine chiaroscuro (zero chalky washout!)
+	# Modern AgX filmic tonemapper calibrated for crisp sunlit HD-2D clarity
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.tonemap_exposure = 1.02 if not is_night else 1.16
+	env.tonemap_exposure = 1.06 if not is_night else 1.16
 
-	# HEAVY MINIATURE-DIORAMA SSAO (grounds every stone stair, bridge arch, stall, crate & pixel character!)
+	# Crisp Miniature-Diorama SSAO (grounds every stair, archway, shutter, crate & pixel sprite!)
 	env.ssao_enabled = true
-	env.ssao_radius = 1.85
-	env.ssao_intensity = 3.20
-	env.ssao_power = 2.05
+	env.ssao_radius = 1.65
+	env.ssao_intensity = 2.40
+	env.ssao_power = 1.85
 	env.ssao_detail = 0.72
 	env.ssao_horizon = 0.08
-	env.ssao_light_affect = 0.42
+	env.ssao_light_affect = 0.36
 
-	# Screen-Space Indirect Lighting (rich warm-terracotta & cool-water bounced color!)
+	# Screen-Space Indirect Lighting
 	env.ssil_enabled = true
-	env.ssil_radius = 4.5
-	env.ssil_intensity = 0.95
+	env.ssil_radius = 4.2
+	env.ssil_intensity = 0.85
 	env.ssil_sharpness = 0.90
 
-	# Atmospheric Volumetric Fog + Distance Haze (tangible golden-hour sunlit air!)
+	# Clean Daylight Air (subtle atmospheric depth without muddying crisp pixel art!)
 	env.volumetric_fog_enabled = true
-	env.volumetric_fog_length = 78.0
-	env.volumetric_fog_anisotropy = 0.62
-	env.volumetric_fog_gi_inject = 1.25
+	env.volumetric_fog_length = 92.0
+	env.volumetric_fog_anisotropy = 0.55
+	env.volumetric_fog_gi_inject = 1.05
 	if is_sanctum:
 		env.volumetric_fog_density = 0.022
 		env.volumetric_fog_albedo = Color(0.28, 0.48, 0.62)
 		env.volumetric_fog_emission = Color(0.03, 0.07, 0.11)
 	elif not is_night:
-		env.volumetric_fog_density = 0.0042
-		env.volumetric_fog_albedo = Color(0.98, 0.88, 0.72)
-		env.volumetric_fog_emission = Color(0.02, 0.016, 0.012)
+		env.volumetric_fog_density = 0.0014
+		env.volumetric_fog_albedo = Color(0.92, 0.95, 0.98)
+		env.volumetric_fog_emission = Color(0.01, 0.01, 0.012)
 	else:
 		env.volumetric_fog_density = 0.016
 		env.volumetric_fog_albedo = Color(0.32, 0.38, 0.58)
 		env.volumetric_fog_emission = Color(0.02, 0.02, 0.05)
 
-	# Dreamy Square Enix HD-2D Golden Bloom on sunlit terracotta roofs, lanterns & water glints!
+	# Restrained HD-2D Bloom (crisp pixel edges in daylight!)
 	env.glow_enabled = true
-	env.glow_intensity = 0.58 if (not is_night and not is_sanctum) else 0.78
-	env.glow_strength = 0.88 if (not is_night and not is_sanctum) else 0.94
-	env.glow_bloom = 0.24 if (not is_night and not is_sanctum) else 0.28
-	env.glow_hdr_threshold = 0.84 if (not is_night and not is_sanctum) else 0.80
+	env.glow_intensity = 0.26 if (not is_night and not is_sanctum) else 0.72
+	env.glow_strength = 0.74 if (not is_night and not is_sanctum) else 0.92
+	env.glow_bloom = 0.10 if (not is_night and not is_sanctum) else 0.24
+	env.glow_hdr_threshold = 0.96 if (not is_night and not is_sanctum) else 0.82
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 
 	env.fog_enabled = true
@@ -322,18 +343,18 @@ static func create_hd2d_environment(parent: Node3D, is_sanctum: bool = false, is
 		env.fog_light_color = Color(0.11, 0.20, 0.30)
 		env.fog_density = 0.014
 	elif not is_night:
-		env.fog_light_color = Color(0.56, 0.68, 0.80)
-		env.fog_density = 0.0024
+		env.fog_light_color = Color(0.68, 0.78, 0.90)
+		env.fog_density = 0.0014
 	else:
 		env.fog_light_color = Color(0.12, 0.13, 0.22)
 		env.fog_density = 0.012
-	env.fog_light_energy = 0.92
-	env.fog_sky_affect = 0.05 if not is_night else 0.48
+	env.fog_light_energy = 0.94
+	env.fog_sky_affect = 0.04 if not is_night else 0.48
 
 	env.adjustment_enabled = true
-	env.adjustment_brightness = 0.98
-	env.adjustment_contrast = 1.22
-	env.adjustment_saturation = 1.16 if not is_night else 1.14
+	env.adjustment_brightness = 1.02
+	env.adjustment_contrast = 1.08
+	env.adjustment_saturation = 1.10 if not is_night else 1.14
 
 	we.environment = env
 	parent.add_child(we)
@@ -347,7 +368,7 @@ static func create_hd2d_environment(parent: Node3D, is_sanctum: bool = false, is
 	rp.update_mode = ReflectionProbe.UPDATE_ONCE
 	parent.add_child(rp)
 
-	# Dramatic Low Golden-Hour Diagonal Sun (long raking Canalbrine shadows!) / Crisp Indigo Moonlight
+	# Crisp Sunlit Diagonal Daylight Sun / Crisp Indigo Moonlight
 	var sun := DirectionalLight3D.new()
 	sun.name = "TwilightSun"
 	if is_sanctum:
@@ -356,8 +377,8 @@ static func create_hd2d_environment(parent: Node3D, is_sanctum: bool = false, is
 		sun.light_energy = 1.32
 		sun.light_volumetric_fog_energy = 1.6
 	elif not is_night:
-		sun.rotation_degrees = Vector3(-25.0, -54.0, 0.0)
-		sun.light_color = Color(1.0, 0.80, 0.48)
+		sun.rotation_degrees = Vector3(-34.0, -48.0, 0.0)
+		sun.light_color = Color(1.0, 0.93, 0.80)
 		sun.light_energy = 2.48
 		sun.light_volumetric_fog_energy = 2.25
 	else:
