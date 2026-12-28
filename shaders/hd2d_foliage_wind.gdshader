@@ -3,7 +3,7 @@ render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 
 // Stylized Octopath HD-2D Wind-Swaying Foliage Shader (World Position Offset!)
 // Keeps tree trunks/roots anchored while canopy leaves gently breathe & sway out-of-sync in the breeze.
-uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D albedo_tex : source_color, filter_nearest_mipmap_anisotropic, repeat_enable;
 uniform vec4 tint_color : source_color = vec4(0.94, 0.96, 0.88, 1.0);
 uniform float wind_speed = 1.65;
 uniform float wind_strength = 0.14;

@@ -12,9 +12,8 @@ static func enforce_hd2d_materials(node: Node) -> void:
 				var mat := mi.get_active_material(s)
 				if mat is BaseMaterial3D:
 					var m := mat.duplicate() as BaseMaterial3D
-					# Smooth mipmapped anisotropic filtering on 3D architecture/props eliminates perspective shimmering
-					# while 2D character sprites remain crisp NEAREST pixel art!
-					m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+					# TRUE OCTOPATH HD-2D: Crisp NEAREST pixel-art texels up close + anisotropic mipmaps at horizon (zero shimmering!)
+					m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS_ANISOTROPIC
 					var mat_name := m.resource_name.to_lower()
 
 					# 0. Multicolor Gothic Stained-Glass Rose Windows & Lancets (keep jewel texture alive!)
@@ -124,7 +123,7 @@ static func spawn_glb(parent: Node3D, glb_path: String, pos: Vector3, rot_y_deg:
 static func make_matte_texture_mat(tex_path: String, uv_scale: Vector3 = Vector3(1, 1, 1), emission_path: String = "", emission_energy: float = 1.6, use_triplanar: bool = false) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_texture = load(tex_path)
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS_ANISOTROPIC
 	mat.uv1_triplanar = use_triplanar
 	mat.uv1_world_triplanar = use_triplanar
 	mat.uv1_scale = uv_scale
