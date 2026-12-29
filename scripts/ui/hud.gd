@@ -78,6 +78,8 @@ var _pov_detail_name: Label
 var _pov_detail_role: Label
 var _pov_detail_blurb: Label
 var _pov_detail_meta: Label
+var _pov_go_btn: Button
+var _end_reload_btn: Button
 
 # End & Fade Overlays
 var _end_overlay: Control
@@ -668,11 +670,16 @@ func _build_ui() -> void:
 			GameManager.travel_to("village")
 	)
 	ebtn_row.add_child(reload_btn)
+	_end_reload_btn = reload_btn
 
 	# --- [M] MAP, [Tab] PARTY, [0] QUESTS, [Esc] PAUSE & SETTINGS ---
 	_menus = GameMenus.new()
 	_menus.setup(_ui_theme, _serif_font)
 	_menus.player_ref = player_ref
+	_menus.settings_closed_to_title.connect(func():
+		if not GameManager.game_started and _title_overlay.visible:
+			_title_main_box.visible = true
+	)
 	root.add_child(_menus)
 
 	# --- CINEMATIC OPENING PROLOGUE CG SEQUENCE ---
@@ -760,15 +767,16 @@ func _build_title_and_pov_selector(root: Control) -> void:
 			_title_overlay.visible = false
 			_gameplay_hud.visible = true
 			continue_game_requested.emit()
-		else:
-			show_toast("尚未找到本地存档，请先开始新旅途。")
-	var on_settings := func(): _menus.open_settings(false)
+	var on_settings := func():
+		# Rule 03: never open settings modal stacked on top of title command panel!
+		_title_main_box.visible = false
+		_menus.open_settings(false)
 	var on_quit := func(): get_tree().quit()
 	var btn_defs := [
-		["开始新旅途", on_start],
-		["继续旅途", on_load],
-		["游戏设置", on_settings],
-		["离开游戏", on_quit],
+		["开始新游戏", on_start],
+		["继续存档", on_load],
+		["打开设置", on_settings],
+		["退出游戏", on_quit],
 	]
 	for idx in range(btn_defs.size()):
 		var bd: Array = btn_defs[idx]
@@ -785,18 +793,6 @@ func _build_title_and_pov_selector(root: Control) -> void:
 		mvbox.add_child(b)
 		if idx == 1:
 			_continue_btn = b
-
-	# Subtle scenic caption in bottom-right corner
-	var cap_lbl := Label.new()
-	cap_lbl.text = "桤木谷  北崖修道院"
-	cap_lbl.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	cap_lbl.offset_left = -220
-	cap_lbl.offset_right = -24
-	cap_lbl.offset_top = -40
-	cap_lbl.offset_bottom = -16
-	cap_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_style_pixel_label(cap_lbl, 13, Color(0.92, 0.86, 0.72))
-	_title_main_box.add_child(cap_lbl)
 
 	# --- 4-POV PROTAGONIST SELECTION PANEL ---
 	_pov_select_panel = OctopathFrame.new()
@@ -918,9 +914,9 @@ func _build_title_and_pov_selector(root: Control) -> void:
 	_pov_select_panel.add_child(back_b)
 
 	var go_b := Button.new()
-	go_b.text = "以此视角启程"
-	go_b.position = Vector2(584, 422)
-	go_b.size = Vector2(210, 44)
+	go_b.text = "选莱拉开始游戏"
+	go_b.position = Vector2(574, 422)
+	go_b.size = Vector2(220, 44)
 	_style_btn(go_b, 16)
 	go_b.pressed.connect(func():
 		AudioManager.play_sfx("brazier", -2.0)
@@ -931,6 +927,7 @@ func _build_title_and_pov_selector(root: Control) -> void:
 		new_game_requested.emit(_pov_selected_id)
 	)
 	_pov_select_panel.add_child(go_b)
+	_pov_go_btn = go_b
 
 
 func _find_member_by_id(pid: String) -> Dictionary:
@@ -954,6 +951,8 @@ func _refresh_pov_selector() -> void:
 	_pov_detail_role.text = "%s  |  起点：%s（%s）" % [m["role"], start_region, start_time]
 	_pov_detail_blurb.text = m["start_blurb"]
 	_pov_detail_meta.text = "专长：%s" % m["skill"]
+	if _pov_go_btn:
+		_pov_go_btn.text = "选%s开始游戏" % m["name"]
 
 
 func show_title_screen() -> void:
@@ -968,10 +967,12 @@ func show_title_screen() -> void:
 	if _continue_btn:
 		if GameManager.has_save_file():
 			var s := GameManager.get_save_summary()
-			_continue_btn.text = "继续旅途（%s %s）" % [s.get("protagonist", ""), s.get("zone", "")]
+			_continue_btn.text = "继续存档（%s %s）" % [s.get("protagonist", ""), s.get("zone", "")]
+			_continue_btn.disabled = false
 			_continue_btn.modulate = Color.WHITE
 		else:
-			_continue_btn.text = "继续旅途"
+			_continue_btn.text = "继续存档（无存档）"
+			_continue_btn.disabled = true
 			_continue_btn.modulate = Color(0.68, 0.66, 0.62, 1.0)
 
 
@@ -1031,6 +1032,7 @@ func _on_stats_changed(hp: int, max_hp: int, star: float, max_star: float, braz:
 	var sp_ratio := clampf(star / maxf(1.0, max_star), 0.0, 1.0)
 	_hp_fill.size.x = round((STATUS_BAR_MAX_W * hp_ratio) / 2.0) * 2.0
 	_hp_val_lbl.text = "%d/%d" % [hp, max_hp]
+	_hp_val_lbl.add_theme_color_override("font_color", Color(0.98, 0.46, 0.36) if hp_ratio <= 0.32 else Color(0.95, 0.93, 0.85))
 	_sp_fill.size.x = round((STATUS_BAR_MAX_W * sp_ratio) / 2.0) * 2.0
 	_sp_val_lbl.text = "%d/%d" % [int(star), int(max_star)]
 
@@ -1097,24 +1099,20 @@ func _resolve_speaker_portrait(speaker: String) -> String:
 
 
 func _apply_dialogue_portrait(speaker: String) -> void:
+	# Rule 07: keep dialogue body & cursor geometry fixed so text/buttons never jump when portraits appear or change!
 	var ppath := _resolve_speaker_portrait(speaker)
 	if ppath != "" and ResourceLoader.exists(ppath):
 		_dlg_portrait.texture = load(ppath)
 		_dlg_portrait_box.visible = true
-		_dlg_body.position = Vector2(188, 52)
-		_dlg_body.size = Vector2(684, 132)
-		_dlg_name_tab.position = Vector2(206, 20)
-		_dlg_text.size = Vector2(632, 82)
-		_dlg_hint.position = Vector2(526, 94)
-		_dlg_cursor.position = Vector2(642, 98)
 	else:
+		_dlg_portrait.texture = null
 		_dlg_portrait_box.visible = false
-		_dlg_body.position = Vector2(86, 52)
-		_dlg_body.size = Vector2(700, 132)
-		_dlg_name_tab.position = Vector2(106, 20)
-		_dlg_text.size = Vector2(648, 82)
-		_dlg_hint.position = Vector2(540, 94)
-		_dlg_cursor.position = Vector2(656, 98)
+	_dlg_body.position = Vector2(188, 52)
+	_dlg_body.size = Vector2(684, 132)
+	_dlg_name_tab.position = Vector2(206, 20)
+	_dlg_text.size = Vector2(632, 82)
+	_dlg_hint.position = Vector2(526, 94)
+	_dlg_cursor.position = Vector2(642, 98)
 
 
 func _on_dialogue_started(speaker: String, lines: Array) -> void:
@@ -1287,12 +1285,14 @@ func _spawn_damage_number(world_pos: Vector3, amount: int, is_crit: bool, is_hea
 
 func _on_game_state_changed(state: String) -> void:
 	if state == "game_over":
-		_end_title.text = "旅途暂歇"
-		_end_sub.text = "伤势过重，先退回休整再查吧。"
-		_end_body.text = "你可以读取上次保存的进度，或返回主菜单重新规划行动路线。记得按 [Tab] 喝药水补给、或在酒馆切回白昼避开暗伏。"
-		_end_stats_lbl.text = "当前区域：%s  |  已收集线索：%d 条  |  持有银币：%d 枚" % [
+		_end_title.text = "伤重倒下"
+		_end_sub.text = "先退回休整，养好伤再查。"
+		_end_body.text = "按 [Tab] 可以随时喝药水补血；如果夜里暗伏太凶，回酒馆歇到白昼再走会稳妥些。"
+		_end_stats_lbl.text = "当前位置：%s  |  已查线索：%d 条  |  银币：%d 枚" % [
 			GameManager.get_region_name(GameManager.current_zone), GameManager.clues_found.size(), GameManager.silver_coins
 		]
+		if _end_reload_btn:
+			_end_reload_btn.text = "读取上次存档" if GameManager.has_save_file() else "重新开始"
 		_end_overlay.visible = true
 
 
@@ -1304,6 +1304,8 @@ func _on_ending_triggered(ed: Dictionary) -> void:
 	_end_title.text = "%s  %s" % [str(ed.get("code", "终局")), str(ed.get("title", ""))]
 	_end_sub.text = str(ed.get("subtitle", ""))
 	_end_body.text = str(ed.get("epilogue", ""))
+	if _end_reload_btn:
+		_end_reload_btn.text = "读取上次存档" if GameManager.has_save_file() else "重新开始"
 	var st: Dictionary = ed.get("stats", {})
 	var wits: Array = st.get("witnesses", [])
 	_end_stats_lbl.text = "主角：%s  |  核心铁证：%d 项（总线索 %d 条）  |  完成任务：%d/%d\n同行队伍：%d 人  |  关停气阀：%d/3  |  青铜鹿像：%s  |  存活证人：%d 人" % [

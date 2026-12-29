@@ -1,6 +1,8 @@
 extends Control
 class_name GameMenus
 
+signal settings_closed_to_title()
+
 ## 100% OPAQUE Handcrafted Pixel-Art JRPG Menus:
 ##  - [M]   Full Parchment Map (Aldervale Surface / Underground Sewer / 5-Region Fast Travel)
 ##  - [Tab] Party Overview (Member Portraits, Stats, Equip Weapons/Charms, Drink Potions)
@@ -239,18 +241,25 @@ func _rebuild_fast_travel_buttons() -> void:
 		{"id": "quarry", "name": "白石矿场", "zone": "quarry", "spawn": "east_gate", "note": "从桤木谷西山矿道抵达后解锁。"},
 		{"id": "city", "name": "圣多马主教城", "zone": "city", "spawn": "west_gate", "note": "从灰水渡口东北海岸石道抵达后解锁。"},
 	]
-	_travel_note_lbl.text = "点击已抵达的路标可快速前往，也可步行穿过边境关卡或乘船。"
+	_travel_note_lbl.text = ""
 	for n in nodes:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(110, 32)
 		b.clip_text = true
 		var unlocked: bool = GameManager.unlocked_waypoints.has(n["id"]) or n["id"] == "village" or n["id"] == "sewer"
-		b.text = n["name"]
-		_style_btn(b, 12)
-		if not unlocked:
-			b.modulate = Color(0.68, 0.66, 0.62, 1.0)
+		var is_here: bool = (GameManager.current_zone == n["zone"])
+		if is_here:
+			b.text = "当前：" + n["name"]
+			b.disabled = true
+			b.modulate = Color(0.82, 0.80, 0.72, 1.0)
+		elif unlocked:
+			b.text = "前往 " + n["name"]
+		else:
+			b.text = n["name"] + "（未解锁）"
+			b.modulate = Color(0.66, 0.64, 0.60, 1.0)
+		_style_btn(b, 11)
 		var nd: Dictionary = n
-		var is_ok: bool = unlocked
+		var is_ok: bool = unlocked and not is_here
 		b.pressed.connect(func():
 			AudioManager.play_sfx("ui_blip", -4.0)
 			if is_ok and nd["zone"] != "":
@@ -589,7 +598,7 @@ func _build_party_overlay() -> void:
 	_party_panel.add_child(right)
 
 	var eq_hdr := Label.new()
-	eq_hdr.text = "点击更换装备："
+	eq_hdr.text = "背包装备"
 	eq_hdr.position = Vector2(18, 16)
 	_style_lbl(eq_hdr, 14, Color(0.96, 0.86, 0.56))
 	right.add_child(eq_hdr)
@@ -601,9 +610,9 @@ func _build_party_overlay() -> void:
 	right.add_child(_bag_equip_box)
 
 	var pot_hdr := Label.new()
-	pot_hdr.text = "点击喝药水 / 使用："
+	pot_hdr.text = "随身药水"
 	pot_hdr.position = Vector2(18, 232)
-	_style_lbl(pot_hdr, 14, Color(0.62, 0.92, 0.68))
+	_style_lbl(pot_hdr, 14, Color(0.84, 0.88, 0.78))
 	right.add_child(pot_hdr)
 
 	_bag_potion_box = VBoxContainer.new()
@@ -629,7 +638,12 @@ func _refresh_party_ui() -> void:
 		var btn := Button.new()
 		btn.custom_minimum_size = Vector2(210, 98)
 		_style_btn(btn, 13)
-		var tag := "【队内】" if m["in_party"] else "【未入队】"
+		var is_low_hp: bool = m["in_party"] and int(m["hp"]) <= int(float(st["max_hp"]) * 0.35)
+		var status_suffix := ""
+		if not m["in_party"]:
+			status_suffix = "  未入队"
+		elif is_low_hp:
+			status_suffix = "  重伤"
 		if i == _selected_idx:
 			btn.add_theme_stylebox_override("normal", _make_btn_style("res://assets/ui/btn_hover.png"))
 		var idx := i
@@ -657,16 +671,21 @@ func _refresh_party_ui() -> void:
 		row.add_child(icon)
 
 		var txt := Label.new()
-		txt.text = "%s %s\nHP %d/%d\nSP %d/%d" % [m["name"], tag, int(m["hp"]), st["max_hp"], int(m["sp"]), st["max_sp"]]
+		txt.text = "%s%s\nHP %d/%d\nSP %d/%d" % [m["name"], status_suffix, int(m["hp"]), st["max_hp"], int(m["sp"]), st["max_sp"]]
 		txt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_style_lbl(txt, 12, Color(0.96, 0.94, 0.86) if m["in_party"] else Color(0.68, 0.66, 0.62))
+		var txt_col := Color(0.96, 0.94, 0.86)
+		if not m["in_party"]:
+			txt_col = Color(0.66, 0.64, 0.60)
+		elif is_low_hp:
+			txt_col = Color(0.98, 0.48, 0.38)
+		_style_lbl(txt, 12, txt_col)
 		row.add_child(txt)
 
 	var cur: Dictionary = GameManager.party_members[_selected_idx]
 	var cst := GameManager.get_member_stats(_selected_idx)
 	_detail_portrait.texture = load(cur["portrait"])
 	_detail_name.text = cur["name"]
-	_detail_role.text = cur["role"] + ("（在队）" if cur["in_party"] else "（未入队）")
+	_detail_role.text = cur["role"] + ("" if cur["in_party"] else "（尚未入队）")
 	_detail_stats.text = "生命：%d / %d\n灵力：%d / %d\n攻击：%d    防御：%d\n专长：%s" % [
 		int(cur["hp"]), cst["max_hp"], int(cur["sp"]), cst["max_sp"], cst["atk"], cst["def"], cur["skill"]
 	]
@@ -679,6 +698,15 @@ func _refresh_party_ui() -> void:
 		ch.queue_free()
 	for ch in _bag_potion_box.get_children():
 		ch.queue_free()
+
+	if not cur["in_party"]:
+		var lock_lbl := Label.new()
+		lock_lbl.text = "%s 尚未入队，无法更换装备或补给。" % cur["name"]
+		lock_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lock_lbl.custom_minimum_size = Vector2(226, 60)
+		_style_lbl(lock_lbl, 13, Color(0.72, 0.70, 0.64))
+		_bag_equip_box.add_child(lock_lbl)
+		return
 
 	for iid in GameManager.inventory.keys():
 		var cnt: int = int(GameManager.inventory[iid])
@@ -694,7 +722,6 @@ func _refresh_party_ui() -> void:
 		_style_btn(b, 12)
 		var item_key: String = iid
 		if slot == "weapon" or slot == "charm":
-			var tag_s := "武" if slot == "weapon" else "饰"
 			var bonus_parts: Array[String] = []
 			if int(it.get("atk", 0)) > 0:
 				bonus_parts.append("+%d攻" % int(it["atk"]))
@@ -704,7 +731,7 @@ func _refresh_party_ui() -> void:
 				bonus_parts.append("+%d命" % int(it["hp"]))
 			if int(it.get("sp", 0)) > 0:
 				bonus_parts.append("+%d灵" % int(it["sp"]))
-			b.text = "[%s] %s (%s) ×%d" % [tag_s, it["name"], "/".join(bonus_parts), cnt]
+			b.text = "装备 %s（%s）×%d" % [it["name"], "/".join(bonus_parts), cnt]
 			b.tooltip_text = it["desc"]
 			b.pressed.connect(func():
 				AudioManager.play_sfx("ui_blip", -3.0)
@@ -714,10 +741,10 @@ func _refresh_party_ui() -> void:
 		elif slot == "potion":
 			var p_parts: Array[String] = []
 			if int(it.get("heal_hp", 0)) > 0:
-				p_parts.append("+%d命" % int(it["heal_hp"]))
+				p_parts.append("回%d命" % int(it["heal_hp"]))
 			if int(it.get("heal_sp", 0)) > 0:
-				p_parts.append("+%d灵" % int(it["heal_sp"]))
-			b.text = "%s (%s) ×%d" % [it["name"], "/".join(p_parts), cnt]
+				p_parts.append("回%d灵" % int(it["heal_sp"]))
+			b.text = "喝 %s（%s）×%d" % [it["name"], "/".join(p_parts), cnt]
 			b.tooltip_text = it["desc"]
 			b.pressed.connect(func():
 				AudioManager.play_sfx("brazier", -5.0)
@@ -851,15 +878,15 @@ func _refresh_quest_ui() -> void:
 
 	if visible_ids.is_empty():
 		var empty_lbl := Label.new()
-		empty_lbl.text = "尚未接取此类任务。\n\n在镇上与不同人物交谈，或在酒馆切换昼夜后再四处转转，便能触发新委托。"
+		empty_lbl.text = "眼下还没有接下这类委托。"
 		empty_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		empty_lbl.custom_minimum_size = Vector2(246, 80)
+		empty_lbl.custom_minimum_size = Vector2(246, 56)
 		_style_lbl(empty_lbl, 13, Color(0.76, 0.72, 0.64))
 		_quest_list_box.add_child(empty_lbl)
 		_q_detail_title.text = "暂无记录"
 		_q_detail_meta.text = ""
 		_q_detail_reward.text = ""
-		_q_detail_entries.text = "与镇上关键人物交谈开启任务后，重要任务（影响结局）与普通任务（道具/支线）会自动分门别类记录于此。"
+		_q_detail_entries.text = "在镇上打听消息，或在酒馆切到深夜后再四处走走，就能遇到新线索。"
 		return
 
 	if not visible_ids.has(_quest_selected_id):
@@ -873,17 +900,22 @@ func _refresh_quest_ui() -> void:
 		b.clip_text = true
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_style_btn(b, 13)
-		var cat_tag := "【重要】" if q["category"] == "main" else "【普通】"
-		var st_tag := ""
+		var cat_prefix := ""
+		if _quest_filter == "all" and q["category"] == "main":
+			cat_prefix = "[重要] "
+		var st_suffix := ""
 		if q["status"] == "completed":
-			st_tag = " 已结"
+			st_suffix = "  已完成"
 		elif q["status"] == "failed":
-			st_tag = " 生变"
-		b.text = "%s%s%s" % [cat_tag, q["title"], st_tag]
-		if q["category"] == "main":
-			b.add_theme_color_override("font_color", Color(1.0, 0.84, 0.56))
+			st_suffix = "  已生变"
+		b.text = "%s%s%s" % [cat_prefix, q["title"], st_suffix]
+		# Rule 06: reserve standout warning color strictly for abnormal (failed) states!
+		if q["status"] == "failed":
+			b.add_theme_color_override("font_color", Color(0.98, 0.48, 0.36))
+		elif q["status"] == "completed":
+			b.add_theme_color_override("font_color", Color(0.68, 0.66, 0.60))
 		else:
-			b.add_theme_color_override("font_color", Color(0.74, 0.94, 0.82))
+			b.add_theme_color_override("font_color", Color(0.96, 0.93, 0.85))
 		if qid == _quest_selected_id:
 			b.add_theme_stylebox_override("normal", _make_btn_style("res://assets/ui/btn_hover.png"))
 		var target_qid := qid
@@ -895,15 +927,14 @@ func _refresh_quest_ui() -> void:
 		_quest_list_box.add_child(b)
 
 	var sel: Dictionary = GameManager.quests[_quest_selected_id]
-	var cat_name := "重要任务" if sel["category"] == "main" else "普通任务"
 	var st_name := "进行中"
 	if sel["status"] == "completed":
 		st_name = "已完成"
 	elif sel["status"] == "failed":
-		st_name = "已生变/错失"
+		st_name = "已生变"
 	_q_detail_title.text = sel["title"]
-	_q_detail_meta.text = "%s  |  来源：%s  |  状态：%s" % [cat_name, sel["giver"], st_name]
-	_q_detail_reward.text = ("关联/回报：" + str(sel["reward_hint"])) if str(sel["reward_hint"]) != "" else ""
+	_q_detail_meta.text = "委托人：%s  |  %s" % [sel["giver"], st_name]
+	_q_detail_reward.text = ("回报：" + str(sel["reward_hint"])) if str(sel["reward_hint"]) != "" else ""
 	var lines: Array[String] = []
 	for idx in range(sel["entries"].size()):
 		lines.append("- " + str(sel["entries"][idx]))
@@ -926,7 +957,7 @@ func _build_pause_overlay() -> void:
 	add_child(_pause_panel)
 
 	var title := Label.new()
-	title.text = "旅 途 暂 停"
+	title.text = "暂停"
 	title.position = Vector2(20, 22)
 	title.size = Vector2(340, 34)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -949,13 +980,11 @@ func _build_pause_overlay() -> void:
 		if GameManager.has_save_file():
 			close_all()
 			GameManager.load_save_requested.emit()
-		else:
-			GameManager.toast_requested.emit("尚未找到存档。")
 	var items := [
-		["继续旅途", func(): close_all()],
-		["保存进度  [F5]", on_save],
-		["读取进度  [F9]", on_load],
-		["游戏设置", func(): open_settings(true)],
+		["回到游戏", func(): close_all()],
+		["保存当前进度  [F5]", on_save],
+		["读取上次存档  [F9]", on_load],
+		["打开设置", func(): open_settings(true)],
 		["返回主菜单", on_return_title],
 		["退出游戏", func(): get_tree().quit()],
 	]
@@ -963,9 +992,11 @@ func _build_pause_overlay() -> void:
 	_pause_panel.offset_bottom = 222
 	vbox.size = Vector2(288, 344)
 	vbox.add_theme_constant_override("separation", 9)
-	for it in items:
+	for idx in range(items.size()):
+		var it: Array = items[idx]
 		var b := Button.new()
 		b.text = it[0]
+		b.name = "PauseBtn_%d" % idx
 		b.custom_minimum_size = Vector2(288, 42)
 		_style_btn(b, 15)
 		var cb: Callable = it[1]
@@ -989,7 +1020,7 @@ func _build_settings_overlay() -> void:
 	add_child(_settings_panel)
 
 	var title := Label.new()
-	title.text = "游 戏 设 置"
+	title.text = "设置"
 	title.position = Vector2(24, 20)
 	title.size = Vector2(452, 32)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -999,7 +1030,7 @@ func _build_settings_overlay() -> void:
 	var vbox := VBoxContainer.new()
 	vbox.position = Vector2(36, 72)
 	vbox.size = Vector2(428, 210)
-	vbox.add_theme_constant_override("separation", 16)
+	vbox.add_theme_constant_override("separation", 14)
 	_settings_panel.add_child(vbox)
 
 	_bgm_val_lbl = _add_setting_row(vbox, "背景音乐", func(delta_step: int):
@@ -1012,13 +1043,14 @@ func _build_settings_overlay() -> void:
 		GameManager.save_settings()
 		_refresh_settings_ui()
 	)
-	_cam_val_lbl = _add_setting_row(vbox, "视角高度", func(delta_step: int):
-		GameManager.camera_height_preset = (GameManager.camera_height_preset + delta_step + 3) % 3
+	# Rule 08: single-action rows make the ENTIRE row clickable!
+	_cam_val_lbl = _add_fullrow_toggle(vbox, func():
+		GameManager.camera_height_preset = (GameManager.camera_height_preset + 1) % 3
 		GameManager.save_settings()
 		GameManager.settings_changed.emit()
 		_refresh_settings_ui()
 	)
-	_hints_val_lbl = _add_setting_row(vbox, "按键提示", func(_delta_step: int):
+	_hints_val_lbl = _add_fullrow_toggle(vbox, func():
 		GameManager.show_key_hints = not GameManager.show_key_hints
 		GameManager.save_settings()
 		GameManager.settings_changed.emit()
@@ -1026,20 +1058,44 @@ func _build_settings_overlay() -> void:
 	)
 
 	var back_btn := Button.new()
-	back_btn.text = "确认返回"
+	back_btn.text = "保存并返回"
 	back_btn.position = Vector2(160, 302)
 	back_btn.size = Vector2(180, 44)
 	_style_btn(back_btn, 15)
 	back_btn.pressed.connect(func():
 		AudioManager.play_sfx("ui_blip", -5.0)
-		_settings_panel.visible = false
-		if _settings_return_to_pause:
-			_pause_panel.visible = true
-		else:
-			GameManager.menu_open = false
+		_close_settings()
 	)
 	_settings_panel.add_child(back_btn)
 	_refresh_settings_ui()
+
+
+func _add_fullrow_toggle(parent: VBoxContainer, on_click: Callable) -> Label:
+	var btn := Button.new()
+	btn.custom_minimum_size = Vector2(428, 38)
+	_style_btn(btn, 15)
+	btn.pressed.connect(func():
+		AudioManager.play_sfx("ui_blip", -6.0)
+		on_click.call()
+	)
+	parent.add_child(btn)
+	var lbl := Label.new()
+	lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_style_lbl(lbl, 15, Color(0.98, 0.92, 0.78))
+	btn.add_child(lbl)
+	return lbl
+
+
+func _close_settings() -> void:
+	_settings_panel.visible = false
+	if _settings_return_to_pause:
+		_pause_panel.visible = true
+	else:
+		GameManager.menu_open = false
+		settings_closed_to_title.emit()
 
 
 func _add_setting_row(parent: VBoxContainer, label_text: String, on_step: Callable) -> Label:
@@ -1089,8 +1145,8 @@ func _refresh_settings_ui() -> void:
 	_bgm_val_lbl.text = "%d%%" % int(round(AudioManager.bgm_volume * 100.0))
 	_sfx_val_lbl.text = "%d%%" % int(round(AudioManager.sfx_volume * 100.0))
 	var cam_names := ["标准俯角", "高俯角（默认）", "广角远景"]
-	_cam_val_lbl.text = cam_names[clampi(GameManager.camera_height_preset, 0, 2)]
-	_hints_val_lbl.text = "显示" if GameManager.show_key_hints else "隐藏"
+	_cam_val_lbl.text = "视角高度：%s" % cam_names[clampi(GameManager.camera_height_preset, 0, 2)]
+	_hints_val_lbl.text = "左下角按键提示：%s" % ("显示" if GameManager.show_key_hints else "隐藏")
 
 
 # =============================================================================
@@ -1121,6 +1177,11 @@ func open_quests() -> void:
 
 func open_pause() -> void:
 	close_all()
+	var load_btn := _pause_panel.find_child("PauseBtn_2", true, false) as Button
+	if load_btn:
+		var has_s := GameManager.has_save_file()
+		load_btn.disabled = not has_s
+		load_btn.modulate = Color.WHITE if has_s else Color(0.66, 0.64, 0.60, 1.0)
 	_pause_panel.visible = true
 	GameManager.menu_open = true
 
@@ -1156,8 +1217,7 @@ func _input(event: InputEvent) -> void:
 		if _settings_panel.visible and (key.physical_keycode == KEY_ESCAPE or key.keycode == KEY_ESCAPE):
 			get_viewport().set_input_as_handled()
 			AudioManager.play_sfx("ui_blip", -6.0)
-			_settings_panel.visible = false
-			GameManager.menu_open = false
+			_close_settings()
 		return
 
 	if GameManager.game_over or GameManager.dialogue_active:
@@ -1188,11 +1248,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		AudioManager.play_sfx("ui_blip", -6.0)
 		if _settings_panel.visible:
-			_settings_panel.visible = false
-			if _settings_return_to_pause:
-				_pause_panel.visible = true
-			else:
-				GameManager.menu_open = false
+			_close_settings()
 		elif is_any_open():
 			close_all()
 		else:

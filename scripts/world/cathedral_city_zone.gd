@@ -385,13 +385,13 @@ func _on_valentin_desk() -> void:
 				boss.setup(HumanoidBoss.BossKind.MARCO, Vector3(58.0, 3.15, 16.0), _cam, 18.0)
 				boss.defeated.connect(_on_marco_boss_defeated)
 				add_child(boss)
-				GameManager.toast_requested.emit("主教城区域 Boss 战：副执事马尔科拔出三棱细银锥截杀灭口！")
+				GameManager.toast_requested.emit("马尔科拔出细银锥拦住了去路！")
 			GameManager.start_dialogue_with_choices("财务官邸加密公文匣", [
 				"你拨开暗铜锁扣，抽出底格压着的一封火漆副本——正是范伦丁亲笔发给马尔科的密令！",
 				"『马提亚已除，余下哑童与矿场逃工务必在冬至前清净。若卡西乌斯起疑，即刻引爆桤木谷东侧百年石闸，以冬汛溃堤结案。』",
 				"（走廊石柱后忽地闪出黑袍身影，寒光直逼后颈——正是杀害马提亚的副执事马尔科！）『翻到这封信的人，没一个活着走出东崖。』"
 			], [
-				{"label": "迎战副执事马尔科（主教城小 Boss）", "callback": cb_ambush}
+				{"label": "拔出武器迎战马尔科", "callback": cb_ambush}
 			])
 		else:
 			GameManager.start_dialogue("财务官邸加密公文匣", [
@@ -426,7 +426,7 @@ func _on_valentin_talk() -> void:
 		"（红袍大司铎慢条斯理放下银柄羽笔，眼神冷得像冬水）你一路从灰水河谷查到我财务侧翼，确实比马提亚当年还要执拗。",
 		"可你不妨想清楚：真把白石矿场与教区亏空掀个底朝天，圣多马半数商行都要崩盘。把你手里的东西全交出来，我给你三百枚足色银币、一纸免究文书，再保桤木谷不拆不淹。如何？"
 	], [
-		{"label": "接下范伦丁的黑金与免究文书（进入终局交易）", "callback": cb_deal},
+		{"label": "收下封口费与免罪文书，就此了结", "callback": cb_deal},
 		{"label": "断然拒绝，冬至公审高台上见真章", "callback": cb_refuse},
 		{"label": "先不表态", "callback": Callable()}
 	])
@@ -443,7 +443,7 @@ func _on_cassius_talk() -> void:
 				"（他折断铅芯银币，眉峰一拧）竟敢在圣堂军饷里掺铅！多亏你把这签单直接送来。你的眼力我记下了——冬至高台上若你真有实据，我绝不偏袒任何人。"
 			])
 		opts.append({
-			"label": "递交铅芯假银币与押运签单（大幅提升卡西乌斯信任）",
+			"label": "把假银币和押运签单交给卡西乌斯",
 			"callback": cb_turn_in_coins
 		})
 	var cb_check_evidence := func():
@@ -500,7 +500,7 @@ func _trigger_valentin_final_boss_intro() -> void:
 		"卡西乌斯铁青着脸拍案起身：『证据确凿！剥夺范伦丁财务大司铎印绶，圣堂卫队立刻拿人！』",
 		"（退无可退的范伦丁突然放声狂笑，撕开红袍露出胸口嵌着苍白毒晶的黄金圣匣，举起镶晶权杖）『靠几张破纸就想审判我？既然你们想看白石矿窟里的神迹——我就让整座圣多马广场亲眼见识一下！』"
 	], [
-		{"label": "拔刃迎击！最终 Boss 战：财务大司铎范伦丁", "callback": cb_fight}
+		{"label": "拔出武器迎战范伦丁", "callback": cb_fight}
 	])
 
 
@@ -517,7 +517,7 @@ func _spawn_valentin_final_boss(start_in_abomination_p2: bool = false) -> Humano
 		boss.hp = boss.max_hp * 0.48
 		boss.trigger_abomination_mutation()
 	else:
-		GameManager.toast_requested.emit("最终决战：财务大司铎范伦丁（半血后将触发白蚀异形变异！）")
+		GameManager.toast_requested.emit("范伦丁亮出了武器，当心他怀里的圣匣！")
 	return boss
 
 
@@ -531,7 +531,7 @@ func _on_valentin_final_boss_defeated(_boss_kind: int) -> void:
 		"（随着最后一声裂响，苍白的晶体圣骸崩解为漫天灰白尘埃，大教堂广场陷入片刻死寂，随即爆发出震天的欢呼）",
 		"『连他自己都被白石晶毒吞噬成了这副怪物模样……全城百姓亲眼所见，再无人能替财务司掩盖半句。灰水河谷的公道，你亲手赢回来了！』"
 	], [
-		{"label": "迎接结局 A：灰水公审", "callback": cb_ending_a}
+		{"label": "宣读公审结果", "callback": cb_ending_a}
 	])
 
 

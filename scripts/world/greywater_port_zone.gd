@@ -329,12 +329,12 @@ func _on_gavin_talk() -> void:
 		boss.setup(HumanoidBoss.BossKind.GAVIN, Vector3(31.5, 0.35, -31.5), _cam, 16.0)
 		boss.defeated.connect(_on_gavin_boss_defeated)
 		add_child(boss)
-		GameManager.toast_requested.emit("渡口区域 Boss 战：断指师兄加文亮出了炼金火油瓶！")
+		GameManager.toast_requested.emit("加文亮出了炼金火油瓶，当心躲避！")
 	GameManager.start_dialogue_with_choices("断指师兄加文", [
 		"少拿师父压我！我在铺子里干了八年，手指头都烧断半截，欠赌场三十五枚银币他一分不肯借！把配方卖给海关税官又怎么了？"
 	], [
 		{"label": "替他还 35 银币赌债，买回配方息事宁人", "disabled": GameManager.silver_coins < 35, "callback": cb_pay},
-		{"label": "强硬夺回配方（开战：小 Boss 断指加文）", "callback": cb_drive},
+		{"label": "动手从加文手里强行夺回配方", "callback": cb_drive},
 		{"label": "暂不动手（可趁深夜潜去西头海关烧掉举报信）", "callback": Callable()}
 	])
 

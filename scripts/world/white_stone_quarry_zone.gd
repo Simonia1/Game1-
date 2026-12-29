@@ -340,7 +340,7 @@ func _on_hal_talk() -> void:
 		boss.setup(HumanoidBoss.BossKind.HAL, Vector3(4.5, 0.35, 39.0), _cam, 18.0)
 		boss.defeated.connect(_on_hal_boss_defeated)
 		add_child(boss)
-		GameManager.toast_requested.emit("矿场区域 Boss 战：矿监哈尔抄起沉铁矿镐企图杀人灭口！")
+		GameManager.toast_requested.emit("哈尔抄起沉铁矿镐扑了过来！")
 	var cb_buy := func():
 		if GameManager.spend_silver(50):
 			GameManager.record_clue("hal_secret_roster", "白石矿场真死伤名录与七人护矿队调令存根")
@@ -350,7 +350,7 @@ func _on_hal_talk() -> void:
 	GameManager.start_dialogue_with_choices("老监工哈尔", [
 		"闲杂人等少在矿场哨所转悠！老奥林那老家伙前几天修泵多看了一眼，我都收了他腰牌。你又想打听什么？"
 	], [
-		{"label": "摊出沉降池 / 塌方活口或审计公文逼交真账（开战：小 Boss 矿监哈尔）", "disabled": not has_leverage, "callback": cb_press},
+		{"label": "亮出证据逼哈尔交出真账（准备动手）", "disabled": not has_leverage, "callback": cb_press},
 		{"label": "出 50 银币私下买下他的保命底账", "disabled": GameManager.silver_coins < 50, "callback": cb_buy},
 		{"label": "先去北崖沉降池或工具窑摸底", "callback": Callable()}
 	])
