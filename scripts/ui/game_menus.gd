@@ -109,13 +109,21 @@ func _make_btn_style(tex_path: String) -> StyleBoxTexture:
 	return sb
 
 
-func _style_btn(btn: Button, sz: int = 13) -> void:
+func _style_btn(btn: Button, sz: int = 13, pad_h: int = 10) -> void:
 	btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	btn.add_theme_font_size_override("font_size", sz + 2)
 	btn.add_theme_color_override("font_color", Color(0.97, 0.93, 0.82))
-	btn.add_theme_stylebox_override("normal", _make_btn_style("res://assets/ui/btn_normal.png"))
-	btn.add_theme_stylebox_override("hover", _make_btn_style("res://assets/ui/btn_hover.png"))
-	btn.add_theme_stylebox_override("pressed", _make_btn_style("res://assets/ui/btn_hover.png"))
+	btn.add_theme_color_override("font_disabled_color", Color(0.56, 0.53, 0.48))
+	var sb_norm := _make_btn_style("res://assets/ui/btn_normal.png")
+	sb_norm.content_margin_left = pad_h
+	sb_norm.content_margin_right = pad_h
+	var sb_hov := _make_btn_style("res://assets/ui/btn_hover.png")
+	sb_hov.content_margin_left = pad_h
+	sb_hov.content_margin_right = pad_h
+	btn.add_theme_stylebox_override("normal", sb_norm)
+	btn.add_theme_stylebox_override("disabled", sb_norm)
+	btn.add_theme_stylebox_override("hover", sb_hov)
+	btn.add_theme_stylebox_override("pressed", sb_hov)
 
 
 func _style_lbl(lbl: Label, sz: int, col: Color, shadow: Color = Color(0.06, 0.04, 0.03, 1.0)) -> void:
@@ -244,20 +252,21 @@ func _rebuild_fast_travel_buttons() -> void:
 	_travel_note_lbl.text = ""
 	for n in nodes:
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(110, 32)
+		b.custom_minimum_size = Vector2(111, 34)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.clip_text = true
 		var unlocked: bool = GameManager.unlocked_waypoints.has(n["id"]) or n["id"] == "village" or n["id"] == "sewer"
 		var is_here: bool = (GameManager.current_zone == n["zone"])
 		if is_here:
-			b.text = "当前：" + n["name"]
+			b.text = "身处 " + n["name"]
 			b.disabled = true
-			b.modulate = Color(0.82, 0.80, 0.72, 1.0)
+			b.modulate = Color(0.78, 0.76, 0.70, 1.0)
 		elif unlocked:
-			b.text = "前往 " + n["name"]
+			b.text = "去 " + n["name"]
 		else:
-			b.text = n["name"] + "（未解锁）"
-			b.modulate = Color(0.66, 0.64, 0.60, 1.0)
-		_style_btn(b, 11)
+			b.text = n["name"]
+			b.modulate = Color(0.62, 0.60, 0.56, 1.0)
+		_style_btn(b, 10, 4)
 		var nd: Dictionary = n
 		var is_ok: bool = unlocked and not is_here
 		b.pressed.connect(func():
@@ -266,7 +275,7 @@ func _rebuild_fast_travel_buttons() -> void:
 				close_all()
 				GameManager.travel_to(nd["zone"], nd["spawn"])
 			else:
-				_travel_note_lbl.text = nd["note"]
+				_travel_note_lbl.text = "未解锁：" + nd["note"]
 		)
 		_travel_box.add_child(b)
 
@@ -719,7 +728,7 @@ func _refresh_party_ui() -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.clip_text = true
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		_style_btn(b, 12)
+		_style_btn(b, 10, 6)
 		var item_key: String = iid
 		if slot == "weapon" or slot == "charm":
 			var bonus_parts: Array[String] = []
@@ -731,7 +740,7 @@ func _refresh_party_ui() -> void:
 				bonus_parts.append("+%d命" % int(it["hp"]))
 			if int(it.get("sp", 0)) > 0:
 				bonus_parts.append("+%d灵" % int(it["sp"]))
-			b.text = "装备 %s（%s）×%d" % [it["name"], "/".join(bonus_parts), cnt]
+			b.text = "装备 %s(%s) ×%d" % [it["name"], "/".join(bonus_parts), cnt]
 			b.tooltip_text = it["desc"]
 			b.pressed.connect(func():
 				AudioManager.play_sfx("ui_blip", -3.0)
@@ -741,10 +750,10 @@ func _refresh_party_ui() -> void:
 		elif slot == "potion":
 			var p_parts: Array[String] = []
 			if int(it.get("heal_hp", 0)) > 0:
-				p_parts.append("回%d命" % int(it["heal_hp"]))
+				p_parts.append("+%d命" % int(it["heal_hp"]))
 			if int(it.get("heal_sp", 0)) > 0:
-				p_parts.append("回%d灵" % int(it["heal_sp"]))
-			b.text = "喝 %s（%s）×%d" % [it["name"], "/".join(p_parts), cnt]
+				p_parts.append("+%d灵" % int(it["heal_sp"]))
+			b.text = "喝 %s(%s) ×%d" % [it["name"], "/".join(p_parts), cnt]
 			b.tooltip_text = it["desc"]
 			b.pressed.connect(func():
 				AudioManager.play_sfx("brazier", -5.0)

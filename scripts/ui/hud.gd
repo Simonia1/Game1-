@@ -165,8 +165,12 @@ func _make_pixel_button_style(tex_path: String, pad_v: int = 8) -> StyleBoxTextu
 func _style_btn(btn: Button, sz: int = 16, pad_v: int = 8) -> void:
 	btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_style_pixel_label(btn, sz, Color(0.98, 0.94, 0.84))
-	btn.add_theme_stylebox_override("normal", _make_pixel_button_style("res://assets/ui/btn_normal.png", pad_v))
-	btn.add_theme_stylebox_override("hover", _make_pixel_button_style("res://assets/ui/btn_hover.png", pad_v))
+	btn.add_theme_color_override("font_disabled_color", Color(0.56, 0.53, 0.48))
+	var sb_n := _make_pixel_button_style("res://assets/ui/btn_normal.png", pad_v)
+	var sb_h := _make_pixel_button_style("res://assets/ui/btn_hover.png", pad_v)
+	btn.add_theme_stylebox_override("normal", sb_n)
+	btn.add_theme_stylebox_override("disabled", sb_n)
+	btn.add_theme_stylebox_override("hover", sb_h)
 	btn.add_theme_stylebox_override("pressed", _make_pixel_button_style("res://assets/ui/btn_hover.png", pad_v + 2))
 
 
